@@ -14,6 +14,7 @@ namespace Featherweight\SEO\Support;
 
 use Featherweight\SEO\Options;
 use Featherweight\SEO\PostMeta;
+use Featherweight\SEO\TermMeta;
 use WP_Post;
 use WP_Term;
 
@@ -70,7 +71,13 @@ final class Context {
 			$ctx->type = 'date';
 		}
 
-		$ctx->meta = $ctx->post ? PostMeta::get( (int) $ctx->post->ID ) : PostMeta::defaults();
+		if ( $ctx->post ) {
+			$ctx->meta = PostMeta::get( (int) $ctx->post->ID );
+		} elseif ( $ctx->term ) {
+			$ctx->meta = TermMeta::get( (int) $ctx->term->term_id );
+		} else {
+			$ctx->meta = PostMeta::defaults();
+		}
 
 		return $ctx;
 	}

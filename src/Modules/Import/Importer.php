@@ -16,6 +16,7 @@ use Featherweight\SEO\Modules\Redirects\RedirectsModule;
 use Featherweight\SEO\Modules\Redirects\Store;
 use Featherweight\SEO\Options;
 use Featherweight\SEO\PostMeta;
+use Featherweight\SEO\TermMeta;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -43,6 +44,9 @@ final class Importer {
 			'posts_scanned'      => 0,
 			'posts_changed'      => 0,
 			'posts_kept'         => 0,
+			'terms_scanned'      => 0,
+			'terms_changed'      => 0,
+			'terms_kept'         => 0,
 			'fields'             => array_fill_keys( self::FIELDS, 0 ),
 			'unsupported'        => array(),
 			'redirects_found'    => 0,
@@ -59,29 +63,54 @@ final class Importer {
 	 * @return int|null Last processed post ID, or null when done.
 	 */
 	public function posts_batch( int $after, int $limit, array &$report ): ?int {
-		$ids = $this->source->post_ids( $after, $limit );
+		return $this->batch( 'posts', $after, $limit, $report );
+	}
+
+	/**
+	 * Process one batch of taxonomy terms after $after.
+	 *
+	 * @param array<string,mixed> $report
+	 */
+	public function terms_batch( int $after, int $limit, array &$report ): ?int {
+		return $this->batch( 'terms', $after, $limit, $report );
+	}
+
+	/**
+	 * @param string              $kind posts|terms
+	 * @param array<string,mixed> $report
+	 */
+	private function batch( string $kind, int $after, int $limit, array &$report ): ?int {
+		$is_term = 'terms' === $kind;
+		$ids     = $is_term ? $this->source->term_ids( $after, $limit ) : $this->source->post_ids( $after, $limit );
 		if ( ! $ids ) {
 			return null;
 		}
-		foreach ( $this->source->posts( $ids ) as $post_id => $incoming ) {
-			$report['posts_scanned']++;
+		$rows = $is_term ? $this->source->terms( $ids ) : $this->source->posts( $ids );
+		foreach ( $rows as $id => $incoming ) {
+			$report[ $kind . '_scanned' ]++;
 			foreach ( (array) ( $incoming['unsupported'] ?? array() ) as $label ) {
 				$report['unsupported'][ $label ] = ( $report['unsupported'][ $label ] ?? 0 ) + 1;
 			}
-			if ( ! get_post( $post_id ) ) {
+			$exists = $is_term ? get_term( $id ) instanceof \WP_Term : null !== get_post( $id );
+			if ( ! $exists ) {
 				continue;
 			}
-			list( $merged, $changed ) = self::merge( PostMeta::get( $post_id ), $incoming, $this->overwrite );
+			$current                  = $is_term ? TermMeta::get( $id ) : PostMeta::get( $id );
+			list( $merged, $changed ) = self::merge( $current, $incoming, $this->overwrite );
 			if ( ! $changed ) {
-				$report['posts_kept']++;
+				$report[ $kind . '_kept' ]++;
 				continue;
 			}
-			$report['posts_changed']++;
+			$report[ $kind . '_changed' ]++;
 			foreach ( $changed as $field ) {
 				$report['fields'][ $field ]++;
 			}
 			if ( ! $this->dry_run ) {
-				PostMeta::save( $post_id, $merged );
+				if ( $is_term ) {
+					TermMeta::save( $id, $merged );
+				} else {
+					PostMeta::save( $id, $merged );
+				}
 			}
 		}
 		return (int) end( $ids );

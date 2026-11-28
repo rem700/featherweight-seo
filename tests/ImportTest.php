@@ -34,3 +34,28 @@ test( 'Import merge keeps existing values unless overwriting', function () {
 	list( , $changed ) = Importer::merge( $merged, $incoming, false );
 	T::eq( array(), $changed, 'second run changes nothing' );
 } );
+
+if ( ! function_exists( 'get_option' ) ) {
+	function get_option( $name, $fallback = false ) {
+		return $GLOBALS['fwseo_test_options'][ $name ] ?? $fallback;
+	}
+}
+
+test( 'Yoast term data is read from wpseo_taxonomy_meta', function () {
+	$GLOBALS['fwseo_test_options']['wpseo_taxonomy_meta'] = array(
+		'category' => array(
+			12 => array( 'wpseo_title' => '%%term_title%% %%sep%% %%sitename%%', 'wpseo_desc' => 'Roses', 'wpseo_noindex' => 'noindex' ),
+			3  => array( 'wpseo_desc' => 'Tulips', 'wpseo_noindex' => 'default' ),
+		),
+		'post_tag' => array( 7 => array( 'wpseo_canonical' => 'https://example.com/x/' ) ),
+	);
+	$yoast = new \Featherweight\SEO\Modules\Import\Sources\Yoast();
+	T::eq( array( 3, 7, 12 ), $yoast->term_ids( 0, 10 ), 'sorted across taxonomies' );
+	T::eq( array( 12 ), $yoast->term_ids( 7, 10 ), 'after' );
+	T::eq( array( 3 ), $yoast->term_ids( 0, 1 ), 'limit' );
+	$terms = $yoast->terms( array( 3, 12 ) );
+	T::eq( '%title% %sep% %sitename%', $terms[12]['title'] );
+	T::eq( true, $terms[12]['noindex'] );
+	T::eq( false, $terms[3]['noindex'], 'default is not noindex' );
+	T::eq( 'Tulips', $terms[3]['description'] );
+} );

@@ -27,6 +27,7 @@ final class Plugin {
 		$container = self::$container = self::build_container();
 
 		PostMeta::register();
+		TermMeta::register();
 
 		foreach ( self::manifest() as $id => $class ) {
 			if ( ! Options::module_enabled( $id ) || ! class_exists( $class ) ) {
@@ -43,6 +44,7 @@ final class Plugin {
 		if ( is_admin() ) {
 			( new Admin\SettingsPage() )->register();
 			( new Admin\PostMetabox() )->register();
+			( new Admin\TermFields() )->register();
 			( new Admin\Notices() )->register();
 		}
 

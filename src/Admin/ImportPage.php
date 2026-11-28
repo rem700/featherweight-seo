@@ -52,7 +52,7 @@ final class ImportPage {
 			wp_safe_redirect( self::page_url() );
 			exit;
 		}
-		$parts = array_values( array_intersect( array( 'posts', 'redirects', 'settings' ), array_map( 'sanitize_key', (array) wp_unslash( $_POST['parts'] ?? array() ) ) ) );
+		$parts = array_values( array_intersect( array( 'posts', 'terms', 'redirects', 'settings' ), array_map( 'sanitize_key', (array) wp_unslash( $_POST['parts'] ?? array() ) ) ) );
 		set_transient(
 			self::job_key(),
 			array(
@@ -61,6 +61,7 @@ final class ImportPage {
 				'dry_run'   => isset( $_POST['dry_run'] ),
 				'overwrite' => ! empty( $_POST['overwrite'] ),
 				'after'     => 0,
+				'phase'     => 'posts',
 				'started'   => false,
 				'done'      => false,
 				'report'    => Importer::empty_report(),
@@ -90,11 +91,25 @@ final class ImportPage {
 			}
 			$job['started'] = true;
 		}
-		$next = in_array( 'posts', $job['parts'], true ) ? $importer->posts_batch( (int) $job['after'], ImportModule::BATCH, $report ) : null;
+		$phase = (string) ( $job['phase'] ?? 'posts' );
+		$next  = null;
+		if ( 'posts' === $phase && in_array( 'posts', $job['parts'], true ) ) {
+			$next = $importer->posts_batch( (int) $job['after'], ImportModule::BATCH, $report );
+		} elseif ( 'terms' === $phase && in_array( 'terms', $job['parts'], true ) ) {
+			$next = $importer->terms_batch( (int) $job['after'], ImportModule::BATCH, $report );
+		}
+		if ( null === $next && 'posts' === $phase ) {
+			// Posts finished: continue with terms from the start.
+			$phase = 'terms';
+			$next  = 0;
+		} elseif ( null === $next ) {
+			$phase = 'done';
+		}
 
 		$job['report'] = $report;
+		$job['phase']  = $phase;
 		$job['after']  = (int) $next;
-		$job['done']   = null === $next;
+		$job['done']   = 'done' === $phase;
 		set_transient( self::job_key(), $job, DAY_IN_SECONDS );
 		wp_safe_redirect( self::page_url() );
 		exit;
@@ -154,7 +169,7 @@ final class ImportPage {
 			return;
 		}
 		?>
-		<p><?php esc_html_e( 'Copies titles, descriptions, canonical URLs, noindex/nofollow, redirects and organization settings. The other plugin\'s data is never changed or deleted, so you can import again or switch back. Start with a dry run to see what would change.', 'featherweight-seo' ); ?></p>
+		<p><?php esc_html_e( 'Copies titles, descriptions, canonical URLs, noindex/nofollow for posts and terms, redirects and organization settings. The other plugin\'s data is never changed or deleted, so you can import again or switch back. Start with a dry run to see what would change.', 'featherweight-seo' ); ?></p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="fwseo_import_start" />
 			<?php wp_nonce_field( 'fwseo_import_start' ); ?>
@@ -171,6 +186,7 @@ final class ImportPage {
 					<th scope="row"><?php esc_html_e( 'What to import', 'featherweight-seo' ); ?></th>
 					<td>
 						<label style="display:block"><input type="checkbox" name="parts[]" value="posts" checked /> <?php esc_html_e( 'Post and page SEO fields', 'featherweight-seo' ); ?></label>
+						<label style="display:block"><input type="checkbox" name="parts[]" value="terms" checked /> <?php esc_html_e( 'Category, tag and custom taxonomy SEO fields', 'featherweight-seo' ); ?></label>
 						<label style="display:block"><input type="checkbox" name="parts[]" value="redirects" checked /> <?php esc_html_e( 'Redirects', 'featherweight-seo' ); ?></label>
 						<label style="display:block"><input type="checkbox" name="parts[]" value="settings" checked /> <?php esc_html_e( 'Organization and social settings', 'featherweight-seo' ); ?></label>
 					</td>

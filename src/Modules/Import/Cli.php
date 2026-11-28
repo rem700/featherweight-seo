@@ -28,7 +28,7 @@ final class Cli {
 	 * : Replace values already set in Featherweight SEO.
 	 *
 	 * [--only=<parts>]
-	 * : Comma-separated: posts, redirects, settings. Default: all.
+	 * : Comma-separated: posts, terms, redirects, settings. Default: all.
 	 *
 	 * [--batch=<n>]
 	 * : Posts per batch. Default: 500.
@@ -42,7 +42,7 @@ final class Cli {
 		if ( ! isset( $sources[ $id ] ) ) {
 			\WP_CLI::error( 'Unknown source. Use one of: ' . implode( ', ', array_keys( $sources ) ) );
 		}
-		$parts  = isset( $assoc['only'] ) ? array_map( 'trim', explode( ',', $assoc['only'] ) ) : array( 'posts', 'redirects', 'settings' );
+		$parts  = isset( $assoc['only'] ) ? array_map( 'trim', explode( ',', $assoc['only'] ) ) : array( 'posts', 'terms', 'redirects', 'settings' );
 		$dry    = isset( $assoc['dry-run'] );
 		$report = ImportModule::run(
 			$sources[ $id ],
