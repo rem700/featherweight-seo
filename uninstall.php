@@ -11,3 +11,9 @@ delete_option( 'fwseo_settings' );
 delete_option( 'fwseo_noindex_ids' );
 delete_transient( 'fwseo_llms_txt' );
 delete_post_meta_by_key( '_fwseo' );
+delete_option( 'fwseo_redirects_db' );
+wp_clear_scheduled_hook( 'fwseo_prune_404' );
+
+global $wpdb;
+$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}fwseo_redirects" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}fwseo_404" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery

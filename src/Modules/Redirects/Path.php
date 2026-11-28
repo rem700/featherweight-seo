@@ -1,0 +1,59 @@
+<?php
+/**
+ * URL path helpers for redirects. Pure functions, unit-tested.
+ *
+ * @package Featherweight\SEO
+ */
+
+namespace Featherweight\SEO\Modules\Redirects;
+
+defined( 'ABSPATH' ) || exit;
+
+final class Path {
+
+	/** HTTP codes a redirect may use. 410 means "gone", with no target. */
+	const CODES = array( 301, 302, 307, 410 );
+
+	/**
+	 * Normalise a URL or path to the form stored in the table:
+	 * relative to the site's home path, leading slash, no trailing slash,
+	 * no query string or fragment, lowercase, percent-decoded.
+	 *
+	 * "https://example.com/blog/Old-Post/?utm=1" with home "/blog/" → "/old-post".
+	 *
+	 * @param string $url       Full URL or path.
+	 * @param string $home_path Path part of home_url(), e.g. "/" or "/blog/".
+	 */
+	public static function normalize( string $url, string $home_path = '/' ): string {
+		$url  = trim( $url );
+		$path = (string) parse_url( $url, PHP_URL_PATH ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url
+		$path = rawurldecode( $path );
+		$path = '/' . ltrim( $path, '/' );
+
+		$home = '/' . trim( $home_path, '/' );
+		if ( '/' !== $home && ( $path === $home || 0 === strpos( $path, $home . '/' ) ) ) {
+			$path = substr( $path, strlen( $home ) );
+			$path = '' === $path ? '/' : $path;
+		}
+
+		$path = '/' === $path ? '/' : rtrim( $path, '/' );
+		return function_exists( 'mb_strtolower' ) ? mb_strtolower( $path ) : strtolower( $path );
+	}
+
+	/**
+	 * Is $target pointing back at $source (which would loop)?
+	 */
+	public static function is_loop( string $source, string $target, string $home_url ): bool {
+		$home_host = (string) parse_url( $home_url, PHP_URL_HOST ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url
+		$host      = (string) parse_url( $target, PHP_URL_HOST ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url
+		if ( '' !== $host && strtolower( $host ) !== strtolower( $home_host ) ) {
+			return false;
+		}
+		$home_path = (string) parse_url( $home_url, PHP_URL_PATH ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url
+		return self::normalize( $source, $home_path ) === self::normalize( $target, $home_path );
+	}
+
+	public static function valid_code( int $code ): int {
+		return in_array( $code, self::CODES, true ) ? $code : 301;
+	}
+}

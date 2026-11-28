@@ -18,6 +18,7 @@ A lightweight, modular SEO plugin for WordPress. Completely free: no Pro version
 | `sitemap` | Improves the core `wp-sitemap.xml`: lastmod, noindex exclusions, no attachments or post formats |
 | `schema` | One JSON-LD graph: WebSite, Organization/Person, WebPage, BlogPosting, BreadcrumbList |
 | `ai` | `/llms.txt` and blocking of AI crawlers in robots.txt |
+| `redirects` | 301/302/307/410, 404 log (30 days), automatic 301 when a post URL changes. Checked only on 404s, so normal pages are not slowed down |
 
 Settings: **Settings → Featherweight SEO**. Per-post fields: the **SEO** box below the editor.
 

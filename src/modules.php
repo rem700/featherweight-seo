@@ -17,4 +17,5 @@ return array(
 	'sitemap' => \Featherweight\SEO\Modules\Sitemap\SitemapModule::class,
 	'schema'  => \Featherweight\SEO\Modules\Schema\SchemaModule::class,
 	'ai'      => \Featherweight\SEO\Modules\AiVisibility\AiVisibilityModule::class,
+	'redirects' => \Featherweight\SEO\Modules\Redirects\RedirectsModule::class,
 );

@@ -65,6 +65,7 @@ final class SettingsPage {
 			'sitemap' => array( __( 'XML sitemaps', 'featherweight-seo' ), __( 'Improves the built-in WordPress sitemap: lastmod dates, noindex exclusions, fewer useless URLs.', 'featherweight-seo' ) ),
 			'schema'  => array( __( 'Schema.org', 'featherweight-seo' ), __( 'One JSON-LD graph per page: WebSite, Organization or Person, WebPage, Article and breadcrumbs.', 'featherweight-seo' ) ),
 			'ai'      => array( __( 'AI visibility', 'featherweight-seo' ), __( 'Serves /llms.txt and lets you block AI crawlers in robots.txt.', 'featherweight-seo' ) ),
+			'redirects' => array( __( 'Redirects', 'featherweight-seo' ), __( '301, 302, 307 and 410 redirects, a 404 log and automatic redirects when a URL changes. Checked only on 404 pages.', 'featherweight-seo' ) ),
 		);
 	}
 
@@ -97,7 +98,7 @@ final class SettingsPage {
 		foreach ( array( 'og_default_image', 'knowledge_logo' ) as $key ) {
 			$out[ $key ] = esc_url_raw( (string) ( $input[ $key ] ?? '' ) );
 		}
-		foreach ( array( 'noindex_date', 'noindex_author', 'sitemap_users', 'llms_enabled' ) as $key ) {
+		foreach ( array( 'noindex_date', 'noindex_author', 'sitemap_users', 'llms_enabled', 'log_404', 'redirect_slugs' ) as $key ) {
 			$out[ $key ] = ! empty( $input[ $key ] );
 		}
 
@@ -236,6 +237,14 @@ final class SettingsPage {
 							<?php endforeach; ?>
 						</td>
 					</tr>
+				</table>
+
+				<h2><?php esc_html_e( 'Redirects', 'featherweight-seo' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<?php
+					$this->checkbox( 'log_404', __( '404 log', 'featherweight-seo' ), __( 'Record URLs that return 404 (kept for 30 days)', 'featherweight-seo' ), $o );
+					$this->checkbox( 'redirect_slugs', __( 'Changed URLs', 'featherweight-seo' ), __( 'Add a 301 redirect automatically when a published URL changes', 'featherweight-seo' ), $o );
+					?>
 				</table>
 
 				<?php submit_button(); ?>

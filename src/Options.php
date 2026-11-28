@@ -28,6 +28,7 @@ final class Options {
 				'sitemap' => true,
 				'schema'  => true,
 				'ai'      => true,
+				'redirects' => true,
 			),
 			'separator'        => '–',
 			'title_home'       => '%sitename% %sep% %tagline%',
@@ -48,6 +49,8 @@ final class Options {
 			'ai_block'         => array(),
 			'llms_enabled'     => true,
 			'llms_intro'       => '',
+			'log_404'          => true,
+			'redirect_slugs'   => true,
 		);
 	}
 

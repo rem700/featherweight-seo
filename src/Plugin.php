@@ -72,5 +72,10 @@ final class Plugin {
 
 	public static function activate(): void {
 		add_option( Options::OPTION, Options::defaults(), '', true );
+		Modules\Redirects\Store::maybe_install();
+	}
+
+	public static function deactivate(): void {
+		wp_clear_scheduled_hook( Modules\Redirects\RedirectsModule::CRON_HOOK );
 	}
 }

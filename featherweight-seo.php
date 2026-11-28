@@ -24,5 +24,6 @@ require_once FWSEO_DIR . 'src/Autoloader.php';
 \Featherweight\SEO\Autoloader::register( FWSEO_DIR . 'src/' );
 
 register_activation_hook( __FILE__, array( \Featherweight\SEO\Plugin::class, 'activate' ) );
+register_deactivation_hook( __FILE__, array( \Featherweight\SEO\Plugin::class, 'deactivate' ) );
 
 add_action( 'plugins_loaded', array( \Featherweight\SEO\Plugin::class, 'boot' ) );
