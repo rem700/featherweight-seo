@@ -5,9 +5,12 @@
  * @package Featherweight\SEO
  */
 
+declare(strict_types=1);
+
 namespace Featherweight\SEO\Admin;
 
 use Featherweight\SEO\Modules\AiVisibility\Crawlers;
+use Featherweight\SEO\Modules\Schema\LocalBusiness;
 use Featherweight\SEO\Options;
 
 defined( 'ABSPATH' ) || exit;
@@ -63,7 +66,7 @@ final class SettingsPage {
 		return array(
 			'meta'    => array( __( 'Meta tags', 'featherweight-seo' ), __( 'Titles, meta descriptions, canonical URLs, robots directives, Open Graph and Twitter cards.', 'featherweight-seo' ) ),
 			'sitemap' => array( __( 'XML sitemaps', 'featherweight-seo' ), __( 'Improves the built-in WordPress sitemap: lastmod dates, noindex exclusions, fewer useless URLs.', 'featherweight-seo' ) ),
-			'schema'  => array( __( 'Schema.org', 'featherweight-seo' ), __( 'One JSON-LD graph per page: WebSite, Organization or Person, WebPage, Article and breadcrumbs.', 'featherweight-seo' ) ),
+			'schema'  => array( __( 'Schema.org', 'featherweight-seo' ), __( 'One JSON-LD graph per page: WebSite, Organization, LocalBusiness or Person, WebPage, Article and breadcrumbs.', 'featherweight-seo' ) ),
 			'ai'      => array( __( 'AI visibility', 'featherweight-seo' ), __( 'Serves /llms.txt and lets you block AI crawlers in robots.txt.', 'featherweight-seo' ) ),
 			'redirects' => array( __( 'Redirects', 'featherweight-seo' ), __( '301, 302, 307 and 410 redirects, a 404 log and automatic redirects when a URL changes. Checked only on 404 pages.', 'featherweight-seo' ) ),
 			'links'     => array( __( 'Internal links', 'featherweight-seo' ), __( 'Suggests related posts to link to while you edit. Runs only in the editor.', 'featherweight-seo' ) ),
@@ -103,7 +106,17 @@ final class SettingsPage {
 			$out[ $key ] = ! empty( $input[ $key ] );
 		}
 
-		$out['knowledge_type'] = ( isset( $input['knowledge_type'] ) && 'Person' === $input['knowledge_type'] ) ? 'Person' : 'Organization';
+		$type                  = (string) ( $input['knowledge_type'] ?? '' );
+		$out['knowledge_type'] = in_array( $type, array( 'Organization', 'LocalBusiness', 'Person' ), true ) ? $type : 'Organization';
+
+		$local        = is_array( $input['local'] ?? null ) ? $input['local'] : array();
+		$out['local'] = array();
+		foreach ( array_keys( $defaults['local'] ) as $key ) {
+			$value                = (string) ( $local[ $key ] ?? '' );
+			$out['local'][ $key ] = 'hours' === $key ? sanitize_textarea_field( $value ) : sanitize_text_field( $value );
+		}
+		$out['local']['subtype'] = LocalBusiness::subtype( $out['local']['subtype'] );
+		$out['local']['email']   = sanitize_email( $out['local']['email'] );
 
 		$out['sitemap_exclude'] = array();
 		foreach ( (array) ( $input['sitemap_exclude'] ?? array() ) as $name ) {
@@ -177,6 +190,7 @@ final class SettingsPage {
 						<td>
 							<select name="<?php echo esc_attr( $name . '[knowledge_type]' ); ?>">
 								<option value="Organization" <?php selected( $o['knowledge_type'], 'Organization' ); ?>><?php esc_html_e( 'Organization', 'featherweight-seo' ); ?></option>
+								<option value="LocalBusiness" <?php selected( $o['knowledge_type'], 'LocalBusiness' ); ?>><?php esc_html_e( 'Local business (shop, cafe, salon…)', 'featherweight-seo' ); ?></option>
 								<option value="Person" <?php selected( $o['knowledge_type'], 'Person' ); ?>><?php esc_html_e( 'Person', 'featherweight-seo' ); ?></option>
 							</select>
 						</td>
@@ -185,6 +199,48 @@ final class SettingsPage {
 					$this->text( 'knowledge_name', __( 'Organization or person name', 'featherweight-seo' ), $o, 'regular-text', 'text', (string) get_bloginfo( 'name' ) );
 					$this->text( 'knowledge_logo', __( 'Logo or photo URL', 'featherweight-seo' ), $o, 'large-text', 'url' );
 					?>
+				</table>
+
+				<h2><?php esc_html_e( 'Local business', 'featherweight-seo' ); ?></h2>
+				<p><?php esc_html_e( 'Used when "Site represents" is set to a local business.', 'featherweight-seo' ); ?></p>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><label for="fwseo-local-subtype"><?php esc_html_e( 'Business type', 'featherweight-seo' ); ?></label></th>
+						<td>
+							<select id="fwseo-local-subtype" name="<?php echo esc_attr( $name . '[local][subtype]' ); ?>">
+								<?php foreach ( LocalBusiness::SUBTYPES as $subtype ) : ?>
+									<option value="<?php echo esc_attr( $subtype ); ?>" <?php selected( $o['local']['subtype'], $subtype ); ?>><?php echo esc_html( $subtype ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</td>
+					</tr>
+					<?php
+					$fields = array(
+						'street'      => __( 'Street address', 'featherweight-seo' ),
+						'city'        => __( 'City', 'featherweight-seo' ),
+						'region'      => __( 'Region or state', 'featherweight-seo' ),
+						'postal'      => __( 'Postal code', 'featherweight-seo' ),
+						'country'     => __( 'Country code (e.g. UA, US, DE)', 'featherweight-seo' ),
+						'phone'       => __( 'Phone', 'featherweight-seo' ),
+						'email'       => __( 'Email', 'featherweight-seo' ),
+						'price_range' => __( 'Price range (e.g. $$)', 'featherweight-seo' ),
+						'lat'         => __( 'Latitude', 'featherweight-seo' ),
+						'lng'         => __( 'Longitude', 'featherweight-seo' ),
+					);
+					foreach ( $fields as $key => $label ) :
+						?>
+						<tr>
+							<th scope="row"><label for="fwseo-local-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label></th>
+							<td><input type="text" id="fwseo-local-<?php echo esc_attr( $key ); ?>" class="regular-text" name="<?php echo esc_attr( $name . '[local][' . $key . ']' ); ?>" value="<?php echo esc_attr( (string) $o['local'][ $key ] ); ?>" /></td>
+						</tr>
+					<?php endforeach; ?>
+					<tr>
+						<th scope="row"><label for="fwseo-local-hours"><?php esc_html_e( 'Opening hours', 'featherweight-seo' ); ?></label></th>
+						<td>
+							<textarea id="fwseo-local-hours" class="large-text code" rows="4" name="<?php echo esc_attr( $name . '[local][hours]' ); ?>" placeholder="Mo-Fr 09:00-18:00&#10;Sa 10:00-16:00"><?php echo esc_textarea( (string) $o['local']['hours'] ); ?></textarea>
+							<p class="description"><?php esc_html_e( 'One rule per line: days (Mo Tu We Th Fr Sa Su, ranges like Mo-Fr or lists like Mo,We) and hours. Days not listed are treated as closed.', 'featherweight-seo' ); ?></p>
+						</td>
+					</tr>
 				</table>
 
 				<h2><?php esc_html_e( 'Sitemaps', 'featherweight-seo' ); ?></h2>

@@ -8,6 +8,8 @@
  * @package Featherweight\SEO
  */
 
+declare(strict_types=1);
+
 namespace Featherweight\SEO\Modules\Schema;
 
 defined( 'ABSPATH' ) || exit;
@@ -41,6 +43,9 @@ final class GraphBuilder {
 					'@id'   => $home . '#logo',
 					'url'   => (string) $knowledge['logo'],
 				);
+			}
+			if ( 'LocalBusiness' === ( $knowledge['type'] ?? '' ) ) {
+				$node = LocalBusiness::apply( $node, isset( $d['local'] ) && is_array( $d['local'] ) ? $d['local'] : array() );
 			}
 			$graph[] = $node;
 		}

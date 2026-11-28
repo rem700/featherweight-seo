@@ -8,6 +8,8 @@
  * @package Featherweight\SEO
  */
 
+declare(strict_types=1);
+
 namespace Featherweight\SEO;
 
 defined( 'ABSPATH' ) || exit;
@@ -16,8 +18,7 @@ final class Autoloader {
 
 	const PREFIX = 'Featherweight\\SEO\\';
 
-	/** @var string */
-	private static $base_dir = '';
+	private static string $base_dir = '';
 
 	public static function register( string $base_dir ): void {
 		self::$base_dir = rtrim( $base_dir, '/' ) . '/';

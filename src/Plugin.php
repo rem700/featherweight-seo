@@ -5,6 +5,8 @@
  * @package Featherweight\SEO
  */
 
+declare(strict_types=1);
+
 namespace Featherweight\SEO;
 
 use Featherweight\SEO\Modules\Module;
@@ -14,16 +16,15 @@ defined( 'ABSPATH' ) || exit;
 final class Plugin {
 
 	/** @var array<string,Module> */
-	private static $modules = array();
+	private static array $modules = array();
 
-	/** @var bool */
-	private static $booted = false;
+	private static ?Container $container = null;
 
 	public static function boot(): void {
-		if ( self::$booted ) {
+		if ( null !== self::$container ) {
 			return;
 		}
-		self::$booted = true;
+		$container = self::$container = self::build_container();
 
 		PostMeta::register();
 
@@ -31,7 +32,8 @@ final class Plugin {
 			if ( ! Options::module_enabled( $id ) || ! class_exists( $class ) ) {
 				continue;
 			}
-			$module = new $class();
+			// Modules that need services take the container in their constructor.
+			$module = new $class( $container );
 			if ( $module instanceof Module ) {
 				$module->register();
 				self::$modules[ $id ] = $module;
@@ -64,6 +66,33 @@ final class Plugin {
 		 * @param array<string,string> $manifest Module id => class implementing Modules\Module.
 		 */
 		return (array) apply_filters( 'fwseo_modules', $manifest );
+	}
+
+	/**
+	 * Services shared by modules. Context is built lazily, on first use,
+	 * because the main query is not ready when the plugin boots.
+	 */
+	private static function build_container(): Container {
+		$container = new Container();
+		$container->set(
+			Support\Context::class,
+			static function (): Support\Context {
+				return Support\Context::from_query();
+			}
+		);
+
+		/**
+		 * Fires after core services are registered, before modules load.
+		 * Use it to replace or add services.
+		 *
+		 * @param Container $container
+		 */
+		do_action( 'fwseo_container', $container );
+		return $container;
+	}
+
+	public static function container(): Container {
+		return self::$container ?? self::build_container();
 	}
 
 	public static function module( string $id ): ?Module {

@@ -7,8 +7,11 @@
  * @package Featherweight\SEO
  */
 
+declare(strict_types=1);
+
 namespace Featherweight\SEO\Modules\Links;
 
+use Featherweight\SEO\Support\Text;
 use Featherweight\SEO\Modules\Module;
 use Featherweight\SEO\PostMeta;
 use WP_Post;
@@ -64,7 +67,7 @@ final class LinksModule implements Module {
 	 * @return array<int,array{id:int,title:string,url:string,score:int,matched:string[]}>
 	 */
 	public static function suggest( WP_Post $post ): array {
-		$content  = wp_strip_all_tags( strip_shortcodes( (string) $post->post_content ) );
+		$content  = Text::plain( strip_shortcodes( (string) $post->post_content ) );
 		$keywords = Keywords::extract( (string) $post->post_title, $content );
 		if ( ! $keywords ) {
 			return array();
@@ -117,7 +120,7 @@ final class LinksModule implements Module {
 			}
 			$out[] = array(
 				'id'      => (int) $candidate->ID,
-				'title'   => wp_strip_all_tags( get_the_title( $candidate ) ),
+				'title'   => Text::plain( get_the_title( $candidate ) ),
 				'url'     => $url,
 				'score'   => $result['score'],
 				'matched' => $result['matched'],

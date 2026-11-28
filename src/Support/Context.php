@@ -8,6 +8,8 @@
  * @package Featherweight\SEO
  */
 
+declare(strict_types=1);
+
 namespace Featherweight\SEO\Support;
 
 use Featherweight\SEO\Options;
@@ -19,43 +21,26 @@ defined( 'ABSPATH' ) || exit;
 
 final class Context {
 
-	/** @var Context|null */
-	private static $current = null;
+	/** home|front_page|posts_page|singular|term|post_type_archive|author|date|search|404|other */
+	public string $type = 'other';
 
-	/** @var string home|front_page|posts_page|singular|term|post_type_archive|author|date|search|404|other */
-	public $type = 'other';
+	public ?WP_Post $post = null;
 
-	/** @var WP_Post|null */
-	public $post = null;
+	public ?WP_Term $term = null;
 
-	/** @var WP_Term|null */
-	public $term = null;
-
-	/** @var int */
-	public $paged = 1;
+	public int $paged = 1;
 
 	/** @var array<string,string|bool> */
-	public $meta = array();
+	public array $meta = array();
 
 	/** @var array<string,string>|null */
-	private $vars = null;
+	private ?array $vars = null;
 
 	/** @var array<string,mixed> */
-	private $memo = array();
+	private array $memo = array();
 
-	public static function current(): self {
-		if ( null === self::$current ) {
-			self::$current = self::from_query();
-		}
-		return self::$current;
-	}
-
-	/** Forget the memoised context (for tests and for unusual multi-query requests). */
-	public static function reset(): void {
-		self::$current = null;
-	}
-
-	private static function from_query(): self {
+	/** Build the context from the current main query. Call after `wp`. */
+	public static function from_query(): self {
 		$ctx        = new self();
 		$ctx->paged = max( 1, (int) get_query_var( 'paged' ), (int) get_query_var( 'page' ) );
 
@@ -105,11 +90,11 @@ final class Context {
 		}
 		$this->vars = array(
 			'sitename'     => $this->site_name(),
-			'tagline'      => wp_strip_all_tags( (string) get_bloginfo( 'description', 'display' ) ),
+			'tagline'      => Text::plain( (string) get_bloginfo( 'description', 'display' ) ),
 			'sep'          => (string) Options::get( 'separator', '–' ),
 			'title'        => $this->object_title(),
 			'excerpt'      => $this->post ? $this->post_excerpt( $this->post ) : '',
-			'searchphrase' => is_search() ? wp_strip_all_tags( (string) get_search_query( false ) ) : '',
+			'searchphrase' => is_search() ? Text::plain( (string) get_search_query( false ) ) : '',
 			/* translators: %d: page number. */
 			'page'         => $this->paged > 1 ? sprintf( __( 'Page %d', 'featherweight-seo' ), $this->paged ) : '',
 		);
@@ -125,7 +110,7 @@ final class Context {
 	}
 
 	public function site_name(): string {
-		return wp_strip_all_tags( (string) get_bloginfo( 'name', 'display' ) );
+		return Text::plain( (string) get_bloginfo( 'name', 'display' ) );
 	}
 
 	public function title(): string {
@@ -185,12 +170,12 @@ final class Context {
 					case 'posts_page':
 						return $this->post ? $this->post_excerpt( $this->post ) : '';
 					case 'term':
-						return $this->term ? Template::excerpt( wp_strip_all_tags( (string) term_description( $this->term ) ) ) : '';
+						return $this->term ? Template::excerpt( Text::plain( (string) term_description( $this->term ) ) ) : '';
 					case 'author':
-						return Template::excerpt( wp_strip_all_tags( (string) get_the_author_meta( 'description', (int) get_query_var( 'author' ) ) ) );
+						return Template::excerpt( Text::plain( (string) get_the_author_meta( 'description', (int) get_query_var( 'author' ) ) ) );
 					case 'post_type_archive':
 						$pto = get_post_type_object( (string) get_query_var( 'post_type' ) );
-						return $pto && ! empty( $pto->description ) ? Template::excerpt( wp_strip_all_tags( $pto->description ) ) : '';
+						return $pto && ! empty( $pto->description ) ? Template::excerpt( Text::plain( $pto->description ) ) : '';
 				}
 				return '';
 			}
@@ -290,7 +275,7 @@ final class Context {
 							'url'    => (string) $src[0],
 							'width'  => (int) $src[1],
 							'height' => (int) $src[2],
-							'alt'    => wp_strip_all_tags( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ),
+							'alt'    => Text::plain( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ),
 						);
 					}
 				}
@@ -334,7 +319,7 @@ final class Context {
 					} elseif ( is_post_type_hierarchical( $post->post_type ) ) {
 						foreach ( array_reverse( get_post_ancestors( $post ) ) as $ancestor_id ) {
 							$crumbs[] = array(
-								'name' => wp_strip_all_tags( get_the_title( $ancestor_id ) ),
+								'name' => Text::plain( get_the_title( $ancestor_id ) ),
 								'url'  => (string) get_permalink( $ancestor_id ),
 							);
 						}
@@ -343,7 +328,7 @@ final class Context {
 						$pto     = get_post_type_object( $post->post_type );
 						if ( $archive && $pto ) {
 							$crumbs[] = array(
-								'name' => wp_strip_all_tags( (string) $pto->labels->name ),
+								'name' => Text::plain( (string) $pto->labels->name ),
 								'url'  => (string) $archive,
 							);
 						}
@@ -378,7 +363,7 @@ final class Context {
 	}
 
 	public function author_name(): string {
-		return $this->post ? wp_strip_all_tags( (string) get_the_author_meta( 'display_name', (int) $this->post->post_author ) ) : '';
+		return $this->post ? Text::plain( (string) get_the_author_meta( 'display_name', (int) $this->post->post_author ) ) : '';
 	}
 
 	public function author_url(): string {
@@ -398,15 +383,15 @@ final class Context {
 			case 'singular':
 			case 'front_page':
 			case 'posts_page':
-				return $this->post ? wp_strip_all_tags( (string) get_the_title( $this->post ) ) : '';
+				return $this->post ? Text::plain( (string) get_the_title( $this->post ) ) : '';
 			case 'term':
-				return $this->term ? wp_strip_all_tags( $this->term->name ) : '';
+				return $this->term ? Text::plain( $this->term->name ) : '';
 			case 'post_type_archive':
-				return wp_strip_all_tags( (string) post_type_archive_title( '', false ) );
+				return Text::plain( (string) post_type_archive_title( '', false ) );
 			case 'author':
-				return wp_strip_all_tags( (string) get_the_author_meta( 'display_name', (int) get_query_var( 'author' ) ) );
+				return Text::plain( (string) get_the_author_meta( 'display_name', (int) get_query_var( 'author' ) ) );
 			case 'date':
-				return wp_strip_all_tags( (string) get_the_archive_title() );
+				return Text::plain( (string) get_the_archive_title() );
 			case '404':
 				return __( 'Page not found', 'featherweight-seo' );
 		}
@@ -416,7 +401,7 @@ final class Context {
 	private function post_excerpt( WP_Post $post ): string {
 		$text = '' !== $post->post_excerpt ? $post->post_excerpt : strip_shortcodes( $post->post_content );
 		$text = (string) preg_replace( '#<(script|style)\b[^>]*>.*?</\1>#is', ' ', $text );
-		return Template::excerpt( html_entity_decode( wp_strip_all_tags( excerpt_remove_blocks( $text ) ), ENT_QUOTES, 'UTF-8' ) );
+		return Template::excerpt( Text::plain( excerpt_remove_blocks( $text ) ) );
 	}
 
 	/**
@@ -429,14 +414,14 @@ final class Context {
 			if ( $ancestor instanceof WP_Term ) {
 				$link    = get_term_link( $ancestor );
 				$trail[] = array(
-					'name' => wp_strip_all_tags( $ancestor->name ),
+					'name' => Text::plain( $ancestor->name ),
 					'url'  => is_string( $link ) ? $link : '',
 				);
 			}
 		}
 		$link    = get_term_link( $term );
 		$trail[] = array(
-			'name' => wp_strip_all_tags( $term->name ),
+			'name' => Text::plain( $term->name ),
 			'url'  => is_string( $link ) ? $link : '',
 		);
 		return $trail;

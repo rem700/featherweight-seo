@@ -5,8 +5,11 @@
  * @package Featherweight\SEO
  */
 
+declare(strict_types=1);
+
 namespace Featherweight\SEO\Modules\Meta;
 
+use Featherweight\SEO\Container;
 use Featherweight\SEO\Modules\Module;
 use Featherweight\SEO\Options;
 use Featherweight\SEO\Support\Context;
@@ -14,6 +17,16 @@ use Featherweight\SEO\Support\Context;
 defined( 'ABSPATH' ) || exit;
 
 final class MetaModule implements Module {
+
+	private Container $container;
+
+	public function __construct( Container $container ) {
+		$this->container = $container;
+	}
+
+	private function context(): Context {
+		return $this->container->get( Context::class );
+	}
 
 	public function register(): void {
 		if ( is_admin() ) {
@@ -33,7 +46,7 @@ final class MetaModule implements Module {
 	 * @return mixed
 	 */
 	public function document_title( $title ) {
-		$ours = Context::current()->title();
+		$ours = $this->context()->title();
 		return '' !== $ours ? $ours : $title;
 	}
 
@@ -42,7 +55,7 @@ final class MetaModule implements Module {
 	 * @return array<string,mixed>
 	 */
 	public function robots( array $robots ): array {
-		$ours = Context::current()->robots();
+		$ours = $this->context()->robots();
 		if ( $ours['noindex'] ) {
 			$robots['noindex'] = true;
 			unset( $robots['index'] );
@@ -55,7 +68,7 @@ final class MetaModule implements Module {
 	}
 
 	public function print_head(): void {
-		$ctx = Context::current();
+		$ctx = $this->context();
 		echo self::render( self::collect( $ctx ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in render().
 	}
 

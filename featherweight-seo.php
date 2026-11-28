@@ -14,6 +14,8 @@
  * @package Featherweight\SEO
  */
 
+declare(strict_types=1);
+
 defined( 'ABSPATH' ) || exit;
 
 define( 'FWSEO_VERSION', '0.1.0' );
