@@ -26,6 +26,9 @@ final class Yoast extends MetaSource {
 			'title'       => '_yoast_wpseo_title',
 			'description' => '_yoast_wpseo_metadesc',
 			'canonical'   => '_yoast_wpseo_canonical',
+			'og_title'       => '_yoast_wpseo_opengraph-title',
+			'og_description' => '_yoast_wpseo_opengraph-description',
+			'og_image'       => '_yoast_wpseo_opengraph-image',
 		);
 	}
 
@@ -36,8 +39,6 @@ final class Yoast extends MetaSource {
 	protected function unsupported_keys(): array {
 		return array(
 			'focus keyword'   => '_yoast_wpseo_focuskw',
-			'Open Graph title' => '_yoast_wpseo_opengraph-title',
-			'Open Graph image' => '_yoast_wpseo_opengraph-image',
 		);
 	}
 

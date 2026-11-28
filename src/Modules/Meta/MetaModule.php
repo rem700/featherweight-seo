@@ -82,10 +82,12 @@ final class MetaModule implements Module {
 			'description'  => $ctx->description(),
 			'canonical'    => $ctx->canonical(),
 			'og_type'      => 'singular' === $ctx->type && $ctx->post && 'page' !== $ctx->post->post_type ? 'article' : 'website',
-			'og_title'     => $ctx->title(),
+			'og_title'     => $ctx->og_title(),
+			'og_description' => $ctx->og_description(),
 			'og_url'       => $ctx->url(),
 			'site_name'    => $ctx->site_name(),
 			'locale'       => (string) get_locale(),
+			'locale_alternates' => array(),
 			'image'        => $ctx->image(),
 			'published'    => '',
 			'modified'     => '',
@@ -125,9 +127,12 @@ final class MetaModule implements Module {
 		}
 
 		$meta( 'property', 'og:locale', $d['locale'] ?? '' );
+		foreach ( (array) ( $d['locale_alternates'] ?? array() ) as $alt ) {
+			$meta( 'property', 'og:locale:alternate', $alt );
+		}
 		$meta( 'property', 'og:type', $d['og_type'] ?? 'website' );
 		$meta( 'property', 'og:title', $d['og_title'] ?? '' );
-		$meta( 'property', 'og:description', $d['description'] ?? '' );
+		$meta( 'property', 'og:description', $d['og_description'] ?? ( $d['description'] ?? '' ) );
 		$meta( 'property', 'og:url', isset( $d['og_url'] ) ? esc_url_raw( (string) $d['og_url'] ) : '' );
 		$meta( 'property', 'og:site_name', $d['site_name'] ?? '' );
 		$meta( 'property', 'article:published_time', $d['published'] ?? '' );

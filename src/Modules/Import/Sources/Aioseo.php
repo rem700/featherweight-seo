@@ -60,7 +60,7 @@ final class Aioseo implements Source {
 	private function ids( string $name, string $column, int $after, int $limit ): array {
 		global $wpdb;
 		$table = self::table( $name );
-		$sql   = "SELECT {$column} FROM {$table} WHERE {$column} > %d AND ( COALESCE(title,'') <> '' OR COALESCE(description,'') <> '' OR COALESCE(canonical_url,'') <> '' OR robots_noindex = 1 OR robots_nofollow = 1 ) ORDER BY {$column} ASC LIMIT %d";
+		$sql   = "SELECT {$column} FROM {$table} WHERE {$column} > %d AND ( COALESCE(title,'') <> '' OR COALESCE(description,'') <> '' OR COALESCE(canonical_url,'') <> '' OR COALESCE(og_title,'') <> '' OR COALESCE(og_description,'') <> '' OR robots_noindex = 1 OR robots_nofollow = 1 ) ORDER BY {$column} ASC LIMIT %d";
 		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( $sql, $after, $limit ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 	}
 
@@ -82,15 +82,15 @@ final class Aioseo implements Source {
 			if ( ! empty( $row['keyphrases'] ) && false !== strpos( (string) $row['keyphrases'], '"keyphrase":"' ) && false === strpos( (string) $row['keyphrases'], '"keyphrase":""' ) ) {
 				$unsupported[] = 'focus keyword';
 			}
-			if ( ! empty( $row['og_title'] ) ) {
-				$unsupported[] = 'Open Graph title';
-			}
 			$out[ (int) $row[ $column ] ] = array(
 				'title'       => Variables::convert( (string) $row['title'], 'aioseo' ),
 				'description' => Variables::convert( (string) $row['description'], 'aioseo' ),
 				'canonical'   => trim( (string) ( $row['canonical_url'] ?? '' ) ),
 				'noindex'     => ! empty( $row['robots_noindex'] ),
 				'nofollow'    => ! empty( $row['robots_nofollow'] ),
+				'og_title'       => Variables::convert( (string) ( $row['og_title'] ?? '' ), 'aioseo' ),
+				'og_description' => Variables::convert( (string) ( $row['og_description'] ?? '' ), 'aioseo' ),
+				'og_image'       => 'custom' === ( $row['og_image_type'] ?? '' ) ? trim( (string) ( $row['og_image_custom_url'] ?? '' ) ) : '',
 				'unsupported' => $unsupported,
 			);
 		}

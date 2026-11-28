@@ -31,6 +31,32 @@ final class SitemapModule implements Module {
 		add_filter( 'wp_sitemaps_posts_query_args', array( $this, 'posts_query_args' ), 10, 2 );
 		add_filter( 'wp_sitemaps_posts_entry', array( $this, 'posts_entry' ), 10, 2 );
 		add_filter( 'wp_sitemaps_taxonomies_query_args', array( $this, 'taxonomies_query_args' ) );
+		// Before redirect_canonical and the redirects module; does nothing unless the page is a 404.
+		add_action( 'template_redirect', array( $this, 'legacy_redirect' ), 0 );
+	}
+
+	/**
+	 * Old sitemap addresses from Yoast SEO, Rank Math and others
+	 * (sitemap_index.xml, post-sitemap.xml, …) go to the core sitemap,
+	 * so search consoles and links keep working after switching.
+	 */
+	public function legacy_redirect(): void {
+		if ( ! is_404() ) {
+			return;
+		}
+		$path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '', PHP_URL_PATH );
+		if ( self::is_legacy_sitemap( $path ) ) {
+			wp_safe_redirect( home_url( '/wp-sitemap.xml' ), 301, 'Featherweight SEO' );
+			exit;
+		}
+	}
+
+	public static function is_legacy_sitemap( string $path ): bool {
+		$file = strtolower( basename( $path ) );
+		if ( 0 === strpos( $file, 'wp-sitemap' ) ) {
+			return false;
+		}
+		return 1 === preg_match( '/^(?:[a-z0-9_-]+[-_])?sitemap(?:_index)?\d*\.xml$/', $file );
 	}
 
 	/**

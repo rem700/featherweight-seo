@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Importer {
 
-	const FIELDS = array( 'title', 'description', 'canonical', 'noindex', 'nofollow' );
+	const FIELDS = array( 'title', 'description', 'canonical', 'noindex', 'nofollow', 'og_title', 'og_description', 'og_image' );
 
 	private Source $source;
 
@@ -96,6 +96,7 @@ final class Importer {
 				continue;
 			}
 			$current                  = $is_term ? TermMeta::get( $id ) : PostMeta::get( $id );
+			$incoming                 = array_intersect_key( $incoming, $current ); // Only fields this object type stores.
 			list( $merged, $changed ) = self::merge( $current, $incoming, $this->overwrite );
 			if ( ! $changed ) {
 				$report[ $kind . '_kept' ]++;
@@ -103,7 +104,7 @@ final class Importer {
 			}
 			$report[ $kind . '_changed' ]++;
 			foreach ( $changed as $field ) {
-				$report['fields'][ $field ]++;
+				$report['fields'][ $field ] = ( $report['fields'][ $field ] ?? 0 ) + 1;
 			}
 			if ( ! $this->dry_run ) {
 				if ( $is_term ) {

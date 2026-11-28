@@ -33,6 +33,7 @@ final class Options {
 				'redirects' => true,
 				'links'     => true,
 				'import'    => true,
+				'languages' => true,
 			),
 			'separator'        => '–',
 			'title_home'       => '%sitename% %sep% %tagline%',
