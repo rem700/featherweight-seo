@@ -10,6 +10,7 @@
 
 namespace Featherweight\SEO\Modules\AiVisibility;
 
+use Featherweight\SEO\Support\Text;
 use Featherweight\SEO\Modules\Module;
 use Featherweight\SEO\Options;
 use Featherweight\SEO\PostMeta;
@@ -131,8 +132,8 @@ final class AiVisibilityModule implements Module {
 		$sections = (array) apply_filters( 'fwseo_llms_sections', $sections );
 
 		return LlmsTxt::build(
-			wp_strip_all_tags( (string) get_bloginfo( 'name', 'display' ) ),
-			wp_strip_all_tags( (string) get_bloginfo( 'description', 'display' ) ),
+			Text::plain( (string) get_bloginfo( 'name', 'display' ) ),
+			Text::plain( (string) get_bloginfo( 'description', 'display' ) ),
 			(string) Options::get( 'llms_intro', '' ),
 			$sections
 		);
@@ -149,9 +150,9 @@ final class AiVisibilityModule implements Module {
 				continue;
 			}
 			$meta = PostMeta::get( (int) $post->ID );
-			$desc = '' !== $meta['description'] ? (string) $meta['description'] : wp_strip_all_tags( (string) $post->post_excerpt );
+			$desc = '' !== $meta['description'] ? (string) $meta['description'] : Text::plain( (string) $post->post_excerpt );
 			$out[] = array(
-				'title'       => wp_strip_all_tags( get_the_title( $post ) ),
+				'title'       => Text::plain( get_the_title( $post ) ),
 				'url'         => (string) get_permalink( $post ),
 				'description' => Template::excerpt( $desc, 160 ),
 			);

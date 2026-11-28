@@ -7,6 +7,7 @@
 
 namespace Featherweight\SEO\Modules\Schema;
 
+use Featherweight\SEO\Support\Text;
 use Featherweight\SEO\Modules\Module;
 use Featherweight\SEO\Options;
 use Featherweight\SEO\Support\Context;
@@ -50,7 +51,7 @@ final class SchemaModule implements Module {
 		$data = array(
 			'home_url'         => home_url( '/' ),
 			'site_name'        => $ctx->site_name(),
-			'site_description' => wp_strip_all_tags( (string) get_bloginfo( 'description', 'display' ) ),
+			'site_description' => Text::plain( (string) get_bloginfo( 'description', 'display' ) ),
 			'search_url'       => home_url( '/?s={search_term_string}' ),
 			'language'         => str_replace( '_', '-', (string) get_locale() ),
 			'knowledge'        => array(
@@ -67,6 +68,7 @@ final class SchemaModule implements Module {
 				'modified'    => $ctx->is_singular_like() ? $ctx->modified() : '',
 				'image'       => $ctx->image(),
 			),
+			'local'            => (array) Options::get( 'local', array() ),
 			'breadcrumbs'      => $ctx->breadcrumbs(),
 			'article'          => null,
 		);
@@ -74,7 +76,7 @@ final class SchemaModule implements Module {
 		if ( 'singular' === $ctx->type && $ctx->post && 'post' === $ctx->post->post_type ) {
 			$data['article'] = array(
 				'type'        => 'BlogPosting',
-				'headline'    => wp_strip_all_tags( (string) get_the_title( $ctx->post ) ),
+				'headline'    => Text::plain( (string) get_the_title( $ctx->post ) ),
 				'author_name' => $ctx->author_name(),
 				'author_url'  => $ctx->author_url(),
 			);
