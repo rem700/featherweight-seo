@@ -1,0 +1,116 @@
+<?php
+/**
+ * Base for plugins that keep per-post data in postmeta.
+ *
+ * @package Featherweight\SEO
+ */
+
+declare(strict_types=1);
+
+namespace Featherweight\SEO\Modules\Import\Sources;
+
+use Featherweight\SEO\Modules\Import\Variables;
+
+defined( 'ABSPATH' ) || exit;
+
+abstract class MetaSource implements Source {
+
+	/**
+	 * Meta keys: title, description, canonical, plus anything listed in unsupported_keys().
+	 *
+	 * @return array{title:string,description:string,canonical:string}
+	 */
+	abstract protected function keys(): array;
+
+	/**
+	 * Source meta we cannot store yet, label => meta key. Reported, not imported.
+	 *
+	 * @return array<string,string>
+	 */
+	abstract protected function unsupported_keys(): array;
+
+	/**
+	 * @param array<string,mixed> $meta All meta of one post (key => first value).
+	 * @return array{noindex:bool,nofollow:bool}
+	 */
+	abstract protected function robots( array $meta ): array;
+
+	/** @return string[] */
+	private function all_keys(): array {
+		return array_values( array_merge( $this->keys(), $this->robots_keys() ) );
+	}
+
+	/** @return string[] */
+	abstract protected function robots_keys(): array;
+
+	public function detected(): bool {
+		return array() !== $this->post_ids( 0, 1 );
+	}
+
+	public function post_ids( int $after, int $limit ): array {
+		global $wpdb;
+		$keys         = $this->all_keys();
+		$placeholders = implode( ',', array_fill( 0, count( $keys ), '%s' ) );
+		$sql          = "SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key IN ($placeholders) AND meta_value <> '' AND post_id > %d ORDER BY post_id ASC LIMIT %d";
+		$ids          = $wpdb->get_col( $wpdb->prepare( $sql, array_merge( $keys, array( $after, $limit ) ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		return array_map( 'intval', (array) $ids );
+	}
+
+	public function posts( array $ids ): array {
+		update_meta_cache( 'post', $ids );
+		$keys = $this->keys();
+		$out  = array();
+		foreach ( $ids as $id ) {
+			$meta = array();
+			foreach ( array_merge( $this->all_keys(), array_values( $this->unsupported_keys() ) ) as $key ) {
+				$meta[ $key ] = get_post_meta( $id, $key, true );
+			}
+			$robots      = $this->robots( $meta );
+			$unsupported = array();
+			foreach ( $this->unsupported_keys() as $label => $key ) {
+				if ( ! empty( $meta[ $key ] ) ) {
+					$unsupported[] = $label;
+				}
+			}
+			$out[ $id ] = array(
+				'title'       => Variables::convert( (string) $meta[ $keys['title'] ], $this->id() ),
+				'description' => Variables::convert( (string) $meta[ $keys['description'] ], $this->id() ),
+				'canonical'   => trim( (string) $meta[ $keys['canonical'] ] ),
+				'noindex'     => $robots['noindex'],
+				'nofollow'    => $robots['nofollow'],
+				'unsupported' => $unsupported,
+			);
+		}
+		return $out;
+	}
+
+	public function redirects(): array {
+		return array();
+	}
+
+	public function settings(): array {
+		return array();
+	}
+
+	/**
+	 * Map "company"/"person" style values from Yoast and Rank Math.
+	 *
+	 * @param array<string,mixed> $values
+	 * @return array<string,mixed>
+	 */
+	protected static function knowledge( string $type, string $name, string $logo, array $values = array() ): array {
+		$out = $values;
+		if ( 'person' === $type ) {
+			$out['knowledge_type'] = 'Person';
+		} elseif ( '' !== $type ) {
+			$out['knowledge_type'] = 'Organization';
+		}
+		if ( '' !== $name ) {
+			$out['knowledge_name'] = $name;
+		}
+		if ( '' !== $logo ) {
+			$out['knowledge_logo'] = $logo;
+		}
+		return $out;
+	}
+}

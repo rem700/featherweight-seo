@@ -21,4 +21,5 @@ return array(
 	'ai'      => \Featherweight\SEO\Modules\AiVisibility\AiVisibilityModule::class,
 	'redirects' => \Featherweight\SEO\Modules\Redirects\RedirectsModule::class,
 	'links'     => \Featherweight\SEO\Modules\Links\LinksModule::class,
+	'import'    => \Featherweight\SEO\Modules\Import\ImportModule::class,
 );
