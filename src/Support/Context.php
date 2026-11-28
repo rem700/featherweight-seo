@@ -189,6 +189,18 @@ final class Context {
 		);
 	}
 
+	/** Title for social sharing: the custom Open Graph title, else the SEO title. */
+	public function og_title(): string {
+		$custom = (string) ( $this->meta['og_title'] ?? '' );
+		return '' !== $custom ? Template::render( $custom, $this->vars() ) : $this->title();
+	}
+
+	/** Description for social sharing: the custom Open Graph description, else the meta description. */
+	public function og_description(): string {
+		$custom = (string) ( $this->meta['og_description'] ?? '' );
+		return '' !== $custom ? Template::render( $custom, $this->vars() ) : $this->description();
+	}
+
 	/**
 	 * @return array{noindex:bool,nofollow:bool}
 	 */
@@ -274,6 +286,15 @@ final class Context {
 		return $this->remember(
 			'image',
 			function (): ?array {
+				$custom = (string) ( $this->meta['og_image'] ?? '' );
+				if ( '' !== $custom ) {
+					return array(
+						'url'    => $custom,
+						'width'  => 0,
+						'height' => 0,
+						'alt'    => '',
+					);
+				}
 				if ( $this->post && has_post_thumbnail( $this->post ) ) {
 					$id  = (int) get_post_thumbnail_id( $this->post );
 					$src = wp_get_attachment_image_src( $id, 'full' );

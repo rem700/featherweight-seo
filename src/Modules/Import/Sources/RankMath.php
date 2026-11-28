@@ -26,6 +26,9 @@ final class RankMath extends MetaSource {
 			'title'       => 'rank_math_title',
 			'description' => 'rank_math_description',
 			'canonical'   => 'rank_math_canonical_url',
+			'og_title'       => 'rank_math_facebook_title',
+			'og_description' => 'rank_math_facebook_description',
+			'og_image'       => 'rank_math_facebook_image',
 		);
 	}
 
@@ -36,8 +39,6 @@ final class RankMath extends MetaSource {
 	protected function unsupported_keys(): array {
 		return array(
 			'focus keyword'    => 'rank_math_focus_keyword',
-			'Open Graph title' => 'rank_math_facebook_title',
-			'Open Graph image' => 'rank_math_facebook_image',
 		);
 	}
 
@@ -83,6 +84,15 @@ final class RankMath extends MetaSource {
 		}
 		if ( ! empty( $titles['open_graph_image'] ) ) {
 			$values['og_default_image'] = (string) $titles['open_graph_image'];
+		}
+		$exclude = array();
+		foreach ( (array) get_option( 'rank-math-options-sitemap', array() ) as $key => $value ) {
+			if ( 'off' === $value && preg_match( '/^(?:pt|tax)_(.+)_sitemap$/', (string) $key, $m ) ) {
+				$exclude[] = sanitize_key( $m[1] );
+			}
+		}
+		if ( $exclude ) {
+			$values['sitemap_exclude'] = $exclude;
 		}
 		return self::knowledge(
 			(string) ( $titles['knowledgegraph_type'] ?? '' ),

@@ -16,9 +16,10 @@ defined( 'ABSPATH' ) || exit;
 abstract class MetaSource implements Source {
 
 	/**
-	 * Meta keys: title, description, canonical, plus anything listed in unsupported_keys().
+	 * Meta keys: title, description, canonical, and optionally og_title,
+	 * og_description and og_image (an image URL).
 	 *
-	 * @return array{title:string,description:string,canonical:string}
+	 * @return array<string,string>
 	 */
 	abstract protected function keys(): array;
 
@@ -99,13 +100,19 @@ abstract class MetaSource implements Source {
 					$unsupported[] = $label;
 				}
 			}
+			$value      = static function ( string $field ) use ( $keys, $meta ): string {
+				return isset( $keys[ $field ] ) && is_scalar( $meta[ $keys[ $field ] ] ) ? trim( (string) $meta[ $keys[ $field ] ] ) : '';
+			};
 			$out[ $id ] = array(
-				'title'       => Variables::convert( (string) $meta[ $keys['title'] ], $this->id() ),
-				'description' => Variables::convert( (string) $meta[ $keys['description'] ], $this->id() ),
-				'canonical'   => trim( (string) $meta[ $keys['canonical'] ] ),
-				'noindex'     => $robots['noindex'],
-				'nofollow'    => $robots['nofollow'],
-				'unsupported' => $unsupported,
+				'title'          => Variables::convert( $value( 'title' ), $this->id() ),
+				'description'    => Variables::convert( $value( 'description' ), $this->id() ),
+				'canonical'      => $value( 'canonical' ),
+				'noindex'        => $robots['noindex'],
+				'nofollow'       => $robots['nofollow'],
+				'og_title'       => Variables::convert( $value( 'og_title' ), $this->id() ),
+				'og_description' => Variables::convert( $value( 'og_description' ), $this->id() ),
+				'og_image'       => $value( 'og_image' ),
+				'unsupported'    => $unsupported,
 			);
 		}
 		return $out;

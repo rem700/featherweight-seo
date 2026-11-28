@@ -71,6 +71,7 @@ final class SettingsPage {
 			'redirects' => array( __( 'Redirects', 'featherweight-seo' ), __( '301, 302, 307 and 410 redirects, a 404 log and automatic redirects when a URL changes. Checked only on 404 pages.', 'featherweight-seo' ) ),
 			'links'     => array( __( 'Internal links', 'featherweight-seo' ), __( 'Suggests related posts to link to while you edit. Runs only in the editor.', 'featherweight-seo' ) ),
 			'import'    => array( __( 'Import', 'featherweight-seo' ), __( 'Import from Yoast SEO, Rank Math, All in One SEO and SEOPress (Tools → Import SEO data, or WP-CLI).', 'featherweight-seo' ) ),
+			'languages' => array( __( 'Multilingual', 'featherweight-seo' ), __( 'Works with Polylang and WPML: clean hreflang links, og:locale:alternate and translatable settings. Does nothing on single-language sites.', 'featherweight-seo' ) ),
 		);
 	}
 

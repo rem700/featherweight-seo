@@ -26,6 +26,9 @@ final class Seopress extends MetaSource {
 			'title'       => '_seopress_titles_title',
 			'description' => '_seopress_titles_desc',
 			'canonical'   => '_seopress_robots_canonical',
+			'og_title'       => '_seopress_social_fb_title',
+			'og_description' => '_seopress_social_fb_desc',
+			'og_image'       => '_seopress_social_fb_img',
 		);
 	}
 
@@ -36,8 +39,6 @@ final class Seopress extends MetaSource {
 	protected function unsupported_keys(): array {
 		return array(
 			'focus keyword'    => '_seopress_analysis_target_kw',
-			'Open Graph title' => '_seopress_social_fb_title',
-			'Open Graph image' => '_seopress_social_fb_img',
 		);
 	}
 

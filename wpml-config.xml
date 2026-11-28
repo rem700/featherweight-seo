@@ -1,0 +1,15 @@
+<wpml-config>
+	<admin-texts>
+		<key name="fwseo_settings">
+			<key name="title_home" />
+			<key name="title_singular" />
+			<key name="title_archive" />
+			<key name="title_search" />
+			<key name="title_404" />
+			<key name="description_home" />
+			<key name="knowledge_name" />
+			<key name="og_default_image" />
+			<key name="llms_intro" />
+		</key>
+	</admin-texts>
+</wpml-config>

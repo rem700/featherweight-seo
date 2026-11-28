@@ -31,6 +31,9 @@ final class PostMeta {
 			'canonical'   => '',
 			'noindex'     => false,
 			'nofollow'    => false,
+			'og_title'       => '',
+			'og_description' => '',
+			'og_image'       => '',
 		);
 	}
 
@@ -54,6 +57,9 @@ final class PostMeta {
 							'canonical'   => array( 'type' => 'string' ),
 							'noindex'     => array( 'type' => 'boolean' ),
 							'nofollow'    => array( 'type' => 'boolean' ),
+							'og_title'       => array( 'type' => 'string' ),
+							'og_description' => array( 'type' => 'string' ),
+							'og_image'       => array( 'type' => 'string' ),
 						),
 					),
 				),
@@ -98,6 +104,9 @@ final class PostMeta {
 			'canonical'   => esc_url_raw( (string) ( $values['canonical'] ?? '' ) ),
 			'noindex'     => ! empty( $values['noindex'] ),
 			'nofollow'    => ! empty( $values['nofollow'] ),
+			'og_title'       => sanitize_text_field( (string) ( $values['og_title'] ?? '' ) ),
+			'og_description' => sanitize_textarea_field( (string) ( $values['og_description'] ?? '' ) ),
+			'og_image'       => esc_url_raw( (string) ( $values['og_image'] ?? '' ) ),
 		);
 	}
 
