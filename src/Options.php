@@ -32,6 +32,7 @@ final class Options {
 				'ai'      => true,
 				'redirects' => true,
 				'links'     => true,
+				'import'    => true,
 			),
 			'separator'        => '–',
 			'title_home'       => '%sitename% %sep% %tagline%',

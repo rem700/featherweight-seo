@@ -26,13 +26,14 @@ A lightweight, modular SEO plugin for WordPress. Completely free: no Pro version
 | `schema` | One JSON-LD graph: WebSite, Organization, LocalBusiness (Florist, Store, Restaurant… with address, phone, geo, opening hours) or Person, WebPage, BlogPosting, BreadcrumbList |
 | `ai` | `/llms.txt` and blocking of AI crawlers in robots.txt |
 | `redirects` | 301/302/307/410, 404 log (30 days), automatic 301 when a post URL changes. Checked only on 404s, so normal pages are not slowed down |
+| `import` | Import from Yoast SEO, Rank Math, All in One SEO and SEOPress: post titles, descriptions, canonical, noindex/nofollow, redirects, organization settings. Dry run with a report, batches of 200 in the admin, `wp fwseo import <source> [--dry-run] [--overwrite] [--only=posts,redirects,settings] [--batch=500]` |
 | `links` | Internal link suggestions in the post editor (rule-based, editor only) |
 
 Settings: **Settings → Featherweight SEO**. Per-post fields: the **SEO** box below the editor.
 
 ## Extending
 
-Hooks: `fwseo_container`, `fwseo_modules`, `fwseo_loaded`, `fwseo_template_vars`, `fwseo_head_data`, `fwseo_breadcrumbs`, `fwseo_schema_data`, `fwseo_schema_graph`, `fwseo_ai_crawlers`, `fwseo_llms_sections`, `fwseo_link_suggestions`.
+Hooks: `fwseo_container`, `fwseo_modules`, `fwseo_loaded`, `fwseo_template_vars`, `fwseo_head_data`, `fwseo_breadcrumbs`, `fwseo_schema_data`, `fwseo_schema_graph`, `fwseo_ai_crawlers`, `fwseo_llms_sections`, `fwseo_link_suggestions`, `fwseo_import_sources`.
 
 ## Development
 
