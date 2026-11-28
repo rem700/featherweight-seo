@@ -66,6 +66,7 @@ final class SettingsPage {
 			'schema'  => array( __( 'Schema.org', 'featherweight-seo' ), __( 'One JSON-LD graph per page: WebSite, Organization or Person, WebPage, Article and breadcrumbs.', 'featherweight-seo' ) ),
 			'ai'      => array( __( 'AI visibility', 'featherweight-seo' ), __( 'Serves /llms.txt and lets you block AI crawlers in robots.txt.', 'featherweight-seo' ) ),
 			'redirects' => array( __( 'Redirects', 'featherweight-seo' ), __( '301, 302, 307 and 410 redirects, a 404 log and automatic redirects when a URL changes. Checked only on 404 pages.', 'featherweight-seo' ) ),
+			'links'     => array( __( 'Internal links', 'featherweight-seo' ), __( 'Suggests related posts to link to while you edit. Runs only in the editor.', 'featherweight-seo' ) ),
 		);
 	}
 

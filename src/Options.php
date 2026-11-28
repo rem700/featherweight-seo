@@ -29,6 +29,7 @@ final class Options {
 				'schema'  => true,
 				'ai'      => true,
 				'redirects' => true,
+				'links'     => true,
 			),
 			'separator'        => '–',
 			'title_home'       => '%sitename% %sep% %tagline%',
