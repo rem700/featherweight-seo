@@ -16,6 +16,7 @@ namespace Featherweight\SEO\Modules\Sitemap;
 use Featherweight\SEO\Modules\Module;
 use Featherweight\SEO\Options;
 use Featherweight\SEO\PostMeta;
+use Featherweight\SEO\TermMeta;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -103,13 +104,17 @@ final class SitemapModule implements Module {
 	}
 
 	/**
-	 * Skip empty terms; core already does by default, but keep it explicit.
+	 * Skip empty terms and terms marked noindex.
 	 *
 	 * @param array<string,mixed> $args
 	 * @return array<string,mixed>
 	 */
 	public function taxonomies_query_args( array $args ): array {
 		$args['hide_empty'] = true;
+		$exclude            = TermMeta::noindex_ids();
+		if ( $exclude ) {
+			$args['exclude'] = array_values( array_unique( array_merge( array_map( 'intval', (array) ( $args['exclude'] ?? array() ) ), $exclude ) ) );
+		}
 		return $args;
 	}
 

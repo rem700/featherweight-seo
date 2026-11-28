@@ -53,7 +53,7 @@ final class ImportModule implements Module {
 	/**
 	 * Run a whole import (used by WP-CLI).
 	 *
-	 * @param string[] $parts posts|redirects|settings
+	 * @param string[] $parts posts|terms|redirects|settings
 	 * @param callable(int):void|null $progress Called after each batch with the posts scanned so far.
 	 * @return array<string,mixed>
 	 */
@@ -75,6 +75,12 @@ final class ImportModule implements Module {
 				wp_cache_flush_runtime();
 			}
 		}
+		if ( in_array( 'terms', $parts, true ) ) {
+			$after = 0;
+			while ( null !== ( $after = $importer->terms_batch( $after, $batch, $report ) ) ) {
+				wp_cache_flush_runtime();
+			}
+		}
 		return $report;
 	}
 
@@ -90,6 +96,10 @@ final class ImportModule implements Module {
 			/* translators: 1: posts scanned, 2: posts changed, 3: verb, 4: posts kept. */
 			sprintf( __( 'Posts with SEO data: %1$d. %2$d %3$s, %4$d already had the same or their own values.', 'featherweight-seo' ), $r['posts_scanned'], $r['posts_changed'], $verb, $r['posts_kept'] ),
 		);
+		if ( $r['terms_scanned'] ) {
+			/* translators: 1: terms scanned, 2: terms changed, 3: verb, 4: terms kept. */
+			$lines[] = sprintf( __( 'Categories, tags and other terms with SEO data: %1$d. %2$d %3$s, %4$d already had the same or their own values.', 'featherweight-seo' ), $r['terms_scanned'], $r['terms_changed'], $verb, $r['terms_kept'] );
+		}
 		$fields = array();
 		foreach ( (array) $r['fields'] as $field => $count ) {
 			if ( $count ) {

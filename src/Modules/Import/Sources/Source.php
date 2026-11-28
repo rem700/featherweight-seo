@@ -37,6 +37,21 @@ interface Source {
 	public function posts( array $ids ): array;
 
 	/**
+	 * Next batch of term IDs that have data, in ascending order.
+	 *
+	 * @return int[]
+	 */
+	public function term_ids( int $after, int $limit ): array;
+
+	/**
+	 * Mapped fields per term, same keys as posts().
+	 *
+	 * @param int[] $ids
+	 * @return array<int,array<string,mixed>>
+	 */
+	public function terms( array $ids ): array;
+
+	/**
 	 * @return array<int,array{source:string,target:string,code:int,regex:bool}>
 	 */
 	public function redirects(): array;

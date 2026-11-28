@@ -34,24 +34,48 @@ final class Aioseo implements Source {
 	}
 
 	public function detected(): bool {
-		return self::table_exists( self::table( 'aioseo_posts' ) ) && array() !== $this->post_ids( 0, 1 );
+		return self::table_exists( self::table( 'aioseo_posts' ) ) && ( array() !== $this->post_ids( 0, 1 ) || array() !== $this->term_ids( 0, 1 ) );
 	}
 
 	public function post_ids( int $after, int $limit ): array {
-		global $wpdb;
-		$table = self::table( 'aioseo_posts' );
-		$sql   = "SELECT post_id FROM {$table} WHERE post_id > %d AND ( COALESCE(title,'') <> '' OR COALESCE(description,'') <> '' OR COALESCE(canonical_url,'') <> '' OR robots_noindex = 1 OR robots_nofollow = 1 ) ORDER BY post_id ASC LIMIT %d";
-		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( $sql, $after, $limit ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		return $this->ids( 'aioseo_posts', 'post_id', $after, $limit );
 	}
 
 	public function posts( array $ids ): array {
+		return $this->rows( 'aioseo_posts', 'post_id', $ids );
+	}
+
+	/** Term data exists only in AIOSEO Pro, in its own table. */
+	public function term_ids( int $after, int $limit ): array {
+		return self::table_exists( self::table( 'aioseo_terms' ) ) ? $this->ids( 'aioseo_terms', 'term_id', $after, $limit ) : array();
+	}
+
+	public function terms( array $ids ): array {
+		return $this->rows( 'aioseo_terms', 'term_id', $ids );
+	}
+
+	/**
+	 * @return int[]
+	 */
+	private function ids( string $name, string $column, int $after, int $limit ): array {
+		global $wpdb;
+		$table = self::table( $name );
+		$sql   = "SELECT {$column} FROM {$table} WHERE {$column} > %d AND ( COALESCE(title,'') <> '' OR COALESCE(description,'') <> '' OR COALESCE(canonical_url,'') <> '' OR robots_noindex = 1 OR robots_nofollow = 1 ) ORDER BY {$column} ASC LIMIT %d";
+		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( $sql, $after, $limit ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+	}
+
+	/**
+	 * @param int[] $ids
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function rows( string $name, string $column, array $ids ): array {
 		global $wpdb;
 		if ( ! $ids ) {
 			return array();
 		}
-		$table = self::table( 'aioseo_posts' );
+		$table = self::table( $name );
 		$in    = implode( ',', array_map( 'intval', $ids ) );
-		$rows  = (array) $wpdb->get_results( "SELECT * FROM {$table} WHERE post_id IN ($in)", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows  = (array) $wpdb->get_results( "SELECT * FROM {$table} WHERE {$column} IN ($in)", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$out   = array();
 		foreach ( $rows as $row ) {
 			$unsupported = array();
@@ -61,10 +85,10 @@ final class Aioseo implements Source {
 			if ( ! empty( $row['og_title'] ) ) {
 				$unsupported[] = 'Open Graph title';
 			}
-			$out[ (int) $row['post_id'] ] = array(
+			$out[ (int) $row[ $column ] ] = array(
 				'title'       => Variables::convert( (string) $row['title'], 'aioseo' ),
 				'description' => Variables::convert( (string) $row['description'], 'aioseo' ),
-				'canonical'   => trim( (string) $row['canonical_url'] ),
+				'canonical'   => trim( (string) ( $row['canonical_url'] ?? '' ) ),
 				'noindex'     => ! empty( $row['robots_noindex'] ),
 				'nofollow'    => ! empty( $row['robots_nofollow'] ),
 				'unsupported' => $unsupported,

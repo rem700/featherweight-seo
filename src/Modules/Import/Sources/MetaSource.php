@@ -44,26 +44,53 @@ abstract class MetaSource implements Source {
 	abstract protected function robots_keys(): array;
 
 	public function detected(): bool {
-		return array() !== $this->post_ids( 0, 1 );
+		return array() !== $this->post_ids( 0, 1 ) || array() !== $this->term_ids( 0, 1 );
 	}
 
 	public function post_ids( int $after, int $limit ): array {
+		return $this->object_ids( 'post', $after, $limit );
+	}
+
+	public function posts( array $ids ): array {
+		return $this->objects( 'post', $ids );
+	}
+
+	public function term_ids( int $after, int $limit ): array {
+		return $this->object_ids( 'term', $after, $limit );
+	}
+
+	public function terms( array $ids ): array {
+		return $this->objects( 'term', $ids );
+	}
+
+	/**
+	 * @param string $type post|term
+	 * @return int[]
+	 */
+	protected function object_ids( string $type, int $after, int $limit ): array {
 		global $wpdb;
+		$table        = 'term' === $type ? $wpdb->termmeta : $wpdb->postmeta;
+		$column       = 'term' === $type ? 'term_id' : 'post_id';
 		$keys         = $this->all_keys();
 		$placeholders = implode( ',', array_fill( 0, count( $keys ), '%s' ) );
-		$sql          = "SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key IN ($placeholders) AND meta_value <> '' AND post_id > %d ORDER BY post_id ASC LIMIT %d";
+		$sql          = "SELECT DISTINCT {$column} FROM {$table} WHERE meta_key IN ($placeholders) AND meta_value <> '' AND {$column} > %d ORDER BY {$column} ASC LIMIT %d";
 		$ids          = $wpdb->get_col( $wpdb->prepare( $sql, array_merge( $keys, array( $after, $limit ) ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 		return array_map( 'intval', (array) $ids );
 	}
 
-	public function posts( array $ids ): array {
-		update_meta_cache( 'post', $ids );
+	/**
+	 * @param string $type post|term
+	 * @param int[]  $ids
+	 * @return array<int,array<string,mixed>>
+	 */
+	protected function objects( string $type, array $ids ): array {
+		update_meta_cache( $type, $ids );
 		$keys = $this->keys();
 		$out  = array();
 		foreach ( $ids as $id ) {
 			$meta = array();
 			foreach ( array_merge( $this->all_keys(), array_values( $this->unsupported_keys() ) ) as $key ) {
-				$meta[ $key ] = get_post_meta( $id, $key, true );
+				$meta[ $key ] = get_metadata( $type, $id, $key, true );
 			}
 			$robots      = $this->robots( $meta );
 			$unsupported = array();

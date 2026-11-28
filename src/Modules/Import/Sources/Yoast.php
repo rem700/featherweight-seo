@@ -48,6 +48,51 @@ final class Yoast extends MetaSource {
 		);
 	}
 
+	/**
+	 * Yoast keeps term data in one option: [taxonomy][term_id] => fields.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function term_option(): array {
+		$out = array();
+		foreach ( (array) get_option( 'wpseo_taxonomy_meta', array() ) as $terms ) {
+			foreach ( is_array( $terms ) ? $terms : array() as $term_id => $fields ) {
+				if ( is_array( $fields ) ) {
+					$out[ (int) $term_id ] = $fields;
+				}
+			}
+		}
+		ksort( $out );
+		return $out;
+	}
+
+	public function term_ids( int $after, int $limit ): array {
+		$ids = array_filter(
+			array_keys( self::term_option() ),
+			static function ( int $id ) use ( $after ): bool {
+				return $id > $after;
+			}
+		);
+		return array_slice( array_values( $ids ), 0, $limit );
+	}
+
+	public function terms( array $ids ): array {
+		$all = self::term_option();
+		$out = array();
+		foreach ( $ids as $id ) {
+			$f          = $all[ $id ] ?? array();
+			$out[ $id ] = array(
+				'title'       => \Featherweight\SEO\Modules\Import\Variables::convert( (string) ( $f['wpseo_title'] ?? '' ), 'yoast' ),
+				'description' => \Featherweight\SEO\Modules\Import\Variables::convert( (string) ( $f['wpseo_desc'] ?? '' ), 'yoast' ),
+				'canonical'   => trim( (string) ( $f['wpseo_canonical'] ?? '' ) ),
+				'noindex'     => 'noindex' === ( $f['wpseo_noindex'] ?? '' ),
+				'nofollow'    => false,
+				'unsupported' => ! empty( $f['wpseo_focuskw'] ) ? array( 'focus keyword' ) : array(),
+			);
+		}
+		return $out;
+	}
+
 	public function redirects(): array {
 		$out = array();
 		foreach ( (array) get_option( 'wpseo-premium-redirects-base', array() ) as $r ) {
