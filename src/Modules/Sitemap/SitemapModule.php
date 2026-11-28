@@ -9,6 +9,8 @@
  * @package Featherweight\SEO
  */
 
+declare(strict_types=1);
+
 namespace Featherweight\SEO\Modules\Sitemap;
 
 use Featherweight\SEO\Modules\Module;

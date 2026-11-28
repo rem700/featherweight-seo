@@ -8,6 +8,8 @@
  * @package Featherweight\SEO
  */
 
+declare(strict_types=1);
+
 namespace Featherweight\SEO\Support;
 
 use Featherweight\SEO\Options;
@@ -19,43 +21,26 @@ defined( 'ABSPATH' ) || exit;
 
 final class Context {
 
-	/** @var Context|null */
-	private static $current = null;
+	/** home|front_page|posts_page|singular|term|post_type_archive|author|date|search|404|other */
+	public string $type = 'other';
 
-	/** @var string home|front_page|posts_page|singular|term|post_type_archive|author|date|search|404|other */
-	public $type = 'other';
+	public ?WP_Post $post = null;
 
-	/** @var WP_Post|null */
-	public $post = null;
+	public ?WP_Term $term = null;
 
-	/** @var WP_Term|null */
-	public $term = null;
-
-	/** @var int */
-	public $paged = 1;
+	public int $paged = 1;
 
 	/** @var array<string,string|bool> */
-	public $meta = array();
+	public array $meta = array();
 
 	/** @var array<string,string>|null */
-	private $vars = null;
+	private ?array $vars = null;
 
 	/** @var array<string,mixed> */
-	private $memo = array();
+	private array $memo = array();
 
-	public static function current(): self {
-		if ( null === self::$current ) {
-			self::$current = self::from_query();
-		}
-		return self::$current;
-	}
-
-	/** Forget the memoised context (for tests and for unusual multi-query requests). */
-	public static function reset(): void {
-		self::$current = null;
-	}
-
-	private static function from_query(): self {
+	/** Build the context from the current main query. Call after `wp`. */
+	public static function from_query(): self {
 		$ctx        = new self();
 		$ctx->paged = max( 1, (int) get_query_var( 'paged' ), (int) get_query_var( 'page' ) );
 

@@ -5,6 +5,8 @@
  * @package Featherweight\SEO
  */
 
+declare(strict_types=1);
+
 namespace Featherweight\SEO\Admin;
 
 use Featherweight\SEO\Modules\AiVisibility\Crawlers;

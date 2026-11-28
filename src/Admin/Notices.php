@@ -5,6 +5,8 @@
  * @package Featherweight\SEO
  */
 
+declare(strict_types=1);
+
 namespace Featherweight\SEO\Admin;
 
 defined( 'ABSPATH' ) || exit;

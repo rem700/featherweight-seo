@@ -5,6 +5,8 @@
  * @package Featherweight\SEO
  */
 
+declare(strict_types=1);
+
 namespace Featherweight\SEO;
 
 defined( 'ABSPATH' ) || exit;
@@ -14,7 +16,7 @@ final class Options {
 	const OPTION = 'fwseo_settings';
 
 	/** @var array<string,mixed>|null */
-	private static $cache = null;
+	private static ?array $cache = null;
 
 	/**
 	 * Default settings. Kept flat and short so the autoloaded row stays tiny.

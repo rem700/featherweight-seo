@@ -8,6 +8,8 @@
  * @package Featherweight\SEO
  */
 
+declare(strict_types=1);
+
 namespace Featherweight\SEO\Modules\Schema;
 
 defined( 'ABSPATH' ) || exit;

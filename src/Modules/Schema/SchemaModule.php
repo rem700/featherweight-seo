@@ -5,9 +5,12 @@
  * @package Featherweight\SEO
  */
 
+declare(strict_types=1);
+
 namespace Featherweight\SEO\Modules\Schema;
 
 use Featherweight\SEO\Support\Text;
+use Featherweight\SEO\Container;
 use Featherweight\SEO\Modules\Module;
 use Featherweight\SEO\Options;
 use Featherweight\SEO\Support\Context;
@@ -15,6 +18,16 @@ use Featherweight\SEO\Support\Context;
 defined( 'ABSPATH' ) || exit;
 
 final class SchemaModule implements Module {
+
+	private Container $container;
+
+	public function __construct( Container $container ) {
+		$this->container = $container;
+	}
+
+	private function context(): Context {
+		return $this->container->get( Context::class );
+	}
 
 	public function register(): void {
 		if ( is_admin() ) {
@@ -27,7 +40,7 @@ final class SchemaModule implements Module {
 		if ( is_404() ) {
 			return;
 		}
-		$graph = GraphBuilder::build( self::collect( Context::current() ) );
+		$graph = GraphBuilder::build( self::collect( $this->context() ) );
 
 		/**
 		 * Filters the Schema.org graph before it is printed.
@@ -35,7 +48,7 @@ final class SchemaModule implements Module {
 		 * @param array<string,mixed> $graph
 		 * @param Context             $ctx
 		 */
-		$graph = (array) apply_filters( 'fwseo_schema_graph', $graph, Context::current() );
+		$graph = (array) apply_filters( 'fwseo_schema_graph', $graph, $this->context() );
 		$json  = GraphBuilder::encode( $graph );
 		if ( '' !== $json ) {
 			echo '<script type="application/ld+json" class="fwseo-schema">' . $json . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON encoded with JSON_HEX_TAG.
