@@ -1,0 +1,111 @@
+<?php
+/**
+ * Plugin settings, stored as one small autoloaded option.
+ *
+ * @package Featherweight\SEO
+ */
+
+namespace Featherweight\SEO;
+
+defined( 'ABSPATH' ) || exit;
+
+final class Options {
+
+	const OPTION = 'fwseo_settings';
+
+	/** @var array<string,mixed>|null */
+	private static $cache = null;
+
+	/**
+	 * Default settings. Kept flat and short so the autoloaded row stays tiny.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function defaults(): array {
+		return array(
+			'modules'          => array(
+				'meta'    => true,
+				'sitemap' => true,
+				'schema'  => true,
+				'ai'      => true,
+			),
+			'separator'        => '–',
+			'title_home'       => '%sitename% %sep% %tagline%',
+			'title_singular'   => '%title% %sep% %sitename%',
+			'title_archive'    => '%title% %sep% %page% %sep% %sitename%',
+			'title_search'     => '%searchphrase% %sep% %sitename%',
+			'title_404'        => '%title% %sep% %sitename%',
+			'description_home' => '',
+			'noindex_date'     => true,
+			'noindex_author'   => false,
+			'og_default_image' => '',
+			'twitter_site'     => '',
+			'knowledge_type'   => 'Organization',
+			'knowledge_name'   => '',
+			'knowledge_logo'   => '',
+			'sitemap_users'    => false,
+			'sitemap_exclude'  => array(),
+			'ai_block'         => array(),
+			'llms_enabled'     => true,
+			'llms_intro'       => '',
+		);
+	}
+
+	/**
+	 * @return array<string,mixed>
+	 */
+	public static function all(): array {
+		if ( null === self::$cache ) {
+			$stored      = get_option( self::OPTION, array() );
+			self::$cache = self::merge( self::defaults(), is_array( $stored ) ? $stored : array() );
+		}
+		return self::$cache;
+	}
+
+	/**
+	 * @param mixed $fallback Returned when the key is unknown.
+	 * @return mixed
+	 */
+	public static function get( string $key, $fallback = null ) {
+		$all = self::all();
+		return array_key_exists( $key, $all ) ? $all[ $key ] : $fallback;
+	}
+
+	public static function module_enabled( string $id ): bool {
+		$modules = self::get( 'modules', array() );
+		return ! empty( $modules[ $id ] );
+	}
+
+	public static function flush_cache(): void {
+		self::$cache = null;
+	}
+
+	/**
+	 * Merge stored values over defaults, one level deep for array settings.
+	 *
+	 * @param array<string,mixed> $defaults
+	 * @param array<string,mixed> $stored
+	 * @return array<string,mixed>
+	 */
+	public static function merge( array $defaults, array $stored ): array {
+		$out = $defaults;
+		foreach ( $stored as $key => $value ) {
+			if ( ! array_key_exists( $key, $defaults ) ) {
+				continue;
+			}
+			if ( is_array( $defaults[ $key ] ) && is_array( $value ) && self::is_assoc( $defaults[ $key ] ) ) {
+				$out[ $key ] = array_merge( $defaults[ $key ], $value );
+			} else {
+				$out[ $key ] = $value;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * @param array<mixed> $arr
+	 */
+	private static function is_assoc( array $arr ): bool {
+		return array() !== $arr && array_keys( $arr ) !== range( 0, count( $arr ) - 1 );
+	}
+}

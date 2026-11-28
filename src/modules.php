@@ -1,0 +1,20 @@
+<?php
+/**
+ * Module manifest.
+ *
+ * Every module is listed here and nowhere else. The registry reads this
+ * array, and only enabled modules get their class autoloaded. Labels for
+ * the settings screen live in Admin\SettingsPage so that no translation
+ * is loaded on the front end.
+ *
+ * @package Featherweight\SEO
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+return array(
+	'meta'    => \Featherweight\SEO\Modules\Meta\MetaModule::class,
+	'sitemap' => \Featherweight\SEO\Modules\Sitemap\SitemapModule::class,
+	'schema'  => \Featherweight\SEO\Modules\Schema\SchemaModule::class,
+	'ai'      => \Featherweight\SEO\Modules\AiVisibility\AiVisibilityModule::class,
+);

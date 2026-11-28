@@ -1,0 +1,28 @@
+<?php
+/**
+ * Plugin Name:       Featherweight SEO
+ * Plugin URI:        https://github.com/rem700/featherweight-seo
+ * Description:       Lightweight, modular SEO for WordPress: meta tags, XML sitemaps, Schema.org and AI visibility. No front-end JavaScript, no upsells.
+ * Version:           0.1.0
+ * Requires at least: 6.2
+ * Requires PHP:      7.4
+ * Author:            Featherweight SEO contributors
+ * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       featherweight-seo
+ *
+ * @package Featherweight\SEO
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'FWSEO_VERSION', '0.1.0' );
+define( 'FWSEO_FILE', __FILE__ );
+define( 'FWSEO_DIR', __DIR__ . '/' );
+
+require_once FWSEO_DIR . 'src/Autoloader.php';
+\Featherweight\SEO\Autoloader::register( FWSEO_DIR . 'src/' );
+
+register_activation_hook( __FILE__, array( \Featherweight\SEO\Plugin::class, 'activate' ) );
+
+add_action( 'plugins_loaded', array( \Featherweight\SEO\Plugin::class, 'boot' ) );

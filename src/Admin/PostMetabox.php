@@ -1,0 +1,75 @@
+<?php
+/**
+ * SEO box on the post edit screen. Works in both the block and classic
+ * editors; plain HTML, no JavaScript.
+ *
+ * @package Featherweight\SEO
+ */
+
+namespace Featherweight\SEO\Admin;
+
+use Featherweight\SEO\PostMeta;
+use WP_Post;
+
+defined( 'ABSPATH' ) || exit;
+
+final class PostMetabox {
+
+	const NONCE = 'fwseo_metabox';
+
+	public function register(): void {
+		add_action( 'add_meta_boxes', array( $this, 'add' ) );
+		add_action( 'save_post', array( $this, 'save' ), 10, 2 );
+	}
+
+	public function add(): void {
+		foreach ( get_post_types( array( 'public' => true ) ) as $post_type ) {
+			if ( 'attachment' === $post_type ) {
+				continue;
+			}
+			add_meta_box( 'fwseo', __( 'SEO', 'featherweight-seo' ), array( $this, 'render' ), $post_type, 'normal', 'default' );
+		}
+	}
+
+	public function render( WP_Post $post ): void {
+		$m = PostMeta::get( (int) $post->ID );
+		wp_nonce_field( self::NONCE, self::NONCE );
+		?>
+		<p>
+			<label for="fwseo-title"><strong><?php esc_html_e( 'SEO title', 'featherweight-seo' ); ?></strong></label><br />
+			<input type="text" id="fwseo-title" name="fwseo[title]" class="widefat" value="<?php echo esc_attr( (string) $m['title'] ); ?>" placeholder="<?php esc_attr_e( 'Leave empty to use the template from settings', 'featherweight-seo' ); ?>" />
+		</p>
+		<p>
+			<label for="fwseo-description"><strong><?php esc_html_e( 'Meta description', 'featherweight-seo' ); ?></strong></label><br />
+			<textarea id="fwseo-description" name="fwseo[description]" class="widefat" rows="2" placeholder="<?php esc_attr_e( 'Leave empty to use the excerpt', 'featherweight-seo' ); ?>"><?php echo esc_textarea( (string) $m['description'] ); ?></textarea>
+			<span class="description"><?php esc_html_e( 'Around 120–155 characters works best.', 'featherweight-seo' ); ?></span>
+		</p>
+		<p>
+			<label for="fwseo-canonical"><strong><?php esc_html_e( 'Canonical URL', 'featherweight-seo' ); ?></strong></label><br />
+			<input type="url" id="fwseo-canonical" name="fwseo[canonical]" class="widefat" value="<?php echo esc_attr( (string) $m['canonical'] ); ?>" placeholder="<?php echo esc_attr( (string) get_permalink( $post ) ); ?>" />
+		</p>
+		<p>
+			<label><input type="checkbox" name="fwseo[noindex]" value="1" <?php checked( ! empty( $m['noindex'] ) ); ?> /> <?php esc_html_e( 'Hide from search engines (noindex); also removes it from sitemaps and llms.txt', 'featherweight-seo' ); ?></label><br />
+			<label><input type="checkbox" name="fwseo[nofollow]" value="1" <?php checked( ! empty( $m['nofollow'] ) ); ?> /> <?php esc_html_e( 'Ask search engines not to follow links on this page (nofollow)', 'featherweight-seo' ); ?></label>
+		</p>
+		<?php
+	}
+
+	/**
+	 * @param int     $post_id
+	 * @param WP_Post $post
+	 */
+	public function save( $post_id, $post ): void {
+		if ( ! isset( $_POST[ self::NONCE ] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST[ self::NONCE ] ) ), self::NONCE ) ) {
+			return;
+		}
+		if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( (int) $post_id ) ) {
+			return;
+		}
+		if ( ! current_user_can( 'edit_post', (int) $post_id ) ) {
+			return;
+		}
+		$input = isset( $_POST['fwseo'] ) && is_array( $_POST['fwseo'] ) ? wp_unslash( $_POST['fwseo'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized in PostMeta::save().
+		PostMeta::save( (int) $post_id, $input );
+	}
+}

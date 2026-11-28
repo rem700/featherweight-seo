@@ -1,0 +1,296 @@
+<?php
+/**
+ * Settings screen (Settings → Featherweight SEO). Plain HTML form, no JavaScript.
+ *
+ * @package Featherweight\SEO
+ */
+
+namespace Featherweight\SEO\Admin;
+
+use Featherweight\SEO\Modules\AiVisibility\Crawlers;
+use Featherweight\SEO\Options;
+
+defined( 'ABSPATH' ) || exit;
+
+final class SettingsPage {
+
+	const SLUG = 'featherweight-seo';
+
+	public function register(): void {
+		add_action( 'admin_menu', array( $this, 'menu' ) );
+		add_action( 'admin_init', array( $this, 'register_setting' ) );
+		add_filter( 'plugin_action_links_' . plugin_basename( FWSEO_FILE ), array( $this, 'action_links' ) );
+	}
+
+	public function menu(): void {
+		add_options_page(
+			__( 'Featherweight SEO', 'featherweight-seo' ),
+			__( 'Featherweight SEO', 'featherweight-seo' ),
+			'manage_options',
+			self::SLUG,
+			array( $this, 'render' )
+		);
+	}
+
+	public function register_setting(): void {
+		register_setting(
+			self::SLUG,
+			Options::OPTION,
+			array(
+				'type'              => 'array',
+				'sanitize_callback' => array( self::class, 'sanitize' ),
+				'default'           => Options::defaults(),
+			)
+		);
+	}
+
+	/**
+	 * @param array<int|string,string> $links
+	 * @return array<int|string,string>
+	 */
+	public function action_links( array $links ): array {
+		$url = admin_url( 'options-general.php?page=' . self::SLUG );
+		array_unshift( $links, '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'featherweight-seo' ) . '</a>' );
+		return $links;
+	}
+
+	/**
+	 * Module labels for the settings screen.
+	 *
+	 * @return array<string,array{0:string,1:string}>
+	 */
+	public static function module_labels(): array {
+		return array(
+			'meta'    => array( __( 'Meta tags', 'featherweight-seo' ), __( 'Titles, meta descriptions, canonical URLs, robots directives, Open Graph and Twitter cards.', 'featherweight-seo' ) ),
+			'sitemap' => array( __( 'XML sitemaps', 'featherweight-seo' ), __( 'Improves the built-in WordPress sitemap: lastmod dates, noindex exclusions, fewer useless URLs.', 'featherweight-seo' ) ),
+			'schema'  => array( __( 'Schema.org', 'featherweight-seo' ), __( 'One JSON-LD graph per page: WebSite, Organization or Person, WebPage, Article and breadcrumbs.', 'featherweight-seo' ) ),
+			'ai'      => array( __( 'AI visibility', 'featherweight-seo' ), __( 'Serves /llms.txt and lets you block AI crawlers in robots.txt.', 'featherweight-seo' ) ),
+		);
+	}
+
+	/**
+	 * Sanitize the whole settings form. The form always posts every field,
+	 * so a missing checkbox means "off".
+	 *
+	 * @param mixed $input
+	 * @return array<string,mixed>
+	 */
+	public static function sanitize( $input ): array {
+		$input    = is_array( $input ) ? wp_unslash( $input ) : array();
+		$defaults = Options::defaults();
+		$out      = array();
+
+		$out['modules'] = array();
+		foreach ( array_keys( $defaults['modules'] ) as $id ) {
+			$out['modules'][ $id ] = ! empty( $input['modules'][ $id ] );
+		}
+
+		foreach ( array( 'separator', 'title_home', 'title_singular', 'title_archive', 'title_search', 'title_404', 'twitter_site', 'knowledge_name' ) as $key ) {
+			$out[ $key ] = sanitize_text_field( (string) ( $input[ $key ] ?? '' ) );
+		}
+		if ( '' === $out['separator'] ) {
+			$out['separator'] = $defaults['separator'];
+		}
+		foreach ( array( 'description_home', 'llms_intro' ) as $key ) {
+			$out[ $key ] = sanitize_textarea_field( (string) ( $input[ $key ] ?? '' ) );
+		}
+		foreach ( array( 'og_default_image', 'knowledge_logo' ) as $key ) {
+			$out[ $key ] = esc_url_raw( (string) ( $input[ $key ] ?? '' ) );
+		}
+		foreach ( array( 'noindex_date', 'noindex_author', 'sitemap_users', 'llms_enabled' ) as $key ) {
+			$out[ $key ] = ! empty( $input[ $key ] );
+		}
+
+		$out['knowledge_type'] = ( isset( $input['knowledge_type'] ) && 'Person' === $input['knowledge_type'] ) ? 'Person' : 'Organization';
+
+		$out['sitemap_exclude'] = array();
+		foreach ( (array) ( $input['sitemap_exclude'] ?? array() ) as $name ) {
+			$out['sitemap_exclude'][] = sanitize_key( (string) $name );
+		}
+
+		$known           = array_keys( Crawlers::all() );
+		$out['ai_block'] = array_values( array_intersect( $known, array_map( 'strval', (array) ( $input['ai_block'] ?? array() ) ) ) );
+
+		Options::flush_cache();
+		return $out;
+	}
+
+	public function render(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$o    = Options::all();
+		$name = Options::OPTION;
+		?>
+		<div class="wrap">
+			<h1><?php esc_html_e( 'Featherweight SEO', 'featherweight-seo' ); ?></h1>
+			<form method="post" action="options.php">
+				<?php settings_fields( self::SLUG ); ?>
+
+				<h2><?php esc_html_e( 'Modules', 'featherweight-seo' ); ?></h2>
+				<p><?php esc_html_e( 'A disabled module loads no code at all.', 'featherweight-seo' ); ?></p>
+				<table class="form-table" role="presentation">
+					<?php foreach ( self::module_labels() as $id => $label ) : ?>
+						<tr>
+							<th scope="row"><?php echo esc_html( $label[0] ); ?></th>
+							<td>
+								<label>
+									<input type="checkbox" name="<?php echo esc_attr( $name . '[modules][' . $id . ']' ); ?>" value="1" <?php checked( ! empty( $o['modules'][ $id ] ) ); ?> />
+									<?php echo esc_html( $label[1] ); ?>
+								</label>
+							</td>
+						</tr>
+					<?php endforeach; ?>
+				</table>
+
+				<h2><?php esc_html_e( 'Titles and descriptions', 'featherweight-seo' ); ?></h2>
+				<p>
+					<?php
+					/* translators: list of template variables. */
+					printf( esc_html__( 'Variables: %s', 'featherweight-seo' ), '<code>%title%</code> <code>%sitename%</code> <code>%tagline%</code> <code>%sep%</code> <code>%page%</code> <code>%excerpt%</code> <code>%searchphrase%</code>' );
+					?>
+				</p>
+				<table class="form-table" role="presentation">
+					<?php
+					$this->text( 'separator', __( 'Separator', 'featherweight-seo' ), $o, 'small-text' );
+					$this->text( 'title_home', __( 'Home page title', 'featherweight-seo' ), $o );
+					$this->textarea( 'description_home', __( 'Home page description', 'featherweight-seo' ), $o );
+					$this->text( 'title_singular', __( 'Posts and pages', 'featherweight-seo' ), $o );
+					$this->text( 'title_archive', __( 'Archives', 'featherweight-seo' ), $o );
+					$this->text( 'title_search', __( 'Search results', 'featherweight-seo' ), $o );
+					$this->text( 'title_404', __( 'Page not found', 'featherweight-seo' ), $o );
+					$this->checkbox( 'noindex_date', __( 'Date archives', 'featherweight-seo' ), __( 'Hide date archives from search engines (noindex)', 'featherweight-seo' ), $o );
+					$this->checkbox( 'noindex_author', __( 'Author archives', 'featherweight-seo' ), __( 'Hide author archives from search engines (noindex)', 'featherweight-seo' ), $o );
+					?>
+				</table>
+
+				<h2><?php esc_html_e( 'Social and Schema.org', 'featherweight-seo' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<?php
+					$this->text( 'og_default_image', __( 'Default share image URL', 'featherweight-seo' ), $o, 'large-text', 'url' );
+					$this->text( 'twitter_site', __( 'X (Twitter) username', 'featherweight-seo' ), $o, 'regular-text', 'text', '@example' );
+					?>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Site represents', 'featherweight-seo' ); ?></th>
+						<td>
+							<select name="<?php echo esc_attr( $name . '[knowledge_type]' ); ?>">
+								<option value="Organization" <?php selected( $o['knowledge_type'], 'Organization' ); ?>><?php esc_html_e( 'Organization', 'featherweight-seo' ); ?></option>
+								<option value="Person" <?php selected( $o['knowledge_type'], 'Person' ); ?>><?php esc_html_e( 'Person', 'featherweight-seo' ); ?></option>
+							</select>
+						</td>
+					</tr>
+					<?php
+					$this->text( 'knowledge_name', __( 'Organization or person name', 'featherweight-seo' ), $o, 'regular-text', 'text', (string) get_bloginfo( 'name' ) );
+					$this->text( 'knowledge_logo', __( 'Logo or photo URL', 'featherweight-seo' ), $o, 'large-text', 'url' );
+					?>
+				</table>
+
+				<h2><?php esc_html_e( 'Sitemaps', 'featherweight-seo' ); ?></h2>
+				<p>
+					<?php
+					$sitemap = home_url( '/wp-sitemap.xml' );
+					/* translators: %s: sitemap URL. */
+					printf( esc_html__( 'Sitemap index: %s', 'featherweight-seo' ), '<a href="' . esc_url( $sitemap ) . '">' . esc_html( $sitemap ) . '</a>' );
+					?>
+				</p>
+				<table class="form-table" role="presentation">
+					<?php $this->checkbox( 'sitemap_users', __( 'Author sitemap', 'featherweight-seo' ), __( 'Include author archives', 'featherweight-seo' ), $o ); ?>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Leave out', 'featherweight-seo' ); ?></th>
+						<td>
+							<?php
+							$objects = array_merge(
+								get_post_types( array( 'public' => true ), 'objects' ),
+								get_taxonomies( array( 'public' => true ), 'objects' )
+							);
+							foreach ( $objects as $object ) :
+								if ( in_array( $object->name, array( 'attachment', 'post_format' ), true ) ) {
+									continue;
+								}
+								?>
+								<label style="display:block">
+									<input type="checkbox" name="<?php echo esc_attr( $name . '[sitemap_exclude][]' ); ?>" value="<?php echo esc_attr( $object->name ); ?>" <?php checked( in_array( $object->name, (array) $o['sitemap_exclude'], true ) ); ?> />
+									<?php echo esc_html( $object->labels->name ); ?> <code><?php echo esc_html( $object->name ); ?></code>
+								</label>
+							<?php endforeach; ?>
+						</td>
+					</tr>
+				</table>
+
+				<h2><?php esc_html_e( 'AI visibility', 'featherweight-seo' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<?php
+					$llms = home_url( '/llms.txt' );
+					$this->checkbox( 'llms_enabled', __( 'llms.txt', 'featherweight-seo' ), sprintf( /* translators: %s: URL. */ __( 'Serve a summary of the site at %s', 'featherweight-seo' ), $llms ), $o );
+					$this->textarea( 'llms_intro', __( 'llms.txt introduction', 'featherweight-seo' ), $o );
+					?>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Block AI crawlers', 'featherweight-seo' ); ?></th>
+						<td>
+							<p class="description"><?php esc_html_e( 'Checked crawlers get "Disallow: /" in the virtual robots.txt. Training bots collect data for models; search and user bots fetch pages to answer people, so blocking them removes the site from those answers. A physical robots.txt file overrides these rules.', 'featherweight-seo' ); ?></p>
+							<?php foreach ( Crawlers::all() as $agent => $info ) : ?>
+								<label style="display:block">
+									<input type="checkbox" name="<?php echo esc_attr( $name . '[ai_block][]' ); ?>" value="<?php echo esc_attr( $agent ); ?>" <?php checked( in_array( $agent, (array) $o['ai_block'], true ) ); ?> />
+									<code><?php echo esc_html( $agent ); ?></code> — <?php echo esc_html( $info['operator'] . ', ' . self::purpose_label( $info['purpose'] ) ); ?>
+								</label>
+							<?php endforeach; ?>
+						</td>
+					</tr>
+				</table>
+
+				<?php submit_button(); ?>
+			</form>
+		</div>
+		<?php
+	}
+
+	private static function purpose_label( string $purpose ): string {
+		switch ( $purpose ) {
+			case 'training':
+				return __( 'training', 'featherweight-seo' );
+			case 'search':
+				return __( 'search', 'featherweight-seo' );
+			case 'user':
+				return __( 'fetches for a user', 'featherweight-seo' );
+		}
+		return $purpose;
+	}
+
+	/**
+	 * @param array<string,mixed> $o
+	 */
+	private function text( string $key, string $label, array $o, string $class = 'regular-text', string $type = 'text', string $placeholder = '' ): void {
+		$id = 'fwseo-' . $key;
+		?>
+		<tr>
+			<th scope="row"><label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $label ); ?></label></th>
+			<td><input type="<?php echo esc_attr( $type ); ?>" id="<?php echo esc_attr( $id ); ?>" class="<?php echo esc_attr( $class ); ?>" name="<?php echo esc_attr( Options::OPTION . '[' . $key . ']' ); ?>" value="<?php echo esc_attr( (string) $o[ $key ] ); ?>" placeholder="<?php echo esc_attr( $placeholder ); ?>" /></td>
+		</tr>
+		<?php
+	}
+
+	/**
+	 * @param array<string,mixed> $o
+	 */
+	private function textarea( string $key, string $label, array $o ): void {
+		$id = 'fwseo-' . $key;
+		?>
+		<tr>
+			<th scope="row"><label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $label ); ?></label></th>
+			<td><textarea id="<?php echo esc_attr( $id ); ?>" class="large-text" rows="3" name="<?php echo esc_attr( Options::OPTION . '[' . $key . ']' ); ?>"><?php echo esc_textarea( (string) $o[ $key ] ); ?></textarea></td>
+		</tr>
+		<?php
+	}
+
+	/**
+	 * @param array<string,mixed> $o
+	 */
+	private function checkbox( string $key, string $label, string $text, array $o ): void {
+		?>
+		<tr>
+			<th scope="row"><?php echo esc_html( $label ); ?></th>
+			<td><label><input type="checkbox" name="<?php echo esc_attr( Options::OPTION . '[' . $key . ']' ); ?>" value="1" <?php checked( ! empty( $o[ $key ] ) ); ?> /> <?php echo esc_html( $text ); ?></label></td>
+		</tr>
+		<?php
+	}
+}
