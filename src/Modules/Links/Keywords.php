@@ -40,11 +40,12 @@ final class Keywords {
 	 */
 	public static function extract( string $title, string $content, int $limit = 12 ): array {
 		$weights = array();
-		foreach ( self::tokens( $content ) as $word ) {
-			$weights[ $word ] = ( $weights[ $word ] ?? 0 ) + 1;
-		}
+		// Title words first, so ties keep title order.
 		foreach ( self::tokens( $title ) as $word ) {
 			$weights[ $word ] = ( $weights[ $word ] ?? 0 ) + 3;
+		}
+		foreach ( self::tokens( $content ) as $word ) {
+			$weights[ $word ] = ( $weights[ $word ] ?? 0 ) + 1;
 		}
 		// Ignore numbers-only tokens such as years.
 		$weights = array_filter(
@@ -54,7 +55,14 @@ final class Keywords {
 			},
 			ARRAY_FILTER_USE_BOTH
 		);
-		arsort( $weights );
+		// Stable sort by weight (arsort is not stable before PHP 8).
+		$order = array_flip( array_keys( $weights ) );
+		uksort(
+			$weights,
+			static function ( $a, $b ) use ( $weights, $order ): int {
+				return ( $weights[ $b ] <=> $weights[ $a ] ) ?: ( $order[ $a ] <=> $order[ $b ] );
+			}
+		);
 		return array_slice( $weights, 0, $limit, true );
 	}
 

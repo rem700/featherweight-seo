@@ -12,7 +12,7 @@ test( 'Keyword tokens drop short words, stopwords and case', function () {
 
 test( 'Keyword extraction weights title words', function () {
 	$k = Keywords::extract( 'Growing tomatoes', 'Water the garden daily. The garden needs sun. Garden soil matters. 2026 2026 2026' );
-	T::true( in_array( array_key_first( $k ), array( 'garden', 'tomatoes' ), true ), 'top word' );
+	T::eq( array( 'growing', 'tomatoes', 'garden' ), array_slice( array_keys( $k ), 0, 3 ), 'ties keep title order' );
 	T::eq( 3, $k['tomatoes'] );
 	T::eq( 3, $k['garden'] );
 	T::true( ! isset( $k['2026'] ), 'numbers ignored' );
