@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class SettingsPage {
 
-	const SLUG = 'featherweight-seo';
+	public const SLUG = 'featherweight-seo';
 
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'menu' ) );

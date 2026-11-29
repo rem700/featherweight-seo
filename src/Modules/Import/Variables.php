@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 final class Variables {
 
 	/** Source variable name => our variable name. */
-	const MAP = array(
+	public const MAP = array(
 		'title'              => 'title',
 		'post_title'         => 'title',
 		'term_title'         => 'title',

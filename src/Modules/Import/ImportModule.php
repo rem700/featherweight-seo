@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
 final class ImportModule implements Module {
 
 	/** Posts per batch in the admin screen; WP-CLI can use larger batches. */
-	const BATCH = 200;
+	public const BATCH = 200;
 
 	public function register(): void {
 		if ( is_admin() ) {

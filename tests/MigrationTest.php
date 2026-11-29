@@ -187,3 +187,17 @@ test( 'Rank Math settings keep the local business type and home description', fu
 	T::eq( array( 'post_tag' ), $out['sitemap_exclude'] );
 	unset( $GLOBALS['fwseo_test_options']['rank-math-options-titles'], $GLOBALS['fwseo_test_options']['rank-math-options-sitemap'] );
 } );
+
+test( 'Rank Math redirect sources never unserialize objects', function () {
+	$plain = serialize( array( array( 'pattern' => 'old-page', 'comparison' => 'exact' ) ) );
+	T::eq( array( array( 'pattern' => 'old-page', 'comparison' => 'exact' ) ), RankMath::decode_sources( $plain ), 'array data' );
+	T::eq( array(), RankMath::decode_sources( 'O:8:"stdClass":0:{}' ), 'object payload rejected' );
+	$nested = RankMath::decode_sources( 'a:1:{i:0;O:8:"stdClass":0:{}}' );
+	T::eq( array(), $nested, 'nested object dropped' );
+	T::eq( array(), RankMath::decode_sources( 'garbage' ), 'not serialized' );
+	T::eq( array(), RankMath::decode_sources( null ), 'null' );
+} );
+
+test( 'Container is built once even when requested before boot', function () {
+	T::eq( true, Plugin::container() === Plugin::container() );
+} );

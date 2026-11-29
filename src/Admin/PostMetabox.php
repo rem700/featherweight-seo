@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class PostMetabox {
 
-	const NONCE = 'fwseo_metabox';
+	public const NONCE = 'fwseo_metabox';
 
 	public function register(): void {
 		add_action( 'add_meta_boxes', array( $this, 'add' ) );

@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Autoloader {
 
-	const PREFIX = 'Featherweight\\SEO\\';
+	public const PREFIX = 'Featherweight\\SEO\\';
 
 	private static string $base_dir = '';
 

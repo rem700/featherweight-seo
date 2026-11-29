@@ -23,10 +23,10 @@ defined( 'ABSPATH' ) || exit;
 
 final class AiVisibilityModule implements Module {
 
-	const CACHE_KEY = 'fwseo_llms_txt';
+	public const CACHE_KEY = 'fwseo_llms_txt';
 
 	/** Links per section; keeps the file small and generation cheap. */
-	const LIMIT = 50;
+	public const LIMIT = 50;
 
 	public function register(): void {
 		add_filter( 'robots_txt', array( $this, 'robots_txt' ), 20, 2 );

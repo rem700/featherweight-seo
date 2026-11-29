@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class ImportPage {
 
-	const SLUG = 'fwseo-import';
+	public const SLUG = 'fwseo-import';
 
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'menu' ) );

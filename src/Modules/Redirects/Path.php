@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
 final class Path {
 
 	/** HTTP codes a redirect may use. 410 means "gone", with no target. */
-	const CODES = array( 301, 302, 307, 410 );
+	public const CODES = array( 301, 302, 307, 410 );
 
 	/**
 	 * Normalise a URL or path to the form stored in the table:
