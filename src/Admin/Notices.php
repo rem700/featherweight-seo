@@ -40,15 +40,24 @@ final class Notices {
 		if ( ! $found ) {
 			return;
 		}
+		$import = '';
+		if ( \Featherweight\SEO\Options::module_enabled( 'import' ) ) {
+			$import = sprintf(
+				' <a href="%s">%s</a>',
+				esc_url( admin_url( 'tools.php?page=fwseo-import' ) ),
+				esc_html__( 'Import its data first, then deactivate it.', 'featherweight-seo' )
+			);
+		}
 		printf(
-			'<div class="notice notice-warning"><p>%s</p></div>',
+			'<div class="notice notice-warning"><p>%s%s</p></div>',
 			esc_html(
 				sprintf(
 					/* translators: %s: plugin names. */
 					__( 'Featherweight SEO is running alongside %s. Both print titles, meta tags and schema, so search engines may see duplicates. Keep only one SEO plugin active.', 'featherweight-seo' ),
 					implode( ', ', $found )
 				)
-			)
+			),
+			$import // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 		);
 	}
 }

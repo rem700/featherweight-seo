@@ -110,6 +110,9 @@ final class ImportPage {
 		$job['phase']  = $phase;
 		$job['after']  = (int) $next;
 		$job['done']   = 'done' === $phase;
+		if ( $job['done'] && ! $job['dry_run'] ) {
+			\Featherweight\SEO\Plugin::refresh_rewrites();
+		}
 		set_transient( self::job_key(), $job, DAY_IN_SECONDS );
 		wp_safe_redirect( self::page_url() );
 		exit;

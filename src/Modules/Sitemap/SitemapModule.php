@@ -46,9 +46,47 @@ final class SitemapModule implements Module {
 		}
 		$path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '', PHP_URL_PATH );
 		if ( self::is_legacy_sitemap( $path ) ) {
-			wp_safe_redirect( home_url( '/wp-sitemap.xml' ), 301, 'Featherweight SEO' );
+			wp_safe_redirect( home_url( self::legacy_target( $path, array( $this, 'provider_for' ) ) ), 301, 'Featherweight SEO' );
 			exit;
 		}
+	}
+
+	/**
+	 * Where an old sitemap address should go: "page-sitemap2.xml" from Yoast,
+	 * Rank Math or SEOPress becomes "wp-sitemap-posts-page-2.xml"; indexes and
+	 * anything unknown go to the core index.
+	 *
+	 * @param callable $resolve Maps an object name to "posts", "taxonomies", "users" or "".
+	 */
+	public static function legacy_target( string $path, callable $resolve ): string {
+		$file = strtolower( basename( $path ) );
+		if ( preg_match( '/^([a-z0-9_-]+?)[-_]sitemap(\d*)\.xml$/', $file, $m ) ) {
+			$provider = (string) $resolve( $m[1] );
+			$page     = max( 1, (int) $m[2] );
+			if ( 'users' === $provider ) {
+				return '/wp-sitemap-users-' . $page . '.xml';
+			}
+			if ( 'posts' === $provider || 'taxonomies' === $provider ) {
+				return '/wp-sitemap-' . $provider . '-' . $m[1] . '-' . $page . '.xml';
+			}
+		}
+		return '/wp-sitemap.xml';
+	}
+
+	/**
+	 * Which core sitemap provider lists an object name, if any is enabled.
+	 */
+	public function provider_for( string $name ): string {
+		if ( in_array( $name, array( 'author', 'authors', 'user', 'users' ), true ) ) {
+			return ( Options::get( 'sitemap_users' ) && ! Options::get( 'noindex_author' ) ) ? 'users' : '';
+		}
+		if ( post_type_exists( $name ) && is_post_type_viewable( $name ) ) {
+			return isset( $this->filter_post_types( array( $name => true ) )[ $name ] ) ? 'posts' : '';
+		}
+		if ( taxonomy_exists( $name ) && is_taxonomy_viewable( $name ) ) {
+			return isset( $this->filter_taxonomies( array( $name => true ) )[ $name ] ) ? 'taxonomies' : '';
+		}
+		return '';
 	}
 
 	public static function is_legacy_sitemap( string $path ): bool {
@@ -56,7 +94,7 @@ final class SitemapModule implements Module {
 		if ( 0 === strpos( $file, 'wp-sitemap' ) ) {
 			return false;
 		}
-		return 1 === preg_match( '/^(?:[a-z0-9_-]+[-_])?sitemap(?:_index)?\d*\.xml$/', $file );
+		return 1 === preg_match( '/^(?:[a-z0-9_-]+[-_])?sitemaps?(?:_index)?\d*\.xml$/', $file );
 	}
 
 	/**

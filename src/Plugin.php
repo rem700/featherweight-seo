@@ -41,6 +41,10 @@ final class Plugin {
 			}
 		}
 
+		// Another SEO plugin switching on or off changes the sitemap rewrite rules.
+		add_action( 'activated_plugin', array( self::class, 'plugin_switched' ) );
+		add_action( 'deactivated_plugin', array( self::class, 'plugin_switched' ) );
+
 		if ( is_admin() ) {
 			( new Admin\SettingsPage() )->register();
 			( new Admin\PostMetabox() )->register();
@@ -104,9 +108,49 @@ final class Plugin {
 	public static function activate(): void {
 		add_option( Options::OPTION, Options::defaults(), '', true );
 		Modules\Redirects\Store::maybe_install();
+		self::refresh_rewrites();
 	}
 
 	public static function deactivate(): void {
 		wp_clear_scheduled_hook( Modules\Redirects\RedirectsModule::CRON_HOOK );
+		self::refresh_rewrites();
+	}
+
+	/**
+	 * Plugin directories of SEO plugins that replace or disable core sitemaps.
+	 */
+	const SEO_PLUGINS = array(
+		'wordpress-seo',
+		'wordpress-seo-premium',
+		'seo-by-rank-math',
+		'seo-by-rank-math-pro',
+		'all-in-one-seo-pack',
+		'all-in-one-seo-pack-pro',
+		'wp-seopress',
+		'wp-seopress-pro',
+		'autodescription',
+		'slim-seo',
+	);
+
+	public static function is_seo_plugin( string $plugin ): bool {
+		return in_array( strtok( str_replace( '\\', '/', $plugin ), '/' ), self::SEO_PLUGINS, true );
+	}
+
+	/**
+	 * @param string $plugin Plugin basename, e.g. "seo-by-rank-math/rank-math.php".
+	 */
+	public static function plugin_switched( $plugin ): void {
+		if ( self::is_seo_plugin( (string) $plugin ) ) {
+			self::refresh_rewrites();
+		}
+	}
+
+	/**
+	 * Drop the stored rewrite rules so WordPress rebuilds them on the next
+	 * request, when the plugin that was just switched on or off has (or no
+	 * longer has) its rules loaded. Flushing in this request would keep them.
+	 */
+	public static function refresh_rewrites(): void {
+		delete_option( 'rewrite_rules' );
 	}
 }

@@ -117,6 +117,83 @@ final class Aioseo implements Source {
 	}
 
 	public function settings(): array {
-		return array();
+		$options = LocalData::decode( get_option( 'aioseo_options', '' ) );
+		$schema  = (array) LocalData::dig( $options, 'searchAppearance.global.schema', array() );
+		$values  = array();
+		$desc    = (string) LocalData::dig( $options, 'searchAppearance.global.metaDescription' );
+		if ( '' !== $desc ) {
+			$values['description_home'] = Variables::convert( $desc, 'aioseo' );
+		}
+		$twitter = (string) LocalData::dig( $options, 'social.profiles.urls.twitterUrl' );
+		if ( preg_match( '~(?:twitter|x)\.com/([A-Za-z0-9_]+)~', $twitter, $m ) ) {
+			$values['twitter_site'] = '@' . $m[1];
+		}
+		$image = (string) LocalData::dig( $options, 'social.facebook.general.defaultImagePosts' );
+		if ( '' !== $image ) {
+			$values['og_default_image'] = $image;
+		}
+		$values += self::local( LocalData::decode( get_option( 'aioseo_options_localbusiness', '' ) ) );
+
+		$type = strtolower( (string) ( $schema['siteRepresents'] ?? '' ) );
+		if ( 'person' === $type ) {
+			$values += array( 'knowledge_type' => 'Person' );
+			$name = (string) ( $schema['personName'] ?? '' );
+			$logo = (string) ( $schema['personLogo'] ?? '' );
+		} else {
+			if ( '' !== $type ) {
+				$values += array( 'knowledge_type' => 'Organization' );
+			}
+			$name = (string) ( $schema['organizationName'] ?? '' );
+			$logo = (string) ( $schema['organizationLogo'] ?? '' );
+		}
+		if ( '' !== $name ) {
+			$values['knowledge_name'] = $name;
+		}
+		if ( '' !== $logo ) {
+			$values['knowledge_logo'] = $logo;
+		}
+		return $values;
+	}
+
+	/**
+	 * AIOSEO Local Business add-on, single location (aioseo_options_localbusiness, JSON).
+	 *
+	 * @param array<string,mixed> $o
+	 * @return array<string,mixed>
+	 */
+	public static function local( array $o ): array {
+		$b = (array) LocalData::dig( $o, 'locations.business', array() );
+		if ( ! $b || ( empty( $b['businessType'] ) && empty( $b['address']['streetLine1'] ) ) ) {
+			return array();
+		}
+		$hours = array();
+		if ( false !== LocalData::dig( $o, 'openingHours.show', true ) ) {
+			foreach ( (array) LocalData::dig( $o, 'openingHours.days', array() ) as $day => $row ) {
+				if ( ! is_array( $row ) || ! empty( $row['closed'] ) ) {
+					continue;
+				}
+				$open24  = ! empty( $row['open24h'] );
+				$hours[] = array(
+					'day'    => (string) $day,
+					'opens'  => $open24 ? '00:00' : (string) ( $row['openTime'] ?? '' ),
+					'closes' => $open24 ? '23:59' : (string) ( $row['closeTime'] ?? '' ),
+				);
+			}
+		}
+		$address = (array) ( $b['address'] ?? array() );
+		return LocalData::build(
+			(string) ( $b['businessType'] ?? '' ),
+			array(
+				'street'      => trim( (string) ( $address['streetLine1'] ?? '' ) . ' ' . (string) ( $address['streetLine2'] ?? '' ) ),
+				'city'        => $address['city'] ?? '',
+				'region'      => $address['state'] ?? '',
+				'postal'      => $address['zipCode'] ?? '',
+				'country'     => $address['country'] ?? '',
+				'phone'       => LocalData::dig( $b, 'contact.phone' ),
+				'email'       => LocalData::dig( $b, 'contact.email' ),
+				'price_range' => LocalData::dig( $b, 'payment.priceRange' ),
+			),
+			$hours
+		);
 	}
 }

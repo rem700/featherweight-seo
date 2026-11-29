@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace Featherweight\SEO\Modules\Import\Sources;
 
+use Featherweight\SEO\Modules\Import\Variables;
+
 defined( 'ABSPATH' ) || exit;
 
 final class Yoast extends MetaSource {
@@ -120,11 +122,58 @@ final class Yoast extends MetaSource {
 		if ( ! empty( $social['og_default_image'] ) ) {
 			$values['og_default_image'] = (string) $social['og_default_image'];
 		}
+		if ( ! empty( $titles['metadesc-home-wpseo'] ) ) {
+			$values['description_home'] = Variables::convert( (string) $titles['metadesc-home-wpseo'], 'yoast' );
+		}
+		$values += self::local( (array) get_option( 'wpseo_local', array() ) );
 		return self::knowledge(
 			(string) ( $titles['company_or_person'] ?? '' ),
 			(string) ( $titles['company_name'] ?? '' ),
 			(string) ( $titles['company_logo'] ?? '' ),
 			$values
+		);
+	}
+
+	/**
+	 * Yoast Local SEO add-on (single location), stored in the wpseo_local option.
+	 *
+	 * @param array<string,mixed> $o
+	 * @return array<string,mixed>
+	 */
+	public static function local( array $o ): array {
+		if ( empty( $o['business_type'] ) && empty( $o['location_address'] ) && empty( $o['location_phone'] ) ) {
+			return array();
+		}
+		$hours = array();
+		if ( empty( $o['hide_opening_hours'] ) || 'on' !== $o['hide_opening_hours'] ) {
+			foreach ( array( 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday' ) as $day ) {
+				if ( ! empty( $o[ 'open_247' ] ) && 'on' === $o['open_247'] ) {
+					$hours[] = array( 'day' => $day, 'opens' => '00:00', 'closes' => '23:59' );
+					continue;
+				}
+				$from = (string) ( $o[ 'opening_hours_' . $day . '_from' ] ?? '' );
+				$to   = (string) ( $o[ 'opening_hours_' . $day . '_to' ] ?? '' );
+				if ( 'closed' !== strtolower( $from ) && '' !== $from && '' !== $to ) {
+					$hours[] = array( 'day' => $day, 'opens' => $from, 'closes' => $to );
+				}
+			}
+		}
+		$street = trim( (string) ( $o['location_address'] ?? '' ) . ' ' . (string) ( $o['location_address_2'] ?? '' ) );
+		return LocalData::build(
+			(string) ( $o['business_type'] ?? '' ),
+			array(
+				'street'      => $street,
+				'city'        => $o['location_city'] ?? '',
+				'region'      => $o['location_state'] ?? '',
+				'postal'      => $o['location_zipcode'] ?? '',
+				'country'     => $o['location_country'] ?? '',
+				'phone'       => $o['location_phone'] ?? '',
+				'email'       => $o['location_email'] ?? '',
+				'price_range' => $o['location_price_range'] ?? '',
+				'lat'         => $o['location_coords_lat'] ?? '',
+				'lng'         => $o['location_coords_long'] ?? '',
+			),
+			$hours
 		);
 	}
 }

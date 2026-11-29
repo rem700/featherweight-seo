@@ -151,6 +151,67 @@ final class LocalBusiness {
 		return $out;
 	}
 
+	/**
+	 * The reverse of parse_hours(): turn per-day ranges into compact lines,
+	 * e.g. "Mo-Sa 09:00-20:00". Used when importing hours from other plugins.
+	 *
+	 * @param array<int,array{day:string,opens:string,closes:string}> $rows Day names in English (full or two letters).
+	 */
+	public static function format_hours( array $rows ): string {
+		$keys   = array_keys( self::DAYS );
+		$by_day = array_fill_keys( $keys, array() );
+		foreach ( $rows as $row ) {
+			$day    = strtolower( substr( trim( (string) ( $row['day'] ?? '' ) ), 0, 2 ) );
+			$opens  = self::clock( (string) ( $row['opens'] ?? '' ) );
+			$closes = self::clock( (string) ( $row['closes'] ?? '' ) );
+			if ( isset( $by_day[ $day ] ) && '' !== $opens && '' !== $closes ) {
+				$by_day[ $day ][] = $opens . '-' . $closes;
+			}
+		}
+		foreach ( $by_day as $day => $ranges ) {
+			$ranges = array_values( array_unique( $ranges ) );
+			sort( $ranges );
+			$by_day[ $day ] = $ranges;
+		}
+
+		$lines = array();
+		$i     = 0;
+		while ( $i < 7 ) {
+			$ranges = $by_day[ $keys[ $i ] ];
+			$j      = $i;
+			while ( $j + 1 < 7 && $by_day[ $keys[ $j + 1 ] ] === $ranges ) {
+				$j++;
+			}
+			if ( $ranges ) {
+				$label = ucfirst( $keys[ $i ] ) . ( $j > $i ? '-' . ucfirst( $keys[ $j ] ) : '' );
+				foreach ( $ranges as $range ) {
+					$lines[] = $label . ' ' . $range;
+				}
+			}
+			$i = $j + 1;
+		}
+		return implode( "\n", $lines );
+	}
+
+	/**
+	 * "9:00", "09:00:00", "9:30 pm" -> "09:00", "09:00", "21:30"; anything else -> "".
+	 */
+	public static function clock( string $value ): string {
+		if ( ! preg_match( '/^\s*(\d{1,2})(?::(\d{2}))?(?::\d{2})?\s*([ap]\.?m\.?)?\s*$/i', $value, $m ) ) {
+			return '';
+		}
+		$h   = (int) $m[1];
+		$min = isset( $m[2] ) && '' !== $m[2] ? (int) $m[2] : 0;
+		if ( ! empty( $m[3] ) ) {
+			$pm = 'p' === strtolower( $m[3][0] );
+			$h  = $h % 12 + ( $pm ? 12 : 0 );
+		}
+		if ( $h > 24 || $min > 59 ) {
+			return '';
+		}
+		return sprintf( '%02d:%02d', $h, $min );
+	}
+
 	private static function time( string $t ): string {
 		list( $h, $min ) = explode( ':', $t );
 		return sprintf( '%02d:%02d', (int) $h, (int) $min );

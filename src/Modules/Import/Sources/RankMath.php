@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace Featherweight\SEO\Modules\Import\Sources;
 
+use Featherweight\SEO\Modules\Import\Variables;
+
 defined( 'ABSPATH' ) || exit;
 
 final class RankMath extends MetaSource {
@@ -94,11 +96,60 @@ final class RankMath extends MetaSource {
 		if ( $exclude ) {
 			$values['sitemap_exclude'] = $exclude;
 		}
+		if ( ! empty( $titles['homepage_description'] ) ) {
+			$values['description_home'] = Variables::convert( (string) $titles['homepage_description'], 'rankmath' );
+		}
+		$values += self::local( $titles );
 		return self::knowledge(
 			(string) ( $titles['knowledgegraph_type'] ?? '' ),
 			(string) ( $titles['knowledgegraph_name'] ?? '' ),
 			(string) ( $titles['knowledgegraph_logo'] ?? '' ),
 			$values
+		);
+	}
+
+	/**
+	 * Local SEO module: "company" with a business type other than plain Organization.
+	 *
+	 * @param array<string,mixed> $titles The rank-math-options-titles option.
+	 * @return array<string,mixed>
+	 */
+	public static function local( array $titles ): array {
+		$type = (string) ( $titles['local_business_type'] ?? '' );
+		if ( 'company' !== ( $titles['knowledgegraph_type'] ?? '' ) || '' === $type || 'Organization' === $type ) {
+			return array();
+		}
+		$address = is_array( $titles['local_address'] ?? null ) ? $titles['local_address'] : array();
+		$phone   = '';
+		foreach ( (array) ( $titles['phone_numbers'] ?? array() ) as $row ) {
+			if ( is_array( $row ) && ! empty( $row['number'] ) ) {
+				$phone = (string) $row['number'];
+				break;
+			}
+		}
+		$geo   = array_map( 'trim', explode( ',', (string) ( $titles['geo'] ?? '' ) ) );
+		$hours = array();
+		foreach ( (array) ( $titles['opening_hours'] ?? array() ) as $row ) {
+			$range = is_array( $row ) ? explode( '-', (string) ( $row['time'] ?? '' ) ) : array();
+			if ( 2 === count( $range ) ) {
+				$hours[] = array( 'day' => (string) $row['day'], 'opens' => $range[0], 'closes' => $range[1] );
+			}
+		}
+		return LocalData::build(
+			$type,
+			array(
+				'street'      => trim( ( $address['streetAddress'] ?? '' ) ),
+				'city'        => $address['addressLocality'] ?? '',
+				'region'      => $address['addressRegion'] ?? '',
+				'postal'      => $address['postalCode'] ?? '',
+				'country'     => $address['addressCountry'] ?? '',
+				'phone'       => $phone,
+				'email'       => $titles['email'] ?? '',
+				'price_range' => $titles['price_range'] ?? '',
+				'lat'         => $geo[0] ?? '',
+				'lng'         => $geo[1] ?? '',
+			),
+			$hours
 		);
 	}
 }
