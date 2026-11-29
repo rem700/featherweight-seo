@@ -44,6 +44,7 @@ final class Plugin {
 		// Another SEO plugin switching on or off changes the sitemap rewrite rules.
 		add_action( 'activated_plugin', array( self::class, 'plugin_switched' ) );
 		add_action( 'deactivated_plugin', array( self::class, 'plugin_switched' ) );
+		add_action( 'wp_loaded', array( self::class, 'maybe_flush_rewrites' ) );
 
 		if ( is_admin() ) {
 			( new Admin\SettingsPage() )->register();
@@ -113,8 +114,12 @@ final class Plugin {
 
 	public static function deactivate(): void {
 		wp_clear_scheduled_hook( Modules\Redirects\RedirectsModule::CRON_HOOK );
-		self::refresh_rewrites();
+		delete_option( self::FLUSH_OPTION );
+		delete_option( 'rewrite_rules' ); // We add no rules of our own, so WordPress can rebuild them any time.
 	}
+
+	/** Set when rewrite rules must be rebuilt on the next request. */
+	const FLUSH_OPTION = 'fwseo_flush_rewrites';
 
 	/**
 	 * Plugin directories of SEO plugins that replace or disable core sitemaps.
@@ -146,11 +151,20 @@ final class Plugin {
 	}
 
 	/**
-	 * Drop the stored rewrite rules so WordPress rebuilds them on the next
-	 * request, when the plugin that was just switched on or off has (or no
-	 * longer has) its rules loaded. Flushing in this request would keep them.
+	 * Ask for the rewrite rules to be rebuilt on the next request. Rebuilding
+	 * (or just deleting them) in this request is not enough: a plugin being
+	 * deactivated still has its rules loaded here, and anything that resolves
+	 * a URL later in the request saves them again. That left Rank Math's
+	 * "*-sitemap.xml" rules behind and turned every core sitemap into a 404.
 	 */
 	public static function refresh_rewrites(): void {
-		delete_option( 'rewrite_rules' );
+		update_option( self::FLUSH_OPTION, 1, true );
+	}
+
+	public static function maybe_flush_rewrites(): void {
+		if ( get_option( self::FLUSH_OPTION ) ) {
+			delete_option( self::FLUSH_OPTION );
+			flush_rewrite_rules( false );
+		}
 	}
 }
