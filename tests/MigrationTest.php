@@ -161,6 +161,8 @@ test( 'SEO plugins switching on or off are recognised', function () {
 	T::true( Plugin::is_seo_plugin( 'wp-seopress-pro/seopress-pro.php' ) );
 	T::true( ! Plugin::is_seo_plugin( 'akismet/akismet.php' ) );
 	T::true( ! Plugin::is_seo_plugin( 'hello.php' ) );
+	T::eq( 'on|', Plugin::seo_plugin_state( array( 'akismet/akismet.php', 'featherweight-seo/featherweight-seo.php' ) ) );
+	T::eq( 'on|seo-by-rank-math,wordpress-seo', Plugin::seo_plugin_state( array( 'wordpress-seo/wp-seo.php', 'akismet/akismet.php', 'seo-by-rank-math/rank-math.php' ) ), 'sorted' );
 } );
 
 test( 'Rank Math settings keep the local business type and home description', function () {

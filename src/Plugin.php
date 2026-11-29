@@ -42,8 +42,6 @@ final class Plugin {
 		}
 
 		// Another SEO plugin switching on or off changes the sitemap rewrite rules.
-		add_action( 'activated_plugin', array( self::class, 'plugin_switched' ) );
-		add_action( 'deactivated_plugin', array( self::class, 'plugin_switched' ) );
 		add_action( 'wp_loaded', array( self::class, 'maybe_flush_rewrites' ) );
 
 		if ( is_admin() ) {
@@ -142,29 +140,47 @@ final class Plugin {
 	}
 
 	/**
-	 * @param string $plugin Plugin basename, e.g. "seo-by-rank-math/rank-math.php".
+	 * Ask for the rewrite rules to be rebuilt on the next request.
 	 */
-	public static function plugin_switched( $plugin ): void {
-		if ( self::is_seo_plugin( (string) $plugin ) ) {
-			self::refresh_rewrites();
+	public static function refresh_rewrites(): void {
+		update_option( self::FLUSH_OPTION, '', true );
+	}
+
+	/**
+	 * Rebuild rewrite rules once the set of active SEO plugins differs from
+	 * the one they were last built for. Watching activation hooks was not
+	 * enough: after Rank Math was deactivated its "*-sitemap.xml" rules (which
+	 * also match wp-sitemap.xml) stayed stored and every core sitemap was a
+	 * 404. Comparing on each request also covers WP-CLI, deleted plugin
+	 * folders and anything else that skips those hooks. It costs one
+	 * autoloaded option read.
+	 */
+	public static function maybe_flush_rewrites(): void {
+		$state = self::seo_plugin_state();
+		if ( get_option( self::FLUSH_OPTION, null ) !== $state ) {
+			update_option( self::FLUSH_OPTION, $state, true );
+			flush_rewrite_rules( false );
 		}
 	}
 
 	/**
-	 * Ask for the rewrite rules to be rebuilt on the next request. Rebuilding
-	 * (or just deleting them) in this request is not enough: a plugin being
-	 * deactivated still has its rules loaded here, and anything that resolves
-	 * a URL later in the request saves them again. That left Rank Math's
-	 * "*-sitemap.xml" rules behind and turned every core sitemap into a 404.
+	 * Active SEO plugins as a stable string, e.g. "on|seo-by-rank-math".
 	 */
-	public static function refresh_rewrites(): void {
-		update_option( self::FLUSH_OPTION, 1, true );
-	}
-
-	public static function maybe_flush_rewrites(): void {
-		if ( get_option( self::FLUSH_OPTION ) ) {
-			delete_option( self::FLUSH_OPTION );
-			flush_rewrite_rules( false );
+	public static function seo_plugin_state( ?array $active = null ): string {
+		if ( null === $active ) {
+			$active = (array) get_option( 'active_plugins', array() );
+			if ( is_multisite() ) {
+				$active = array_merge( $active, array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) );
+			}
 		}
+		$found = array();
+		foreach ( $active as $plugin ) {
+			if ( self::is_seo_plugin( (string) $plugin ) ) {
+				$found[] = strtok( str_replace( '\\', '/', (string) $plugin ), '/' );
+			}
+		}
+		$found = array_unique( $found );
+		sort( $found );
+		return 'on|' . implode( ',', $found );
 	}
 }
