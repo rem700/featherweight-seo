@@ -48,3 +48,15 @@ composer check      # all of the above
 ```
 
 CI runs the unit tests on PHP 8.1–8.4 and the coding standards and PHPStan checks on every push.
+
+## Release
+
+The WordPress.org listing text is `readme.txt`. Directory assets (icon, banner, screenshots) live in `.wordpress-org/` and go to the SVN `assets/` folder, not into the plugin.
+
+Build the plugin zip from a clean checkout; development files are left out through `.gitattributes`:
+
+```sh
+git archive --format=zip --prefix=featherweight-seo/ -o featherweight-seo.zip HEAD
+```
+
+CI runs the official Plugin Check on this archive. Before a release, bump the version in `featherweight-seo.php` (header and `FWSEO_VERSION`) and `Stable tag` in `readme.txt`, and add a changelog entry.
