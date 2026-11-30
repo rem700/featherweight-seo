@@ -107,7 +107,7 @@ final class LanguagesModule implements Module {
 	 * @return string[]
 	 */
 	private function translation_locales( Context $ctx ): array {
-		if ( self::polylang_active() ) {
+		if ( function_exists( 'pll_languages_list' ) ) {
 			$slugs   = (array) pll_languages_list( array( 'fields' => 'slug' ) );
 			$locales = (array) pll_languages_list( array( 'fields' => 'locale' ) );
 			$map     = count( $slugs ) === count( $locales ) ? array_combine( $slugs, $locales ) : array();
@@ -124,7 +124,7 @@ final class LanguagesModule implements Module {
 		}
 		if ( self::wpml_active() ) {
 			$out = array();
-			foreach ( (array) apply_filters( 'wpml_active_languages', null, array( 'skip_missing' => 1 ) ) as $lang ) {
+			foreach ( (array) apply_filters( 'wpml_active_languages', null, array( 'skip_missing' => 1 ) ) as $lang ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML's own API filter.
 				if ( is_array( $lang ) && empty( $lang['missing'] ) && ! empty( $lang['default_locale'] ) ) {
 					$out[] = (string) $lang['default_locale'];
 				}

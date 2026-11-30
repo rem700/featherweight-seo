@@ -22,20 +22,62 @@ final class Crawlers {
 	 */
 	public static function all(): array {
 		$list = array(
-			'GPTBot'             => array( 'operator' => 'OpenAI', 'purpose' => 'training' ),
-			'OAI-SearchBot'      => array( 'operator' => 'OpenAI', 'purpose' => 'search' ),
-			'ChatGPT-User'       => array( 'operator' => 'OpenAI', 'purpose' => 'user' ),
-			'ClaudeBot'          => array( 'operator' => 'Anthropic', 'purpose' => 'training' ),
-			'Claude-SearchBot'   => array( 'operator' => 'Anthropic', 'purpose' => 'search' ),
-			'Claude-User'        => array( 'operator' => 'Anthropic', 'purpose' => 'user' ),
-			'Google-Extended'    => array( 'operator' => 'Google', 'purpose' => 'training' ),
-			'Applebot-Extended'  => array( 'operator' => 'Apple', 'purpose' => 'training' ),
-			'PerplexityBot'      => array( 'operator' => 'Perplexity', 'purpose' => 'search' ),
-			'Perplexity-User'    => array( 'operator' => 'Perplexity', 'purpose' => 'user' ),
-			'Meta-ExternalAgent' => array( 'operator' => 'Meta', 'purpose' => 'training' ),
-			'Amazonbot'          => array( 'operator' => 'Amazon', 'purpose' => 'search' ),
-			'Bytespider'         => array( 'operator' => 'ByteDance', 'purpose' => 'training' ),
-			'CCBot'              => array( 'operator' => 'Common Crawl', 'purpose' => 'training' ),
+			'GPTBot'             => array(
+				'operator' => 'OpenAI',
+				'purpose'  => 'training',
+			),
+			'OAI-SearchBot'      => array(
+				'operator' => 'OpenAI',
+				'purpose'  => 'search',
+			),
+			'ChatGPT-User'       => array(
+				'operator' => 'OpenAI',
+				'purpose'  => 'user',
+			),
+			'ClaudeBot'          => array(
+				'operator' => 'Anthropic',
+				'purpose'  => 'training',
+			),
+			'Claude-SearchBot'   => array(
+				'operator' => 'Anthropic',
+				'purpose'  => 'search',
+			),
+			'Claude-User'        => array(
+				'operator' => 'Anthropic',
+				'purpose'  => 'user',
+			),
+			'Google-Extended'    => array(
+				'operator' => 'Google',
+				'purpose'  => 'training',
+			),
+			'Applebot-Extended'  => array(
+				'operator' => 'Apple',
+				'purpose'  => 'training',
+			),
+			'PerplexityBot'      => array(
+				'operator' => 'Perplexity',
+				'purpose'  => 'search',
+			),
+			'Perplexity-User'    => array(
+				'operator' => 'Perplexity',
+				'purpose'  => 'user',
+			),
+			'Meta-ExternalAgent' => array(
+				'operator' => 'Meta',
+				'purpose'  => 'training',
+			),
+			'Amazonbot'          => array(
+				'operator' => 'Amazon',
+				'purpose'  => 'search',
+			),
+			'Bytespider'         => array(
+				'operator' => 'ByteDance',
+				'purpose'  => 'training',
+			),
+			'CCBot'              => array(
+				'operator' => 'Common Crawl',
+				'purpose'  => 'training',
+			),
 		);
 
 		/**

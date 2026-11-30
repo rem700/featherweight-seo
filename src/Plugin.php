@@ -174,6 +174,8 @@ final class Plugin {
 
 	/**
 	 * Active SEO plugins as a stable string, e.g. "on|seo-by-rank-math".
+	 *
+	 * @param string[]|null $active Plugin basenames; read from the database when null.
 	 */
 	public static function seo_plugin_state( ?array $active = null ): string {
 		if ( null === $active ) {

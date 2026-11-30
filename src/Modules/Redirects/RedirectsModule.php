@@ -84,13 +84,9 @@ final class RedirectsModule implements Module {
 
 	/**
 	 * Add a 301 when a published post's URL changes (slug, parent or date).
-	 *
-	 * @param int     $post_id
-	 * @param WP_Post $after
-	 * @param WP_Post $before
 	 */
-	public function on_post_updated( $post_id, $after, $before ): void {
-		if ( ! Options::get( 'redirect_slugs' ) || ! $after instanceof WP_Post || ! $before instanceof WP_Post ) {
+	public function on_post_updated( int $post_id, WP_Post $after, WP_Post $before ): void {
+		if ( ! Options::get( 'redirect_slugs' ) ) {
 			return;
 		}
 		if ( 'publish' !== $before->post_status || 'publish' !== $after->post_status ) {

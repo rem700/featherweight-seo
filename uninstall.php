@@ -28,7 +28,12 @@ function fwseo_uninstall_site(): void {
 }
 
 if ( is_multisite() ) {
-	foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $fwseo_site_id ) {
+	foreach ( get_sites(
+		array(
+			'fields' => 'ids',
+			'number' => 0,
+		)
+	) as $fwseo_site_id ) {
 		switch_to_blog( (int) $fwseo_site_id );
 		fwseo_uninstall_site();
 		restore_current_blog();

@@ -151,8 +151,8 @@ final class AiVisibilityModule implements Module {
 			if ( (int) $post->ID === $skip_id ) {
 				continue;
 			}
-			$meta = PostMeta::get( (int) $post->ID );
-			$desc = '' !== $meta['description'] ? (string) $meta['description'] : Text::plain( (string) $post->post_excerpt );
+			$meta  = PostMeta::get( (int) $post->ID );
+			$desc  = '' !== $meta['description'] ? (string) $meta['description'] : Text::plain( (string) $post->post_excerpt );
 			$out[] = array(
 				'title'       => Text::plain( get_the_title( $post ) ),
 				'url'         => (string) get_permalink( $post ),

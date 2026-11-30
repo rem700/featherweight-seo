@@ -24,7 +24,7 @@ final class Text {
 	public static function plain( $text ): string {
 		$text = is_scalar( $text ) ? (string) $text : '';
 		$text = (string) preg_replace( '#<(script|style)\b[^>]*>.*?</\1>#is', ' ', $text );
-		$text = strip_tags( $text );
+		$text = wp_strip_all_tags( $text );
 		// Decode until stable: some values arrive escaped more than once.
 		for ( $i = 0; $i < 3; $i++ ) {
 			$decoded = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );

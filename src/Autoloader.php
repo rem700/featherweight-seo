@@ -25,11 +25,11 @@ final class Autoloader {
 		spl_autoload_register( array( self::class, 'load' ) );
 	}
 
-	public static function load( string $class ): void {
-		if ( 0 !== strpos( $class, self::PREFIX ) ) {
+	public static function load( string $class_name ): void {
+		if ( 0 !== strpos( $class_name, self::PREFIX ) ) {
 			return;
 		}
-		$relative = substr( $class, strlen( self::PREFIX ) );
+		$relative = substr( $class_name, strlen( self::PREFIX ) );
 		$file     = self::$base_dir . str_replace( '\\', '/', $relative ) . '.php';
 		if ( is_file( $file ) ) {
 			require $file;

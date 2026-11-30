@@ -109,8 +109,8 @@ final class SitemapModule implements Module {
 	}
 
 	/**
-	 * @param array<string,\WP_Post_Type> $post_types
-	 * @return array<string,\WP_Post_Type>
+	 * @param array<string,mixed> $post_types Name => WP_Post_Type.
+	 * @return array<string,mixed>
 	 */
 	public function filter_post_types( array $post_types ): array {
 		unset( $post_types['attachment'] );
@@ -121,8 +121,8 @@ final class SitemapModule implements Module {
 	}
 
 	/**
-	 * @param array<string,\WP_Taxonomy> $taxonomies
-	 * @return array<string,\WP_Taxonomy>
+	 * @param array<string,mixed> $taxonomies Name => WP_Taxonomy.
+	 * @return array<string,mixed>
 	 */
 	public function filter_taxonomies( array $taxonomies ): array {
 		unset( $taxonomies['post_format'] );

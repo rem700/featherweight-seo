@@ -25,9 +25,9 @@ final class RankMath extends MetaSource {
 
 	protected function keys(): array {
 		return array(
-			'title'       => 'rank_math_title',
-			'description' => 'rank_math_description',
-			'canonical'   => 'rank_math_canonical_url',
+			'title'          => 'rank_math_title',
+			'description'    => 'rank_math_description',
+			'canonical'      => 'rank_math_canonical_url',
 			'og_title'       => 'rank_math_facebook_title',
 			'og_description' => 'rank_math_facebook_description',
 			'og_image'       => 'rank_math_facebook_image',
@@ -40,7 +40,7 @@ final class RankMath extends MetaSource {
 
 	protected function unsupported_keys(): array {
 		return array(
-			'focus keyword'    => 'rank_math_focus_keyword',
+			'focus keyword' => 'rank_math_focus_keyword',
 		);
 	}
 
@@ -149,7 +149,11 @@ final class RankMath extends MetaSource {
 		foreach ( (array) ( $titles['opening_hours'] ?? array() ) as $row ) {
 			$range = is_array( $row ) ? explode( '-', (string) ( $row['time'] ?? '' ) ) : array();
 			if ( 2 === count( $range ) ) {
-				$hours[] = array( 'day' => (string) $row['day'], 'opens' => $range[0], 'closes' => $range[1] );
+				$hours[] = array(
+					'day'    => (string) $row['day'],
+					'opens'  => $range[0],
+					'closes' => $range[1],
+				);
 			}
 		}
 		return LocalData::build(
@@ -163,7 +167,7 @@ final class RankMath extends MetaSource {
 				'phone'       => $phone,
 				'email'       => $titles['email'] ?? '',
 				'price_range' => $titles['price_range'] ?? '',
-				'lat'         => $geo[0] ?? '',
+				'lat'         => $geo[0],
 				'lng'         => $geo[1] ?? '',
 			),
 			$hours

@@ -41,7 +41,7 @@ final class Container {
 	public function get( string $id ) {
 		if ( ! array_key_exists( $id, $this->instances ) ) {
 			if ( ! isset( $this->factories[ $id ] ) ) {
-				throw new \OutOfBoundsException( 'Unknown service: ' . $id );
+				throw new \OutOfBoundsException( 'Unknown service: ' . $id ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer error, never printed as HTML.
 			}
 			$this->instances[ $id ] = ( $this->factories[ $id ] )( $this );
 		}

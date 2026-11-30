@@ -1,0 +1,21 @@
+includes:
+	- vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+	level: 8
+	phpVersion:
+		min: 80100
+		max: 80499
+	paths:
+		- featherweight-seo.php
+		- uninstall.php
+		- src
+	bootstrapFiles:
+		- tests/phpstan/bootstrap.php
+	scanFiles:
+		- vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
+	ignoreErrors:
+		# The PHP version guard is for sites still running older PHP, which the analysis excludes by design.
+		-
+			identifier: if.alwaysFalse
+			path: featherweight-seo.php

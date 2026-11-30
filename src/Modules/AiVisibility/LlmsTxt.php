@@ -14,10 +14,10 @@ defined( 'ABSPATH' ) || exit;
 final class LlmsTxt {
 
 	/**
-	 * @param string                                                     $name     Site name (H1).
-	 * @param string                                                     $summary  One-line summary (blockquote).
-	 * @param string                                                     $intro    Optional free text after the summary.
-	 * @param array<string,array<int,array{title:string,url:string,description?:string}>> $sections Heading => links.
+	 * @param string                                                                      $name     Site name (H1).
+	 * @param string                                                                      $summary  One-line summary (blockquote).
+	 * @param string                                                                      $intro    Optional free text after the summary.
+	 * @param array<string,array<int,array<string,mixed>>>                                     $sections Heading => links with title, url and optional description; filterable, so not trusted.
 	 */
 	public static function build( string $name, string $summary, string $intro, array $sections ): string {
 		$out = '# ' . self::line( $name ) . "\n";

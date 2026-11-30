@@ -60,7 +60,7 @@ final class Template {
 		if ( false !== $space && $space > $limit * 0.6 ) {
 			$cut = self::substr( $cut, 0, (int) $space );
 		}
-		return rtrim( $cut, " ,.;:–—-" ) . '…';
+		return rtrim( $cut, ' ,.;:–—-' ) . '…';
 	}
 
 	private static function length( string $s ): int {

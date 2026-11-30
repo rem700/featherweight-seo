@@ -28,11 +28,11 @@ final class PostMeta {
 	 */
 	public static function defaults(): array {
 		return array(
-			'title'       => '',
-			'description' => '',
-			'canonical'   => '',
-			'noindex'     => false,
-			'nofollow'    => false,
+			'title'          => '',
+			'description'    => '',
+			'canonical'      => '',
+			'noindex'        => false,
+			'nofollow'       => false,
 			'og_title'       => '',
 			'og_description' => '',
 			'og_image'       => '',
@@ -44,21 +44,21 @@ final class PostMeta {
 			'',
 			self::KEY,
 			array(
-				'single'        => true,
-				'type'          => 'object',
-				'auth_callback' => static function ( $allowed, $meta_key, $post_id ) {
+				'single'            => true,
+				'type'              => 'object',
+				'auth_callback'     => static function ( $allowed, $meta_key, $post_id ) {
 					return current_user_can( 'edit_post', $post_id );
 				},
-				'show_in_rest'  => array(
+				'show_in_rest'      => array(
 					'schema' => array(
 						'type'                 => 'object',
 						'additionalProperties' => false,
 						'properties'           => array(
-							'title'       => array( 'type' => 'string' ),
-							'description' => array( 'type' => 'string' ),
-							'canonical'   => array( 'type' => 'string' ),
-							'noindex'     => array( 'type' => 'boolean' ),
-							'nofollow'    => array( 'type' => 'boolean' ),
+							'title'          => array( 'type' => 'string' ),
+							'description'    => array( 'type' => 'string' ),
+							'canonical'      => array( 'type' => 'string' ),
+							'noindex'        => array( 'type' => 'boolean' ),
+							'nofollow'       => array( 'type' => 'boolean' ),
 							'og_title'       => array( 'type' => 'string' ),
 							'og_description' => array( 'type' => 'string' ),
 							'og_image'       => array( 'type' => 'string' ),
@@ -87,7 +87,7 @@ final class PostMeta {
 	 */
 	public static function save( int $post_id, array $values ): void {
 		$clean = self::sanitize( $values );
-		if ( $clean === self::defaults() ) {
+		if ( self::defaults() === $clean ) {
 			delete_post_meta( $post_id, self::KEY );
 			return;
 		}
@@ -101,11 +101,11 @@ final class PostMeta {
 	public static function sanitize( $values ): array {
 		$values = is_array( $values ) ? $values : array();
 		return array(
-			'title'       => sanitize_text_field( (string) ( $values['title'] ?? '' ) ),
-			'description' => sanitize_textarea_field( (string) ( $values['description'] ?? '' ) ),
-			'canonical'   => esc_url_raw( (string) ( $values['canonical'] ?? '' ) ),
-			'noindex'     => ! empty( $values['noindex'] ),
-			'nofollow'    => ! empty( $values['nofollow'] ),
+			'title'          => sanitize_text_field( (string) ( $values['title'] ?? '' ) ),
+			'description'    => sanitize_textarea_field( (string) ( $values['description'] ?? '' ) ),
+			'canonical'      => esc_url_raw( (string) ( $values['canonical'] ?? '' ) ),
+			'noindex'        => ! empty( $values['noindex'] ),
+			'nofollow'       => ! empty( $values['nofollow'] ),
 			'og_title'       => sanitize_text_field( (string) ( $values['og_title'] ?? '' ) ),
 			'og_description' => sanitize_textarea_field( (string) ( $values['og_description'] ?? '' ) ),
 			'og_image'       => esc_url_raw( (string) ( $values['og_image'] ?? '' ) ),
