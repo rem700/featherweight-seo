@@ -45,6 +45,13 @@ if ( ! defined( 'MINUTE_IN_SECONDS' ) ) {
 function apply_filters( $hook, $value, ...$args ) {
 	return $value;
 }
+function wp_json_encode( $data, $flags = 0, $depth = 512 ) {
+	return json_encode( $data, $flags, $depth );
+}
+function wp_strip_all_tags( $text, $remove_breaks = false ) {
+	$text = preg_replace( '@<(script|style)[^>]*?>.*?</\\1>@si', '', (string) $text );
+	return trim( strip_tags( $text ) );
+}
 function esc_attr( $text ) {
 	return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' );
 }

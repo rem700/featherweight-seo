@@ -36,20 +36,23 @@ final class RedirectsPage {
 		);
 	}
 
+	/**
+	 * @param array<string,string|int> $args Extra query arguments.
+	 */
 	private static function page_url( array $args = array() ): string {
 		return add_query_arg( array_merge( array( 'page' => self::SLUG ), $args ), admin_url( 'tools.php' ) );
 	}
 
-	private static function guard( string $action ): void {
+	private static function guard(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'featherweight-seo' ), 403 );
 		}
-		check_admin_referer( $action );
 		Store::maybe_install();
 	}
 
 	public function handle_save(): void {
-		self::guard( 'fwseo_redirect_save' );
+		self::guard();
+		check_admin_referer( 'fwseo_redirect_save' );
 		$source = isset( $_POST['source'] ) ? sanitize_text_field( wp_unslash( $_POST['source'] ) ) : '';
 		$target = isset( $_POST['target'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['target'] ) ) ) : '';
 		$code   = isset( $_POST['code'] ) ? Path::valid_code( (int) $_POST['code'] ) : 301;
@@ -75,16 +78,25 @@ final class RedirectsPage {
 	}
 
 	public function handle_delete(): void {
-		self::guard( 'fwseo_redirect_delete' );
+		self::guard();
+		check_admin_referer( 'fwseo_redirect_delete' );
 		Store::delete( isset( $_GET['id'] ) ? (int) $_GET['id'] : 0 );
 		wp_safe_redirect( self::page_url( array( 'fwseo_msg' => 'deleted' ) ) );
 		exit;
 	}
 
 	public function handle_clear(): void {
-		self::guard( 'fwseo_404_clear' );
+		self::guard();
+		check_admin_referer( 'fwseo_404_clear' );
 		Store::clear_log();
-		wp_safe_redirect( self::page_url( array( 'fwseo_msg' => 'cleared', 'tab' => 'log' ) ) );
+		wp_safe_redirect(
+			self::page_url(
+				array(
+					'fwseo_msg' => 'cleared',
+					'tab'       => 'log',
+				)
+			)
+		);
 		exit;
 	}
 
@@ -175,7 +187,16 @@ final class RedirectsPage {
 				<?php
 			endif;
 			foreach ( $rows as $row ) :
-				$delete = wp_nonce_url( add_query_arg( array( 'action' => 'fwseo_redirect_delete', 'id' => (int) $row['id'] ), admin_url( 'admin-post.php' ) ), 'fwseo_redirect_delete' );
+				$delete = wp_nonce_url(
+					add_query_arg(
+						array(
+							'action' => 'fwseo_redirect_delete',
+							'id'     => (int) $row['id'],
+						),
+						admin_url( 'admin-post.php' )
+					),
+					'fwseo_redirect_delete'
+				);
 				?>
 				<tr>
 					<td><code><?php echo esc_html( $row['source'] ); ?></code></td>

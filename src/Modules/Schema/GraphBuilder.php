@@ -118,8 +118,8 @@ final class GraphBuilder {
 				$webpage['primaryImageOfPage'] = array( '@id' => $image_node['@id'] );
 			}
 
-			$crumbs = isset( $d['breadcrumbs'] ) && is_array( $d['breadcrumbs'] ) ? $d['breadcrumbs'] : array();
-			$crumbs = array_values(
+			$crumbs          = isset( $d['breadcrumbs'] ) && is_array( $d['breadcrumbs'] ) ? $d['breadcrumbs'] : array();
+			$crumbs          = array_values(
 				array_filter(
 					$crumbs,
 					static function ( $c ): bool {
@@ -220,7 +220,7 @@ final class GraphBuilder {
 	 * @param array<string,mixed> $graph
 	 */
 	public static function encode( array $graph ): string {
-		$json = json_encode( $graph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP );
+		$json = wp_json_encode( $graph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP );
 		return false === $json ? '' : $json;
 	}
 }

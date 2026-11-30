@@ -56,7 +56,7 @@ final class TermMeta {
 	 */
 	public static function save( int $term_id, array $values ): void {
 		$clean = PostMeta::sanitize( $values );
-		if ( $clean === PostMeta::defaults() ) {
+		if ( PostMeta::defaults() === $clean ) {
 			delete_term_meta( $term_id, self::KEY );
 			return;
 		}

@@ -82,7 +82,7 @@ final class Store {
 	public static function find( string $source ): ?array {
 		global $wpdb;
 		$row = $wpdb->get_row(
-			$wpdb->prepare( 'SELECT id, source, target, code FROM ' . self::redirects_table() . ' WHERE source = %s LIMIT 1', $source ), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$wpdb->prepare( 'SELECT id, source, target, code FROM %i WHERE source = %s LIMIT 1', self::redirects_table(), $source ),
 			ARRAY_A
 		);
 		if ( ! $row ) {
@@ -104,8 +104,9 @@ final class Store {
 		$source = substr( $source, 0, 190 );
 		$result = $wpdb->query(
 			$wpdb->prepare(
-				'INSERT INTO ' . self::redirects_table() . ' (source, target, code, created) VALUES (%s, %s, %d, %s)
-				ON DUPLICATE KEY UPDATE target = VALUES(target), code = VALUES(code)', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				'INSERT INTO %i (source, target, code, created) VALUES (%s, %s, %d, %s)
+				ON DUPLICATE KEY UPDATE target = VALUES(target), code = VALUES(code)',
+				self::redirects_table(),
 				$source,
 				$target,
 				Path::valid_code( $code ),
@@ -131,7 +132,7 @@ final class Store {
 
 	public static function hit( int $id ): void {
 		global $wpdb;
-		$wpdb->query( $wpdb->prepare( 'UPDATE ' . self::redirects_table() . ' SET hits = hits + 1, last_hit = %s WHERE id = %d', current_time( 'mysql', true ), $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET hits = hits + 1, last_hit = %s WHERE id = %d', self::redirects_table(), current_time( 'mysql', true ), $id ) );
 	}
 
 	/**
@@ -155,7 +156,8 @@ final class Store {
 
 		$updated = $wpdb->query(
 			$wpdb->prepare(
-				'UPDATE ' . self::log_table() . ' SET hits = hits + 1, last_seen = %s, referrer = IF(%s = \'\', referrer, %s) WHERE path = %s', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				'UPDATE %i SET hits = hits + 1, last_seen = %s, referrer = IF(%s = \'\', referrer, %s) WHERE path = %s',
+				self::log_table(),
 				$now,
 				$referrer,
 				$referrer,
@@ -172,8 +174,9 @@ final class Store {
 		}
 		$wpdb->query(
 			$wpdb->prepare(
-				'INSERT INTO ' . self::log_table() . ' (path, referrer, hits, last_seen) VALUES (%s, %s, 1, %s)
-				ON DUPLICATE KEY UPDATE hits = hits + 1, last_seen = VALUES(last_seen)', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				'INSERT INTO %i (path, referrer, hits, last_seen) VALUES (%s, %s, 1, %s)
+				ON DUPLICATE KEY UPDATE hits = hits + 1, last_seen = VALUES(last_seen)',
+				self::log_table(),
 				$path,
 				$referrer,
 				$now
@@ -187,7 +190,7 @@ final class Store {
 		$count = get_transient( self::LOG_COUNT_CACHE );
 		if ( false === $count ) {
 			global $wpdb;
-			$count = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . self::log_table() ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', self::log_table() ) );
 			set_transient( self::LOG_COUNT_CACHE, $count, 10 * MINUTE_IN_SECONDS );
 		}
 		return (int) $count;
@@ -200,12 +203,13 @@ final class Store {
 	public static function prune_log(): void {
 		global $wpdb;
 		$table = self::log_table();
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . $table . ' WHERE last_seen < %s', gmdate( 'Y-m-d H:i:s', time() - self::LOG_DAYS * DAY_IN_SECONDS ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$excess = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . $table ) - self::LOG_MAX_ROWS; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE last_seen < %s', $table, gmdate( 'Y-m-d H:i:s', time() - self::LOG_DAYS * DAY_IN_SECONDS ) ) );
+		$excess = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table ) ) - self::LOG_MAX_ROWS;
 		if ( $excess > 0 ) {
-			$ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM ' . $table . ' ORDER BY hits ASC, last_seen ASC LIMIT %d', $excess ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i ORDER BY hits ASC, last_seen ASC LIMIT %d', $table, $excess ) ) );
 			if ( $ids ) {
-				$wpdb->query( 'DELETE FROM ' . $table . ' WHERE id IN (' . implode( ',', $ids ) . ')' ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+				$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE id IN ($placeholders)", $table, ...$ids ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Only %d placeholders are interpolated.
 			}
 		}
 		delete_transient( self::LOG_COUNT_CACHE );
@@ -213,7 +217,7 @@ final class Store {
 
 	public static function clear_log(): void {
 		global $wpdb;
-		$wpdb->query( 'TRUNCATE TABLE ' . self::log_table() ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', self::log_table() ) );
 		delete_transient( self::LOG_COUNT_CACHE );
 	}
 
@@ -222,7 +226,7 @@ final class Store {
 	 */
 	public static function list_redirects( int $limit = 200 ): array {
 		global $wpdb;
-		return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . self::redirects_table() . ' ORDER BY id DESC LIMIT %d', $limit ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY id DESC LIMIT %d', self::redirects_table(), $limit ), ARRAY_A );
 	}
 
 	/**
@@ -230,13 +234,13 @@ final class Store {
 	 */
 	public static function list_log( int $limit = 200 ): array {
 		global $wpdb;
-		return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . self::log_table() . ' ORDER BY hits DESC, last_seen DESC LIMIT %d', $limit ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY hits DESC, last_seen DESC LIMIT %d', self::log_table(), $limit ), ARRAY_A );
 	}
 
 	public static function drop_tables(): void {
 		global $wpdb;
-		$wpdb->query( 'DROP TABLE IF EXISTS ' . self::redirects_table() ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$wpdb->query( 'DROP TABLE IF EXISTS ' . self::log_table() ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', self::redirects_table() ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange
+		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', self::log_table() ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange
 		delete_option( self::DB_VERSION_OPTION );
 	}
 }

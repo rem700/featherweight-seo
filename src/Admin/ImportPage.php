@@ -37,15 +37,15 @@ final class ImportPage {
 		return admin_url( 'tools.php?page=' . self::SLUG );
 	}
 
-	private static function guard( string $action ): void {
+	private static function guard(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'featherweight-seo' ), 403 );
 		}
-		check_admin_referer( $action );
 	}
 
 	public function start(): void {
-		self::guard( 'fwseo_import_start' );
+		self::guard();
+		check_admin_referer( 'fwseo_import_start' );
 		$sources = ImportModule::sources();
 		$source  = isset( $_POST['source'] ) ? sanitize_key( wp_unslash( $_POST['source'] ) ) : '';
 		if ( ! isset( $sources[ $source ] ) ) {
@@ -73,7 +73,8 @@ final class ImportPage {
 	}
 
 	public function step(): void {
-		self::guard( 'fwseo_import_step' );
+		self::guard();
+		check_admin_referer( 'fwseo_import_step' );
 		$job     = get_transient( self::job_key() );
 		$sources = ImportModule::sources();
 		if ( ! is_array( $job ) || $job['done'] || ! isset( $sources[ $job['source'] ] ) ) {

@@ -105,7 +105,7 @@ final class Importer {
 	private function import_rows( string $kind, array $rows, array &$report ): void {
 		$is_term = 'terms' === $kind;
 		foreach ( $rows as $id => $incoming ) {
-			$report[ $kind . '_scanned' ]++;
+			++$report[ $kind . '_scanned' ];
 			foreach ( (array) ( $incoming['unsupported'] ?? array() ) as $label ) {
 				$report['unsupported'][ $label ] = ( $report['unsupported'][ $label ] ?? 0 ) + 1;
 			}
@@ -117,10 +117,10 @@ final class Importer {
 			$incoming                 = array_intersect_key( $incoming, $current ); // Only fields this object type stores.
 			list( $merged, $changed ) = self::merge( $current, $incoming, $this->overwrite );
 			if ( ! $changed ) {
-				$report[ $kind . '_kept' ]++;
+				++$report[ $kind . '_kept' ];
 				continue;
 			}
-			$report[ $kind . '_changed' ]++;
+			++$report[ $kind . '_changed' ];
 			foreach ( $changed as $field ) {
 				$report['fields'][ $field ] = ( $report['fields'][ $field ] ?? 0 ) + 1;
 			}
@@ -171,14 +171,14 @@ final class Importer {
 			Store::maybe_install();
 		}
 		foreach ( $this->source->redirects() as $r ) {
-			$report['redirects_found']++;
+			++$report['redirects_found'];
 			$source = Path::normalize( $r['source'], $home );
 			$code   = Path::valid_code( $r['code'] );
 			if ( $r['regex'] || '/' === $source || ( 410 !== $code && '' === $r['target'] ) || ( ! $this->overwrite && $this->redirect_exists( $source ) ) ) {
-				$report['redirects_skipped']++;
+				++$report['redirects_skipped'];
 				continue;
 			}
-			$report['redirects_imported']++;
+			++$report['redirects_imported'];
 			if ( ! $this->dry_run ) {
 				Store::save( $source, 410 === $code ? '' : $r['target'], $code );
 			}

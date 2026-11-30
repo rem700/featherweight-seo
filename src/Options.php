@@ -26,10 +26,10 @@ final class Options {
 	public static function defaults(): array {
 		return array(
 			'modules'          => array(
-				'meta'    => true,
-				'sitemap' => true,
-				'schema'  => true,
-				'ai'      => true,
+				'meta'      => true,
+				'sitemap'   => true,
+				'schema'    => true,
+				'ai'        => true,
 				'redirects' => true,
 				'links'     => true,
 				'import'    => true,

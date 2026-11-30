@@ -19,8 +19,8 @@ final class LocalData {
 	public const FIELDS = array( 'street', 'city', 'region', 'postal', 'country', 'phone', 'email', 'price_range', 'lat', 'lng' );
 
 	/**
-	 * @param string                                                $type   Business type from the source plugin (schema.org name).
-	 * @param array<string,mixed>                                   $fields Keys from self::FIELDS.
+	 * @param string                                                  $type   Business type from the source plugin (schema.org name).
+	 * @param array<string,mixed>                                     $fields Keys from self::FIELDS.
 	 * @param array<int,array{day:string,opens:string,closes:string}> $hours
 	 * @return array<string,mixed> Settings to merge, or an empty array when the source has no local business data.
 	 */
@@ -72,9 +72,8 @@ final class LocalData {
 	 * Fetch a nested value by dot path.
 	 *
 	 * @param array<string,mixed> $data
-	 * @return mixed
 	 */
-	public static function dig( array $data, string $path, $fallback = '' ) {
+	public static function dig( array $data, string $path, mixed $fallback = '' ): mixed {
 		foreach ( explode( '.', $path ) as $part ) {
 			if ( ! is_array( $data ) || ! array_key_exists( $part, $data ) ) {
 				return $fallback;

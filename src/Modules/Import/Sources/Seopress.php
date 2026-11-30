@@ -25,9 +25,9 @@ final class Seopress extends MetaSource {
 
 	protected function keys(): array {
 		return array(
-			'title'       => '_seopress_titles_title',
-			'description' => '_seopress_titles_desc',
-			'canonical'   => '_seopress_robots_canonical',
+			'title'          => '_seopress_titles_title',
+			'description'    => '_seopress_titles_desc',
+			'canonical'      => '_seopress_robots_canonical',
 			'og_title'       => '_seopress_social_fb_title',
 			'og_description' => '_seopress_social_fb_desc',
 			'og_image'       => '_seopress_social_fb_img',
@@ -40,7 +40,7 @@ final class Seopress extends MetaSource {
 
 	protected function unsupported_keys(): array {
 		return array(
-			'focus keyword'    => '_seopress_analysis_target_kw',
+			'focus keyword' => '_seopress_analysis_target_kw',
 		);
 	}
 
@@ -63,7 +63,7 @@ final class Seopress extends MetaSource {
 				'meta_value'     => 'yes', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 			)
 		);
-		$out = array();
+		$out   = array();
 		foreach ( $posts as $p ) {
 			$out[] = array(
 				'source' => (string) $p->post_title,

@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<ruleset name="Featherweight SEO">
+	<description>WordPress Coding Standards for Featherweight SEO.</description>
+
+	<file>featherweight-seo.php</file>
+	<file>uninstall.php</file>
+	<file>src</file>
+
+	<arg name="extensions" value="php"/>
+	<arg name="colors"/>
+	<arg value="sp"/>
+
+	<config name="testVersion" value="8.1-"/>
+	<config name="minimum_wp_version" value="6.2"/>
+
+	<rule ref="WordPress-Extra">
+		<!-- Classes follow PSR-4 file names (src/Modules/Meta/MetaModule.php), not class-*.php. -->
+		<exclude name="WordPress.Files.FileName"/>
+	</rule>
+	<!--
+	WordPress-Docs is left out on purpose: types live in native signatures and
+	PHPStan-style docblocks (array shapes) that PHPStan checks for correctness.
+	-->
+	<rule ref="PHPCompatibilityWP"/>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="featherweight-seo"/>
+			</property>
+		</properties>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="fwseo"/>
+				<element value="Featherweight\SEO"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

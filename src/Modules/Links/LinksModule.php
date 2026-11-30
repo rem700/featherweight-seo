@@ -94,7 +94,7 @@ final class LinksModule implements Module {
 	}
 
 	/**
-	 * @return array<int,array{id:int,title:string,url:string,score:int,matched:string[]}>
+	 * @return array<int,array<string,mixed>> Each with id, title, url, score and matched; filterable.
 	 */
 	public static function suggest( WP_Post $post ): array {
 		$content  = Text::plain( strip_shortcodes( (string) $post->post_content ) );
@@ -120,7 +120,15 @@ final class LinksModule implements Module {
 		$top        = array_slice( array_keys( $keywords ), 0, 3 );
 		$candidates = array();
 		foreach ( $top as $word ) {
-			foreach ( get_posts( array_merge( $base, array( 's' => (string) $word, 'posts_per_page' => (int) ( self::POOL / 2 ) ) ) ) as $p ) {
+			foreach ( get_posts(
+				array_merge(
+					$base,
+					array(
+						's'              => (string) $word,
+						'posts_per_page' => (int) ( self::POOL / 2 ),
+					)
+				)
+			) as $p ) {
 				$candidates[ $p->ID ] = $p;
 			}
 		}
@@ -129,8 +137,14 @@ final class LinksModule implements Module {
 		if ( is_array( $terms ) && $terms ) {
 			$tax = array(
 				'relation' => 'OR',
-				array( 'taxonomy' => 'category', 'terms' => $terms ),
-				array( 'taxonomy' => 'post_tag', 'terms' => $terms ),
+				array(
+					'taxonomy' => 'category',
+					'terms'    => $terms,
+				),
+				array(
+					'taxonomy' => 'post_tag',
+					'terms'    => $terms,
+				),
 			);
 			foreach ( get_posts( array_merge( $base, array( 'tax_query' => $tax ) ) ) as $p ) { // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 				$candidates[ $p->ID ] = $p;

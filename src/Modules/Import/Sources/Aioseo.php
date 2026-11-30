@@ -83,15 +83,15 @@ final class Aioseo implements Source {
 				$unsupported[] = 'focus keyword';
 			}
 			$out[ (int) $row[ $column ] ] = array(
-				'title'       => Variables::convert( (string) $row['title'], 'aioseo' ),
-				'description' => Variables::convert( (string) $row['description'], 'aioseo' ),
-				'canonical'   => trim( (string) ( $row['canonical_url'] ?? '' ) ),
-				'noindex'     => ! empty( $row['robots_noindex'] ),
-				'nofollow'    => ! empty( $row['robots_nofollow'] ),
+				'title'          => Variables::convert( (string) $row['title'], 'aioseo' ),
+				'description'    => Variables::convert( (string) $row['description'], 'aioseo' ),
+				'canonical'      => trim( (string) ( $row['canonical_url'] ?? '' ) ),
+				'noindex'        => ! empty( $row['robots_noindex'] ),
+				'nofollow'       => ! empty( $row['robots_nofollow'] ),
 				'og_title'       => Variables::convert( (string) ( $row['og_title'] ?? '' ), 'aioseo' ),
 				'og_description' => Variables::convert( (string) ( $row['og_description'] ?? '' ), 'aioseo' ),
 				'og_image'       => 'custom' === ( $row['og_image_type'] ?? '' ) ? trim( (string) ( $row['og_image_custom_url'] ?? '' ) ) : '',
-				'unsupported' => $unsupported,
+				'unsupported'    => $unsupported,
 			);
 		}
 		return $out;
@@ -137,8 +137,8 @@ final class Aioseo implements Source {
 		$type = strtolower( (string) ( $schema['siteRepresents'] ?? '' ) );
 		if ( 'person' === $type ) {
 			$values += array( 'knowledge_type' => 'Person' );
-			$name = (string) ( $schema['personName'] ?? '' );
-			$logo = (string) ( $schema['personLogo'] ?? '' );
+			$name    = (string) ( $schema['personName'] ?? '' );
+			$logo    = (string) ( $schema['personLogo'] ?? '' );
 		} else {
 			if ( '' !== $type ) {
 				$values += array( 'knowledge_type' => 'Organization' );

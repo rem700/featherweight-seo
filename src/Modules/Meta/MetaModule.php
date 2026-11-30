@@ -79,19 +79,19 @@ final class MetaModule implements Module {
 	 */
 	public static function collect( Context $ctx ): array {
 		$data = array(
-			'description'  => $ctx->description(),
-			'canonical'    => $ctx->canonical(),
-			'og_type'      => 'singular' === $ctx->type && $ctx->post && 'page' !== $ctx->post->post_type ? 'article' : 'website',
-			'og_title'     => $ctx->og_title(),
-			'og_description' => $ctx->og_description(),
-			'og_url'       => $ctx->url(),
-			'site_name'    => $ctx->site_name(),
-			'locale'       => (string) get_locale(),
+			'description'       => $ctx->description(),
+			'canonical'         => $ctx->canonical(),
+			'og_type'           => 'singular' === $ctx->type && $ctx->post && 'page' !== $ctx->post->post_type ? 'article' : 'website',
+			'og_title'          => $ctx->og_title(),
+			'og_description'    => $ctx->og_description(),
+			'og_url'            => $ctx->url(),
+			'site_name'         => $ctx->site_name(),
+			'locale'            => (string) get_locale(),
 			'locale_alternates' => array(),
-			'image'        => $ctx->image(),
-			'published'    => '',
-			'modified'     => '',
-			'twitter_site' => (string) Options::get( 'twitter_site', '' ),
+			'image'             => $ctx->image(),
+			'published'         => '',
+			'modified'          => '',
+			'twitter_site'      => (string) Options::get( 'twitter_site', '' ),
 		);
 		if ( 'article' === $data['og_type'] ) {
 			$data['published'] = $ctx->published();

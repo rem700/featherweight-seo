@@ -75,13 +75,17 @@ final class LocalBusiness {
 				'postalCode'      => (string) ( $local['postal'] ?? '' ),
 				'addressCountry'  => strtoupper( (string) ( $local['country'] ?? '' ) ),
 			),
-			'strlen'
+			static fn( string $value ): bool => '' !== $value
 		);
 		if ( $address ) {
 			$node['address'] = array( '@type' => 'PostalAddress' ) + $address;
 		}
 
-		foreach ( array( 'phone' => 'telephone', 'email' => 'email', 'price_range' => 'priceRange' ) as $key => $prop ) {
+		foreach ( array(
+			'phone'       => 'telephone',
+			'email'       => 'email',
+			'price_range' => 'priceRange',
+		) as $key => $prop ) {
 			if ( ! empty( $local[ $key ] ) ) {
 				$node[ $prop ] = (string) $local[ $key ];
 			}
@@ -120,7 +124,8 @@ final class LocalBusiness {
 	public static function parse_hours( string $text ): array {
 		$out   = array();
 		$keys  = array_keys( self::DAYS );
-		$lines = preg_split( '/\r\n|\r|\n/', $text ) ?: array();
+		$lines = preg_split( '/\r\n|\r|\n/', $text );
+		$lines = false === $lines ? array() : $lines;
 		foreach ( $lines as $line ) {
 			if ( ! preg_match( '/^\s*([A-Za-z,\-\s]+?)\s+(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})\s*$/u', $line, $m ) ) {
 				continue;
@@ -128,8 +133,8 @@ final class LocalBusiness {
 			$days = array();
 			foreach ( explode( ',', strtolower( str_replace( ' ', '', $m[1] ) ) ) as $part ) {
 				if ( preg_match( '/^([a-z]{2})-([a-z]{2})$/', $part, $r ) && isset( self::DAYS[ $r[1] ], self::DAYS[ $r[2] ] ) ) {
-					$from = (int) array_search( $r[1], $keys, true );
-					$to   = (int) array_search( $r[2], $keys, true );
+					$from  = (int) array_search( $r[1], $keys, true );
+					$to    = (int) array_search( $r[2], $keys, true );
 					$count = ( $to - $from + 7 ) % 7 + 1;
 					for ( $i = 0; $i < $count; $i++ ) {
 						$days[] = self::DAYS[ $keys[ ( $from + $i ) % 7 ] ];
@@ -155,7 +160,7 @@ final class LocalBusiness {
 	 * The reverse of parse_hours(): turn per-day ranges into compact lines,
 	 * e.g. "Mo-Sa 09:00-20:00". Used when importing hours from other plugins.
 	 *
-	 * @param array<int,array{day:string,opens:string,closes:string}> $rows Day names in English (full or two letters).
+	 * @param array<int,array<string,mixed>> $rows Rows with day, opens and closes; day names in English (full or two letters).
 	 */
 	public static function format_hours( array $rows ): string {
 		$keys   = array_keys( self::DAYS );
@@ -180,7 +185,7 @@ final class LocalBusiness {
 			$ranges = $by_day[ $keys[ $i ] ];
 			$j      = $i;
 			while ( $j + 1 < 7 && $by_day[ $keys[ $j + 1 ] ] === $ranges ) {
-				$j++;
+				++$j;
 			}
 			if ( $ranges ) {
 				$label = ucfirst( $keys[ $i ] ) . ( $j > $i ? '-' . ucfirst( $keys[ $j ] ) : '' );

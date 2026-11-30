@@ -22,12 +22,12 @@ final class Notices {
 	 */
 	public static function conflicting_plugins(): array {
 		$checks = array(
-			'Yoast SEO'           => defined( 'WPSEO_VERSION' ),
-			'Rank Math'           => defined( 'RANK_MATH_VERSION' ),
-			'All in One SEO'      => defined( 'AIOSEO_VERSION' ),
-			'SEOPress'            => defined( 'SEOPRESS_VERSION' ),
-			'The SEO Framework'   => defined( 'THE_SEO_FRAMEWORK_VERSION' ),
-			'Slim SEO'            => defined( 'SLIM_SEO_VER' ),
+			'Yoast SEO'         => defined( 'WPSEO_VERSION' ),
+			'Rank Math'         => defined( 'RANK_MATH_VERSION' ),
+			'All in One SEO'    => defined( 'AIOSEO_VERSION' ),
+			'SEOPress'          => defined( 'SEOPRESS_VERSION' ),
+			'The SEO Framework' => defined( 'THE_SEO_FRAMEWORK_VERSION' ),
+			'Slim SEO'          => defined( 'SLIM_SEO_VER' ),
 		);
 		return array_keys( array_filter( $checks ) );
 	}

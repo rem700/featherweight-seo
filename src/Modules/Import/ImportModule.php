@@ -53,7 +53,7 @@ final class ImportModule implements Module {
 	/**
 	 * Run a whole import (used by WP-CLI).
 	 *
-	 * @param string[] $parts posts|terms|redirects|settings
+	 * @param string[]                $parts posts|terms|redirects|settings
 	 * @param callable(int):void|null $progress Called after each batch with the posts scanned so far.
 	 * @return array<string,mixed>
 	 */
@@ -67,18 +67,20 @@ final class ImportModule implements Module {
 			$importer->redirects( $report );
 		}
 		if ( in_array( 'posts', $parts, true ) ) {
-			$after = 0;
-			while ( null !== ( $after = $importer->posts_batch( $after, $batch, $report ) ) ) {
+			$after = $importer->posts_batch( 0, $batch, $report );
+			while ( null !== $after ) {
 				if ( $progress ) {
 					$progress( (int) $report['posts_scanned'] );
 				}
 				wp_cache_flush_runtime();
+				$after = $importer->posts_batch( $after, $batch, $report );
 			}
 		}
 		if ( in_array( 'terms', $parts, true ) ) {
-			$after = 0;
-			while ( null !== ( $after = $importer->terms_batch( $after, $batch, $report ) ) ) {
+			$after = $importer->terms_batch( 0, $batch, $report );
+			while ( null !== $after ) {
 				wp_cache_flush_runtime();
+				$after = $importer->terms_batch( $after, $batch, $report );
 			}
 		}
 		if ( ! $dry_run ) {

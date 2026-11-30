@@ -21,7 +21,7 @@ final class PostMetabox {
 
 	public function register(): void {
 		add_action( 'add_meta_boxes', array( $this, 'add' ) );
-		add_action( 'save_post', array( $this, 'save' ), 10, 2 );
+		add_action( 'save_post', array( $this, 'save' ) );
 	}
 
 	public function add(): void {
@@ -74,10 +74,9 @@ final class PostMetabox {
 	}
 
 	/**
-	 * @param int     $post_id
-	 * @param WP_Post $post
+	 * @param int $post_id
 	 */
-	public function save( $post_id, $post ): void {
+	public function save( $post_id ): void {
 		if ( ! isset( $_POST[ self::NONCE ] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST[ self::NONCE ] ) ), self::NONCE ) ) {
 			return;
 		}

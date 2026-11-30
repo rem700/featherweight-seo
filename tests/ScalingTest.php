@@ -66,12 +66,12 @@ final class Fwseo_Fake_Wpdb {
 			return 0;
 		}
 		if ( 0 === strpos( ltrim( $sql ), 'INSERT' ) ) {
-			$this->rows[ $args[0] ] = 1;
+			$this->rows[ $args[1] ] = 1;
 			return 1;
 		}
 		return 0;
 	}
-	public function get_var( $sql ) {
+	public function get_var( $q ) {
 		$this->queries[] = 'COUNT';
 		return count( $this->rows );
 	}

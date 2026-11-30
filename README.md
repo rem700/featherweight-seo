@@ -8,7 +8,7 @@ A lightweight, modular SEO plugin for WordPress. Completely free: no Pro version
 - A disabled module loads no files at all (manifest in `src/modules.php` + PSR-4 autoloading).
 - Per-post data lives in a single postmeta row (`_fwseo`) that WordPress already loads with the main query: no extra SQL per page.
 - Settings live in one small autoloaded option, `fwseo_settings`.
-- PHP 7.4+, WordPress 6.2+, `declare(strict_types=1)` and typed properties throughout.
+- PHP 8.1+, WordPress 6.2+, `declare(strict_types=1)` and typed properties throughout.
 
 ## Architecture
 
@@ -40,4 +40,11 @@ Hooks: `fwseo_container`, `fwseo_modules`, `fwseo_loaded`, `fwseo_template_vars`
 
 ```sh
 php tests/run.php   # unit tests, no WordPress install needed
+
+composer install    # dev tools only; nothing is added to the plugin itself
+composer phpcs      # WordPress Coding Standards (phpcs.xml.dist); composer phpcbf fixes formatting
+composer phpstan    # PHPStan level 8 with WordPress stubs (phpstan.neon.dist)
+composer check      # all of the above
 ```
+
+CI runs the unit tests on PHP 8.1–8.4 and the coding standards and PHPStan checks on every push.

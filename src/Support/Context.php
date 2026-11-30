@@ -177,7 +177,7 @@ final class Context {
 					case 'posts_page':
 						return $this->post ? $this->post_excerpt( $this->post ) : '';
 					case 'term':
-						return $this->term ? Template::excerpt( Text::plain( (string) term_description( $this->term ) ) ) : '';
+						return $this->term ? Template::excerpt( Text::plain( (string) term_description( $this->term->term_id ) ) ) : '';
 					case 'author':
 						return Template::excerpt( Text::plain( (string) get_the_author_meta( 'description', (int) get_query_var( 'author' ) ) ) );
 					case 'post_type_archive':
