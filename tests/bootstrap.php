@@ -17,6 +17,31 @@ function __( $text, $domain = 'default' ) {
 }
 function do_action( $hook, ...$args ) {
 }
+function get_option( $name, $fallback = false ) {
+	return $GLOBALS['fwseo_test_options'][ $name ] ?? $fallback;
+}
+function update_option( $name, $value, $autoload = null ) {
+	$GLOBALS['fwseo_test_options'][ $name ] = $value;
+	$GLOBALS['fwseo_test_option_writes']    = ( $GLOBALS['fwseo_test_option_writes'] ?? 0 ) + 1;
+	return true;
+}
+function get_transient( $name ) {
+	return $GLOBALS['fwseo_test_transients'][ $name ] ?? false;
+}
+function set_transient( $name, $value, $ttl = 0 ) {
+	$GLOBALS['fwseo_test_transients'][ $name ] = $value;
+	return true;
+}
+function delete_transient( $name ) {
+	unset( $GLOBALS['fwseo_test_transients'][ $name ] );
+	return true;
+}
+function current_time( $type, $gmt = false ) {
+	return '2026-11-30 10:00:00';
+}
+if ( ! defined( 'MINUTE_IN_SECONDS' ) ) {
+	define( 'MINUTE_IN_SECONDS', 60 );
+}
 function apply_filters( $hook, $value, ...$args ) {
 	return $value;
 }

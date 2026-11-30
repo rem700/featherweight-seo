@@ -19,6 +19,8 @@ final class PostMeta {
 	public const KEY = '_fwseo';
 
 	/** Non-autoloaded list of noindexed post IDs, read only by sitemaps and llms.txt. */
+	private static ?Support\IdList $noindex = null;
+
 	public const NOINDEX_OPTION = 'fwseo_noindex_ids';
 
 	/**
@@ -122,13 +124,7 @@ final class PostMeta {
 			return;
 		}
 		$post_id = (int) $post_id;
-		$ids     = self::noindex_ids();
-		$meta    = self::get( $post_id );
-		$ids     = array_values( array_diff( $ids, array( $post_id ) ) );
-		if ( ! empty( $meta['noindex'] ) ) {
-			$ids[] = $post_id;
-		}
-		update_option( self::NOINDEX_OPTION, $ids, false );
+		self::noindex()->set( $post_id, ! empty( self::get( $post_id )['noindex'] ) );
 
 		/**
 		 * Fires when a post's SEO fields change.
@@ -142,7 +138,16 @@ final class PostMeta {
 	 * @return int[]
 	 */
 	public static function noindex_ids(): array {
-		$ids = get_option( self::NOINDEX_OPTION, array() );
-		return is_array( $ids ) ? array_map( 'intval', $ids ) : array();
+		return self::noindex()->all();
+	}
+
+	/**
+	 * The noindex ID list. Call begin()/commit() on it around bulk changes.
+	 */
+	public static function noindex(): Support\IdList {
+		if ( null === self::$noindex ) {
+			self::$noindex = new Support\IdList( self::NOINDEX_OPTION );
+		}
+		return self::$noindex;
 	}
 }

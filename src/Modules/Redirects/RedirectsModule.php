@@ -70,7 +70,13 @@ final class RedirectsModule implements Module {
 			}
 		}
 
-		if ( Options::get( 'log_404' ) ) {
+		/**
+		 * Filters whether a 404 on this path goes into the log.
+		 *
+		 * @param bool   $log  True unless the path is an asset, hidden file or scanner probe.
+		 * @param string $path Normalized path.
+		 */
+		if ( Options::get( 'log_404' ) && apply_filters( 'fwseo_log_404', Path::loggable( $path ), $path ) ) {
 			$referrer = isset( $_SERVER['HTTP_REFERER'] ) ? esc_url_raw( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 			Store::log_404( $path, $referrer );
 		}

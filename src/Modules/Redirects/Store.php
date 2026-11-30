@@ -22,6 +22,12 @@ final class Store {
 	/** How long 404 log rows are kept. */
 	public const LOG_DAYS = 30;
 
+	/** Most rows the 404 log may hold; new paths are dropped beyond it. */
+	public const LOG_MAX_ROWS = 5000;
+
+	/** Cached row count of the 404 log, so a 404 rarely needs COUNT(*). */
+	public const LOG_COUNT_CACHE = 'fwseo_404_count';
+
 	public static function redirects_table(): string {
 		global $wpdb;
 		return $wpdb->prefix . 'fwseo_redirects';
@@ -137,27 +143,78 @@ final class Store {
 		$wpdb->update( self::redirects_table(), array( 'target' => $new_target ), array( 'target' => $old_url ) );
 	}
 
+	/**
+	 * Count a 404. Known paths are one UPDATE; a new path is inserted only
+	 * while the log holds fewer than LOG_MAX_ROWS rows.
+	 */
 	public static function log_404( string $path, string $referrer ): void {
 		global $wpdb;
+		$path     = substr( $path, 0, 190 );
+		$referrer = substr( $referrer, 0, 255 );
+		$now      = current_time( 'mysql', true );
+
+		$updated = $wpdb->query(
+			$wpdb->prepare(
+				'UPDATE ' . self::log_table() . ' SET hits = hits + 1, last_seen = %s, referrer = IF(%s = \'\', referrer, %s) WHERE path = %s', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$now,
+				$referrer,
+				$referrer,
+				$path
+			)
+		);
+		if ( $updated ) {
+			return;
+		}
+
+		$count = self::log_count();
+		if ( $count >= self::LOG_MAX_ROWS ) {
+			return;
+		}
 		$wpdb->query(
 			$wpdb->prepare(
 				'INSERT INTO ' . self::log_table() . ' (path, referrer, hits, last_seen) VALUES (%s, %s, 1, %s)
-				ON DUPLICATE KEY UPDATE hits = hits + 1, last_seen = VALUES(last_seen), referrer = IF(VALUES(referrer) = \'\', referrer, VALUES(referrer))', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				substr( $path, 0, 190 ),
-				substr( $referrer, 0, 255 ),
-				current_time( 'mysql', true )
+				ON DUPLICATE KEY UPDATE hits = hits + 1, last_seen = VALUES(last_seen)', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$path,
+				$referrer,
+				$now
 			)
 		);
+		set_transient( self::LOG_COUNT_CACHE, $count + 1, 10 * MINUTE_IN_SECONDS );
 	}
 
+	/** Rows in the 404 log, cached for a few minutes. */
+	public static function log_count(): int {
+		$count = get_transient( self::LOG_COUNT_CACHE );
+		if ( false === $count ) {
+			global $wpdb;
+			$count = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . self::log_table() ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			set_transient( self::LOG_COUNT_CACHE, $count, 10 * MINUTE_IN_SECONDS );
+		}
+		return (int) $count;
+	}
+
+	/**
+	 * Daily cleanup: drop rows older than LOG_DAYS, then the least-hit rows
+	 * above LOG_MAX_ROWS.
+	 */
 	public static function prune_log(): void {
 		global $wpdb;
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . self::log_table() . ' WHERE last_seen < %s', gmdate( 'Y-m-d H:i:s', time() - self::LOG_DAYS * DAY_IN_SECONDS ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$table = self::log_table();
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . $table . ' WHERE last_seen < %s', gmdate( 'Y-m-d H:i:s', time() - self::LOG_DAYS * DAY_IN_SECONDS ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$excess = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . $table ) - self::LOG_MAX_ROWS; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		if ( $excess > 0 ) {
+			$ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM ' . $table . ' ORDER BY hits ASC, last_seen ASC LIMIT %d', $excess ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			if ( $ids ) {
+				$wpdb->query( 'DELETE FROM ' . $table . ' WHERE id IN (' . implode( ',', $ids ) . ')' ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			}
+		}
+		delete_transient( self::LOG_COUNT_CACHE );
 	}
 
 	public static function clear_log(): void {
 		global $wpdb;
 		$wpdb->query( 'TRUNCATE TABLE ' . self::log_table() ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		delete_transient( self::LOG_COUNT_CACHE );
 	}
 
 	/**

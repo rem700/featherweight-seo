@@ -26,6 +26,11 @@ final class LinksModule implements Module {
 	/** Candidates fetched per query before scoring. */
 	public const POOL = 40;
 
+	/** Transient prefix for cached suggestions, followed by the post ID. */
+	public const CACHE_PREFIX = 'fwseo_links_';
+
+	public const CACHE_TTL = 21600; // Six hours.
+
 	public function register(): void {
 		if ( is_admin() ) {
 			add_action( 'add_meta_boxes', array( $this, 'add_box' ), 20 );
@@ -45,7 +50,7 @@ final class LinksModule implements Module {
 			echo '<p class="description">' . esc_html__( 'Save a draft with some text to get suggestions.', 'featherweight-seo' ) . '</p>';
 			return;
 		}
-		$suggestions = self::suggest( $post );
+		$suggestions = self::cached_suggestions( $post );
 		if ( ! $suggestions ) {
 			echo '<p class="description">' . esc_html__( 'No related posts found yet.', 'featherweight-seo' ) . '</p>';
 			return;
@@ -61,6 +66,31 @@ final class LinksModule implements Module {
 			);
 		}
 		echo '</ul>';
+	}
+
+	/**
+	 * Suggestions are computed with several search queries, so they are
+	 * kept for a few hours and recomputed as soon as the post is saved.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function cached_suggestions( WP_Post $post ): array {
+		$key     = self::CACHE_PREFIX . (int) $post->ID;
+		$version = (string) $post->post_modified_gmt;
+		$cached  = get_transient( $key );
+		if ( is_array( $cached ) && ( $cached['v'] ?? null ) === $version && is_array( $cached['s'] ?? null ) ) {
+			return $cached['s'];
+		}
+		$suggestions = self::suggest( $post );
+		set_transient(
+			$key,
+			array(
+				'v' => $version,
+				's' => $suggestions,
+			),
+			self::CACHE_TTL
+		);
+		return $suggestions;
 	}
 
 	/**
