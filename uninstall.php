@@ -14,6 +14,7 @@ delete_post_meta_by_key( '_fwseo' );
 delete_option( 'fwseo_noindex_terms' );
 delete_metadata( 'term', 0, '_fwseo', '', true );
 delete_option( 'fwseo_redirects_db' );
+delete_option( 'fwseo_flush_rewrites' );
 wp_clear_scheduled_hook( 'fwseo_prune_404' );
 
 global $wpdb;

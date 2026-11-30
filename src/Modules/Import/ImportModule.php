@@ -81,6 +81,9 @@ final class ImportModule implements Module {
 				wp_cache_flush_runtime();
 			}
 		}
+		if ( ! $dry_run ) {
+			\Featherweight\SEO\Plugin::refresh_rewrites();
+		}
 		return $report;
 	}
 

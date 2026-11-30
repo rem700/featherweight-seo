@@ -136,8 +136,8 @@ abstract class MetaSource implements Source {
 		$out = $values;
 		if ( 'person' === $type ) {
 			$out['knowledge_type'] = 'Person';
-		} elseif ( '' !== $type ) {
-			$out['knowledge_type'] = 'Organization';
+		} elseif ( '' !== $type && ! isset( $out['knowledge_type'] ) ) {
+			$out['knowledge_type'] = 'Organization'; // A local business found by the source wins.
 		}
 		if ( '' !== $name ) {
 			$out['knowledge_name'] = $name;
