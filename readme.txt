@@ -1,20 +1,95 @@
 === Featherweight SEO ===
-Tags: seo, sitemap, schema, meta tags, llms.txt
+Contributors: dmitryzar
+Tags: seo, sitemap, schema, redirects, llms.txt
 Requires at least: 6.2
-Tested up to: 6.8
+Tested up to: 7.1
 Requires PHP: 8.1
 Stable tag: 0.1.0
-License: GPL-2.0-or-later
+License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Lightweight, modular SEO. No front-end JavaScript, no upsells, completely free.
+Lightweight, modular SEO: meta tags, sitemaps, Schema.org, redirects and llms.txt. No front-end JavaScript, no upsells, completely free.
 
 == Description ==
 
-* Meta tags: title templates, meta description, canonical, robots, Open Graph, Twitter cards.
-* XML sitemaps: builds on the WordPress core sitemap, adds lastmod, drops noindex posts and redirects old sitemap addresses (sitemap_index.xml and others).
-* Multilingual: works with Polylang and WPML (hreflang cleanup, og:locale:alternate, translatable settings).
-* Schema.org: one connected JSON-LD graph (WebSite, Organization or Person, WebPage, BlogPosting, BreadcrumbList).
-* AI visibility: /llms.txt and per-crawler blocking of AI bots in robots.txt.
+Featherweight SEO covers the SEO basics most sites need and stays out of the way. It adds no JavaScript or CSS to the front end, runs no extra database queries on normal page views and has no Pro version, plans or ads in the dashboard.
 
-Every module can be switched off; a disabled module loads no code.
+Every module can be switched off on the settings screen. A disabled module loads no code at all.
+
+= Modules =
+
+* **Meta tags**: title templates, meta description, canonical URL, robots (noindex, nofollow), Open Graph and Twitter cards. Per-post title, description and social image in the SEO box below the editor, and the same fields for categories, tags and custom taxonomies.
+* **XML sitemaps**: builds on the sitemap that WordPress already has (`wp-sitemap.xml`). Adds last modified dates, leaves out noindex content, attachments and post types you choose, and redirects old sitemap addresses such as `sitemap_index.xml` from other SEO plugins.
+* **Schema.org**: one connected JSON-LD graph with WebSite, Organization, LocalBusiness or Person, WebPage, BlogPosting and BreadcrumbList.
+* **Redirects**: 301, 302, 307 and 410 rules, a 404 log that keeps 30 days, and an automatic 301 when you change a post's address. Rules are checked only when a page is not found, so normal pages are not slowed down.
+* **AI visibility**: an `/llms.txt` file that lists your key content, and per-crawler blocking of AI bots in robots.txt. The plugin does not generate any content.
+* **Import**: move titles, descriptions, canonical URLs, robots settings, social fields, redirects and organization settings from Yoast SEO, Rank Math, All in One SEO and SEOPress. Run a dry run first to see a report. Large sites can import with WP-CLI: `wp fwseo import <source> --dry-run`.
+* **Multilingual**: works with Polylang and WPML. Cleans up hreflang links, adds `og:locale:alternate` and makes the settings translatable.
+* **Internal links**: rule-based link suggestions in the post editor.
+
+= Built to stay light =
+
+* Per-post data is kept in a single meta row that WordPress already loads with the post.
+* Settings are kept in one small option.
+* Nothing is loaded on the front end for modules you turn off.
+
+= Privacy =
+
+Featherweight SEO does not connect to any external service and does not send data anywhere. The 404 log stores the address that was not found, the referring page and a hit count. It does not store IP addresses or user agents. Entries older than 30 days are deleted automatically.
+
+= For developers =
+
+Filters and actions: `fwseo_container`, `fwseo_modules`, `fwseo_loaded`, `fwseo_template_vars`, `fwseo_head_data`, `fwseo_breadcrumbs`, `fwseo_schema_data`, `fwseo_schema_graph`, `fwseo_ai_crawlers`, `fwseo_llms_sections`, `fwseo_link_suggestions`, `fwseo_import_sources`, `fwseo_hreflangs`.
+
+== Installation ==
+
+1. In your dashboard go to **Plugins > Add New**, search for "Featherweight SEO", then install and activate it. You can also upload the plugin folder to `/wp-content/plugins/` and activate it on the **Plugins** screen.
+2. Go to **Settings > Featherweight SEO** to choose modules, title templates and your organization details.
+3. If you used another SEO plugin, go to **Tools > Import SEO data**, run a dry run, then import. Deactivate the old plugin afterwards.
+
+== Frequently Asked Questions ==
+
+= Is there a Pro version? =
+
+No. Every feature is in this plugin and it is free. There are no plans, license keys or upgrade notices.
+
+= Can I switch from Yoast SEO, Rank Math, All in One SEO or SEOPress? =
+
+Yes. Go to **Tools > Import SEO data**. A dry run shows what will be imported before anything changes. Existing Featherweight SEO values are kept unless you choose to overwrite them. The other plugin can stay active while you import.
+
+= Where is my sitemap? =
+
+At `/wp-sitemap.xml`, the address WordPress itself uses. Old addresses such as `/sitemap_index.xml` and `/post-sitemap.xml` redirect there, so links in Google Search Console keep working.
+
+= Does it add anything to my front end? =
+
+Only the tags in `<head>`: title, meta tags, Open Graph tags and one JSON-LD script. No JavaScript files, stylesheets or fonts are added.
+
+= Does it use AI to write titles or descriptions? =
+
+No. The AI visibility module only controls how AI crawlers can access your site (robots.txt rules and `/llms.txt`). It does not generate text and does not call any AI service.
+
+= Does it work with multilingual sites? =
+
+Yes, with Polylang and WPML. Settings such as title templates can be translated through WPML String Translation or Polylang's string translations.
+
+= How do I remove all data? =
+
+Delete the plugin from the **Plugins** screen. Its settings, per-post and per-term fields, redirects and 404 log are removed. On multisite this is done for every site in the network.
+
+== Screenshots ==
+
+1. Settings: choose modules and set title templates.
+2. The SEO box below the post editor with title, description, robots and social fields.
+3. Redirects and the 404 log.
+4. Import from another SEO plugin with a dry run report.
+
+== Changelog ==
+
+= 0.1.0 =
+* First public release: meta tags, XML sitemaps, Schema.org, redirects with a 404 log, llms.txt and AI crawler rules, import from Yoast SEO, Rank Math, All in One SEO and SEOPress, Polylang and WPML support, internal link suggestions.
+
+== Upgrade Notice ==
+
+= 0.1.0 =
+First public release.
