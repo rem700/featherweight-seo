@@ -86,6 +86,24 @@ final class Importer {
 			return null;
 		}
 		$rows = $is_term ? $this->source->terms( $ids ) : $this->source->posts( $ids );
+
+		// Write the noindex list once per batch, not once per object.
+		$noindex = $is_term ? TermMeta::noindex() : PostMeta::noindex();
+		$noindex->begin();
+		try {
+			$this->import_rows( $kind, $rows, $report );
+		} finally {
+			$noindex->commit();
+		}
+		return (int) end( $ids );
+	}
+
+	/**
+	 * @param array<int,array<string,mixed>> $rows
+	 * @param array<string,mixed>            $report
+	 */
+	private function import_rows( string $kind, array $rows, array &$report ): void {
+		$is_term = 'terms' === $kind;
 		foreach ( $rows as $id => $incoming ) {
 			$report[ $kind . '_scanned' ]++;
 			foreach ( (array) ( $incoming['unsupported'] ?? array() ) as $label ) {
@@ -114,7 +132,6 @@ final class Importer {
 				}
 			}
 		}
-		return (int) end( $ids );
 	}
 
 	/**

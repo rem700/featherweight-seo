@@ -20,6 +20,8 @@ final class TermMeta {
 	public const KEY = '_fwseo';
 
 	/** Non-autoloaded list of noindexed term IDs, read only by sitemaps. */
+	private static ?Support\IdList $noindex = null;
+
 	public const NOINDEX_OPTION = 'fwseo_noindex_terms';
 
 	public static function register(): void {
@@ -71,18 +73,23 @@ final class TermMeta {
 			return;
 		}
 		$term_id = (int) $term_id;
-		$ids     = array_values( array_diff( self::noindex_ids(), array( $term_id ) ) );
-		if ( ! empty( self::get( $term_id )['noindex'] ) ) {
-			$ids[] = $term_id;
-		}
-		update_option( self::NOINDEX_OPTION, $ids, false );
+		self::noindex()->set( $term_id, ! empty( self::get( $term_id )['noindex'] ) );
 	}
 
 	/**
 	 * @return int[]
 	 */
 	public static function noindex_ids(): array {
-		$ids = get_option( self::NOINDEX_OPTION, array() );
-		return is_array( $ids ) ? array_map( 'intval', $ids ) : array();
+		return self::noindex()->all();
+	}
+
+	/**
+	 * The noindex ID list. Call begin()/commit() on it around bulk changes.
+	 */
+	public static function noindex(): Support\IdList {
+		if ( null === self::$noindex ) {
+			self::$noindex = new Support\IdList( self::NOINDEX_OPTION );
+		}
+		return self::$noindex;
 	}
 }

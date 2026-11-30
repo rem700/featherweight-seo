@@ -55,6 +55,29 @@ final class Path {
 		return self::normalize( $source, $home_path ) === self::normalize( $target, $home_path );
 	}
 
+	/** File types that are never pages, so their 404s are not worth logging. */
+	public const ASSET_EXTENSIONS = array( 'js', 'mjs', 'css', 'map', 'ico', 'png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'avif', 'bmp', 'woff', 'woff2', 'ttf', 'otf', 'eot', 'mp4', 'webm', 'mp3', 'zip', 'gz', 'tar', 'rar', 'sql', 'bak', 'old', 'orig', 'swp', 'env', 'ini', 'log', 'yml', 'yaml', 'json', 'lock' );
+
+	/** Path fragments that only vulnerability scanners and bots request. */
+	public const PROBE_FRAGMENTS = array( '/wp-admin', '/wp-includes', '/wp-content/plugins', '/wp-content/themes', '/wp-login', '/xmlrpc', '/cgi-bin', '/vendor/', '/node_modules/', '/phpmyadmin', '/.' );
+
+	/**
+	 * Is a 404 on this normalized path worth a row in the log? Asset files,
+	 * hidden files and scanner probes are skipped so bots cannot fill it.
+	 */
+	public static function loggable( string $path ): bool {
+		if ( '/' === $path || strlen( $path ) > 190 ) {
+			return false;
+		}
+		foreach ( self::PROBE_FRAGMENTS as $fragment ) {
+			if ( false !== strpos( $path, $fragment ) ) {
+				return false;
+			}
+		}
+		$ext = strtolower( (string) pathinfo( $path, PATHINFO_EXTENSION ) );
+		return '' === $ext || ! in_array( $ext, self::ASSET_EXTENSIONS, true );
+	}
+
 	public static function valid_code( int $code ): int {
 		return in_array( $code, self::CODES, true ) ? $code : 301;
 	}
