@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class LocalData {
 
-	const FIELDS = array( 'street', 'city', 'region', 'postal', 'country', 'phone', 'email', 'price_range', 'lat', 'lng' );
+	public const FIELDS = array( 'street', 'city', 'region', 'postal', 'country', 'phone', 'email', 'price_range', 'lat', 'lng' );
 
 	/**
 	 * @param string                                                $type   Business type from the source plugin (schema.org name).

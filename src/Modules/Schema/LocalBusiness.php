@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 final class LocalBusiness {
 
 	/** LocalBusiness subtypes offered in settings (all are Schema.org types). */
-	const SUBTYPES = array(
+	public const SUBTYPES = array(
 		'LocalBusiness',
 		'Florist',
 		'Store',
@@ -43,7 +43,7 @@ final class LocalBusiness {
 		'TravelAgency',
 	);
 
-	const DAYS = array(
+	public const DAYS = array(
 		'mo' => 'Monday',
 		'tu' => 'Tuesday',
 		'we' => 'Wednesday',

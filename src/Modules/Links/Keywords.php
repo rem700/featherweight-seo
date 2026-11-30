@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 final class Keywords {
 
 	/** Common English words that carry no topic. Words under 4 letters are dropped anyway. */
-	const STOPWORDS = array(
+	public const STOPWORDS = array(
 		'about', 'after', 'again', 'also', 'among', 'been', 'before', 'being', 'between', 'both', 'could', 'does', 'doing',
 		'down', 'during', 'each', 'even', 'every', 'from', 'further', 'have', 'having', 'here', 'into', 'just', 'like',
 		'many', 'more', 'most', 'much', 'must', 'only', 'other', 'over', 'same', 'should', 'some', 'such', 'than', 'that',

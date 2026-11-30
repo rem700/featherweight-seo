@@ -15,16 +15,39 @@ defined( 'ABSPATH' ) || exit;
 
 final class Plugin {
 
+	/** Set when rewrite rules must be rebuilt on the next request. */
+	public const FLUSH_OPTION = 'fwseo_flush_rewrites';
+
+	/**
+	 * Plugin directories of SEO plugins that replace or disable core sitemaps.
+	 */
+	public const SEO_PLUGINS = array(
+		'wordpress-seo',
+		'wordpress-seo-premium',
+		'seo-by-rank-math',
+		'seo-by-rank-math-pro',
+		'all-in-one-seo-pack',
+		'all-in-one-seo-pack-pro',
+		'wp-seopress',
+		'wp-seopress-pro',
+		'autodescription',
+		'slim-seo',
+	);
+
 	/** @var array<string,Module> */
 	private static array $modules = array();
 
 	private static ?Container $container = null;
 
+	private static bool $booted = false;
+
 	public static function boot(): void {
-		if ( null !== self::$container ) {
+		if ( self::$booted ) {
 			return;
 		}
-		$container = self::$container = self::build_container();
+		self::$booted = true;
+
+		$container = self::container();
 
 		PostMeta::register();
 		TermMeta::register();
@@ -97,7 +120,12 @@ final class Plugin {
 	}
 
 	public static function container(): Container {
-		return self::$container ?? self::build_container();
+		// Build once even when asked before boot, so every caller shares one
+		// container and fwseo_container fires only once.
+		if ( null === self::$container ) {
+			self::$container = self::build_container();
+		}
+		return self::$container;
 	}
 
 	public static function module( string $id ): ?Module {
@@ -115,25 +143,6 @@ final class Plugin {
 		delete_option( self::FLUSH_OPTION );
 		delete_option( 'rewrite_rules' ); // We add no rules of our own, so WordPress can rebuild them any time.
 	}
-
-	/** Set when rewrite rules must be rebuilt on the next request. */
-	const FLUSH_OPTION = 'fwseo_flush_rewrites';
-
-	/**
-	 * Plugin directories of SEO plugins that replace or disable core sitemaps.
-	 */
-	const SEO_PLUGINS = array(
-		'wordpress-seo',
-		'wordpress-seo-premium',
-		'seo-by-rank-math',
-		'seo-by-rank-math-pro',
-		'all-in-one-seo-pack',
-		'all-in-one-seo-pack-pro',
-		'wp-seopress',
-		'wp-seopress-pro',
-		'autodescription',
-		'slim-seo',
-	);
 
 	public static function is_seo_plugin( string $plugin ): bool {
 		return in_array( strtok( str_replace( '\\', '/', $plugin ), '/' ), self::SEO_PLUGINS, true );

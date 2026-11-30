@@ -15,6 +15,8 @@ require FWSEO_DIR . 'src/Autoloader.php';
 function __( $text, $domain = 'default' ) {
 	return $text;
 }
+function do_action( $hook, ...$args ) {
+}
 function apply_filters( $hook, $value, ...$args ) {
 	return $value;
 }

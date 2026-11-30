@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Options {
 
-	const OPTION = 'fwseo_settings';
+	public const OPTION = 'fwseo_settings';
 
 	/** @var array<string,mixed>|null */
 	private static ?array $cache = null;

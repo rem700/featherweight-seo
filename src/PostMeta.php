@@ -16,10 +16,10 @@ defined( 'ABSPATH' ) || exit;
 
 final class PostMeta {
 
-	const KEY = '_fwseo';
+	public const KEY = '_fwseo';
 
 	/** Non-autoloaded list of noindexed post IDs, read only by sitemaps and llms.txt. */
-	const NOINDEX_OPTION = 'fwseo_noindex_ids';
+	public const NOINDEX_OPTION = 'fwseo_noindex_ids';
 
 	/**
 	 * @return array<string,string|bool>

@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class RedirectsPage {
 
-	const SLUG = 'fwseo-redirects';
+	public const SLUG = 'fwseo-redirects';
 
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'menu' ) );

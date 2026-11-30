@@ -16,11 +16,11 @@ defined( 'ABSPATH' ) || exit;
 
 final class Store {
 
-	const DB_VERSION        = '1';
-	const DB_VERSION_OPTION = 'fwseo_redirects_db';
+	public const DB_VERSION        = '1';
+	public const DB_VERSION_OPTION = 'fwseo_redirects_db';
 
 	/** How long 404 log rows are kept. */
-	const LOG_DAYS = 30;
+	public const LOG_DAYS = 30;
 
 	public static function redirects_table(): string {
 		global $wpdb;

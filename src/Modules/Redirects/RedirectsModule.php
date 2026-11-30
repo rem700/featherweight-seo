@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class RedirectsModule implements Module {
 
-	const CRON_HOOK = 'fwseo_prune_404';
+	public const CRON_HOOK = 'fwseo_prune_404';
 
 	public function register(): void {
 		add_action( 'template_redirect', array( $this, 'handle_404' ), 1 );

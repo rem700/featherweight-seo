@@ -53,6 +53,24 @@ final class RankMath extends MetaSource {
 		);
 	}
 
+	/**
+	 * Decode the serialized "sources" column without ever creating objects,
+	 * so a tampered row cannot trigger PHP object injection.
+	 *
+	 * @param mixed $raw
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function decode_sources( $raw ): array {
+		if ( is_array( $raw ) ) {
+			$value = $raw;
+		} elseif ( is_string( $raw ) && preg_match( '/^a:\d+:\{/', trim( $raw ) ) ) {
+			$value = @unserialize( trim( $raw ), array( 'allowed_classes' => false ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors,WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize
+		} else {
+			$value = null;
+		}
+		return is_array( $value ) ? array_values( array_filter( $value, 'is_array' ) ) : array();
+	}
+
 	public function redirects(): array {
 		global $wpdb;
 		$table = $wpdb->prefix . 'rank_math_redirections';
@@ -62,8 +80,7 @@ final class RankMath extends MetaSource {
 		$rows = (array) $wpdb->get_results( "SELECT sources, url_to, header_code FROM {$table} WHERE status = 'active'", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$out  = array();
 		foreach ( $rows as $row ) {
-			$sources = maybe_unserialize( $row['sources'] );
-			foreach ( is_array( $sources ) ? $sources : array() as $src ) {
+			foreach ( self::decode_sources( $row['sources'] ) as $src ) {
 				if ( empty( $src['pattern'] ) ) {
 					continue;
 				}

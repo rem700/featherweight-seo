@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class TermFields {
 
-	const NONCE = 'fwseo_term';
+	public const NONCE = 'fwseo_term';
 
 	public function register(): void {
 		add_action( 'admin_init', array( $this, 'hook_taxonomies' ) );

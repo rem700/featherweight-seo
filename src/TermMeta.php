@@ -17,10 +17,10 @@ defined( 'ABSPATH' ) || exit;
 
 final class TermMeta {
 
-	const KEY = '_fwseo';
+	public const KEY = '_fwseo';
 
 	/** Non-autoloaded list of noindexed term IDs, read only by sitemaps. */
-	const NOINDEX_OPTION = 'fwseo_noindex_terms';
+	public const NOINDEX_OPTION = 'fwseo_noindex_terms';
 
 	public static function register(): void {
 		register_meta(

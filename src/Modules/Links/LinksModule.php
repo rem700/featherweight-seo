@@ -21,10 +21,10 @@ defined( 'ABSPATH' ) || exit;
 final class LinksModule implements Module {
 
 	/** Suggestions shown in the box. */
-	const SHOW = 8;
+	public const SHOW = 8;
 
 	/** Candidates fetched per query before scoring. */
-	const POOL = 40;
+	public const POOL = 40;
 
 	public function register(): void {
 		if ( is_admin() ) {

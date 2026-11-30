@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Importer {
 
-	const FIELDS = array( 'title', 'description', 'canonical', 'noindex', 'nofollow', 'og_title', 'og_description', 'og_image' );
+	public const FIELDS = array( 'title', 'description', 'canonical', 'noindex', 'nofollow', 'og_title', 'og_description', 'og_image' );
 
 	private Source $source;
 
