@@ -31,6 +31,7 @@ test( 'Noindex list writes once per batch', function () {
 } );
 
 test( '404s from assets, hidden files and scanners are not logged', function () {
+	T::eq( false, Path::loggable( '/wp-sitemap.xsl' ), 'sitemap stylesheets were removed in WordPress 7.2' );
 	T::eq( true, Path::loggable( '/old-page' ) );
 	T::eq( true, Path::loggable( '/blog/2019/old-post.html' ) );
 	T::eq( true, Path::loggable( '/index.php' ), 'legacy .php pages are kept' );

@@ -38,8 +38,8 @@ final class PostMetabox {
 		wp_nonce_field( self::NONCE, self::NONCE );
 		?>
 		<p>
-			<label for="fwseo-title"><strong><?php esc_html_e( 'SEO title', 'featherweight-seo' ); ?></strong></label><br />
-			<input type="text" id="fwseo-title" name="fwseo[title]" class="widefat" value="<?php echo esc_attr( (string) $m['title'] ); ?>" placeholder="<?php esc_attr_e( 'Leave empty to use the template from settings', 'featherweight-seo' ); ?>" />
+			<label for="fwseo-seo-title"><strong><?php esc_html_e( 'SEO title', 'featherweight-seo' ); ?></strong></label><br />
+			<input type="text" id="fwseo-seo-title" name="fwseo[title]" class="widefat" value="<?php echo esc_attr( (string) $m['title'] ); ?>" placeholder="<?php esc_attr_e( 'Leave empty to use the template from settings', 'featherweight-seo' ); ?>" />
 		</p>
 		<p>
 			<label for="fwseo-description"><strong><?php esc_html_e( 'Meta description', 'featherweight-seo' ); ?></strong></label><br />

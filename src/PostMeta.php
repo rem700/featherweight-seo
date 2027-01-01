@@ -86,6 +86,9 @@ final class PostMeta {
 	 * @param array<string,mixed> $values
 	 */
 	public static function save( int $post_id, array $values ): void {
+		if ( $post_id < 1 ) {
+			return;
+		}
 		$clean = self::sanitize( $values );
 		if ( self::defaults() === $clean ) {
 			delete_post_meta( $post_id, self::KEY );
