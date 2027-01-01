@@ -40,6 +40,7 @@ Modules added from outside through `fwseo_modules` can register a service on `fw
 | `languages` | Polylang and WPML: cleans their hreflang links (no noindex pages, adds x-default), adds `og:locale:alternate`, makes settings translatable through `wpml-config.xml` |
 | `analysis` | Live page analysis in the editor: focus keyword (title, description, address, intro, subheadings, alt, density), title and description length, text length, heading structure, image alts, links, and a search result preview. REST route `fwseo/v1/analyze` |
 | `breadcrumbs` | Breadcrumbs block `fwseo/breadcrumbs`, `[fwseo_breadcrumbs]` shortcode and `fwseo_breadcrumbs()` template function; same trail as the BreadcrumbList schema |
+| `schema_blocks` | Block `fwseo/schema` with variations for FAQ, how-to, event, person, organization and article type. Visible content is saved as HTML in the post; the nodes join the page graph of the `schema` module |
 | `links` | Internal link suggestions in the post editor (rule-based, editor only) |
 
 Settings: **Settings → Featherweight SEO**. Per-post fields: the **SEO** panel in the editor sidebar (a box below the editor in the classic editor). Category, tag and custom taxonomy fields: the **SEO** section on the term edit screen.

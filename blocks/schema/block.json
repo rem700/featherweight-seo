@@ -1,0 +1,28 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "fwseo/schema",
+	"title": "SEO Schema",
+	"category": "widgets",
+	"icon": "editor-code",
+	"description": "FAQ, how-to, event, person, organization or article type with Schema.org structured data.",
+	"keywords": [ "schema", "structured data", "faq", "howto", "event" ],
+	"textdomain": "featherweight-seo",
+	"attributes": {
+		"type": {
+			"type": "string",
+			"enum": [ "FAQ", "HowTo", "Event", "Person", "Organization", "Article" ],
+			"default": "FAQ"
+		},
+		"fields": { "type": "object", "default": {} },
+		"items": { "type": "array", "default": [] }
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ],
+		"color": { "link": true },
+		"spacing": { "margin": true, "padding": true },
+		"typography": { "fontSize": true, "lineHeight": true }
+	},
+	"editorScript": "fwseo-schema-editor"
+}

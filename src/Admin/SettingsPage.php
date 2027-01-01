@@ -67,16 +67,17 @@ final class SettingsPage {
 	 */
 	public static function module_labels(): array {
 		return array(
-			'meta'        => array( __( 'Meta tags', 'featherweight-seo' ), __( 'Titles, meta descriptions, canonical URLs, robots directives, Open Graph and Twitter cards.', 'featherweight-seo' ) ),
-			'sitemap'     => array( __( 'XML sitemaps', 'featherweight-seo' ), __( 'Improves the built-in WordPress sitemap: lastmod dates, noindex exclusions, fewer useless URLs.', 'featherweight-seo' ) ),
-			'schema'      => array( __( 'Schema.org', 'featherweight-seo' ), __( 'One JSON-LD graph per page: WebSite, Organization, LocalBusiness or Person, WebPage, Article and breadcrumbs.', 'featherweight-seo' ) ),
-			'ai'          => array( __( 'AI visibility', 'featherweight-seo' ), __( 'Serves /llms.txt and lets you block AI crawlers in robots.txt.', 'featherweight-seo' ) ),
-			'redirects'   => array( __( 'Redirects', 'featherweight-seo' ), __( '301, 302, 307 and 410 redirects, a 404 log and automatic redirects when a URL changes. Checked only on 404 pages.', 'featherweight-seo' ) ),
-			'links'       => array( __( 'Internal links', 'featherweight-seo' ), __( 'Suggests related posts to link to while you edit. Runs only in the editor.', 'featherweight-seo' ) ),
-			'import'      => array( __( 'Import', 'featherweight-seo' ), __( 'Import from Yoast SEO, Rank Math, All in One SEO and SEOPress (Tools → Import SEO data, or WP-CLI).', 'featherweight-seo' ) ),
-			'analysis'    => array( __( 'Page analysis', 'featherweight-seo' ), __( 'Checks the focus keyword, headings, text length, image alt texts and links while you edit. Runs only in the editor.', 'featherweight-seo' ) ),
-			'breadcrumbs' => array( __( 'Breadcrumbs', 'featherweight-seo' ), __( 'A breadcrumbs block, the [fwseo_breadcrumbs] shortcode and a template function. Loads nothing until you place one.', 'featherweight-seo' ) ),
-			'languages'   => array( __( 'Multilingual', 'featherweight-seo' ), __( 'Works with Polylang and WPML: clean hreflang links, og:locale:alternate and translatable settings. Does nothing on single-language sites.', 'featherweight-seo' ) ),
+			'meta'          => array( __( 'Meta tags', 'featherweight-seo' ), __( 'Titles, meta descriptions, canonical URLs, robots directives, Open Graph and Twitter cards.', 'featherweight-seo' ) ),
+			'sitemap'       => array( __( 'XML sitemaps', 'featherweight-seo' ), __( 'Improves the built-in WordPress sitemap: lastmod dates, noindex exclusions, fewer useless URLs.', 'featherweight-seo' ) ),
+			'schema'        => array( __( 'Schema.org', 'featherweight-seo' ), __( 'One JSON-LD graph per page: WebSite, Organization, LocalBusiness or Person, WebPage, Article and breadcrumbs.', 'featherweight-seo' ) ),
+			'ai'            => array( __( 'AI visibility', 'featherweight-seo' ), __( 'Serves /llms.txt and lets you block AI crawlers in robots.txt.', 'featherweight-seo' ) ),
+			'redirects'     => array( __( 'Redirects', 'featherweight-seo' ), __( '301, 302, 307 and 410 redirects, a 404 log and automatic redirects when a URL changes. Checked only on 404 pages.', 'featherweight-seo' ) ),
+			'links'         => array( __( 'Internal links', 'featherweight-seo' ), __( 'Suggests related posts to link to while you edit. Runs only in the editor.', 'featherweight-seo' ) ),
+			'import'        => array( __( 'Import', 'featherweight-seo' ), __( 'Import from Yoast SEO, Rank Math, All in One SEO and SEOPress (Tools → Import SEO data, or WP-CLI).', 'featherweight-seo' ) ),
+			'analysis'      => array( __( 'Page analysis', 'featherweight-seo' ), __( 'Checks the focus keyword, headings, text length, image alt texts and links while you edit. Runs only in the editor.', 'featherweight-seo' ) ),
+			'breadcrumbs'   => array( __( 'Breadcrumbs', 'featherweight-seo' ), __( 'A breadcrumbs block, the [fwseo_breadcrumbs] shortcode and a template function. Loads nothing until you place one.', 'featherweight-seo' ) ),
+			'schema_blocks' => array( __( 'Schema blocks', 'featherweight-seo' ), __( 'Editor block for FAQ, how-to, event, person, organization and article type. Needs the Schema.org module to print the structured data.', 'featherweight-seo' ) ),
+			'languages'     => array( __( 'Multilingual', 'featherweight-seo' ), __( 'Works with Polylang and WPML: clean hreflang links, og:locale:alternate and translatable settings. Does nothing on single-language sites.', 'featherweight-seo' ) ),
 		);
 	}
 

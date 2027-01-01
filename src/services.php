@@ -21,6 +21,7 @@ use Featherweight\SEO\Modules\Links\LinksModule;
 use Featherweight\SEO\Modules\Meta\MetaModule;
 use Featherweight\SEO\Modules\Redirects;
 use Featherweight\SEO\Modules\Schema\SchemaModule;
+use Featherweight\SEO\Modules\SchemaBlocks\SchemaBlocksModule;
 use Featherweight\SEO\Modules\Sitemap\SitemapModule;
 use Featherweight\SEO\Support\Context;
 use Featherweight\SEO\Support\CurrentContext;
@@ -49,6 +50,7 @@ return array(
 	Import\ImportModule::class       => static fn ( Container $c ): Import\ImportModule => new Import\ImportModule( $c->get( Import\Sources\Registry::class ), $c->get( Import\Runner::class ) ),
 	AnalysisModule::class            => static fn ( Container $c ): AnalysisModule => new AnalysisModule( $c->get( Options::class ), $c->get( PostMeta::class ) ),
 	BreadcrumbsModule::class         => static fn ( Container $c ): BreadcrumbsModule => new BreadcrumbsModule( $c->get( Options::class ), $c->get( CurrentContext::class ) ),
+	SchemaBlocksModule::class        => static fn (): SchemaBlocksModule => new SchemaBlocksModule(),
 	LanguagesModule::class           => static fn ( Container $c ): LanguagesModule => new LanguagesModule( $c->get( Options::class ), $c->get( PostMeta::class ), $c->get( CurrentContext::class ) ),
 
 	// Admin screens.
