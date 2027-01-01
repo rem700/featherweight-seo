@@ -10,14 +10,19 @@ declare(strict_types=1);
 
 namespace Featherweight\SEO\Admin;
 
-use Featherweight\SEO\Modules\Import\Importer;
 use Featherweight\SEO\Modules\Import\ImportModule;
+use Featherweight\SEO\Modules\Import\Report;
+use Featherweight\SEO\Modules\Import\Runner;
+use Featherweight\SEO\Modules\Import\Sources\Registry;
 
 defined( 'ABSPATH' ) || exit;
 
 final class ImportPage {
 
 	public const SLUG = 'fwseo-import';
+
+	public function __construct( private readonly Registry $sources, private readonly Runner $runner ) {
+	}
 
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'menu' ) );
@@ -46,7 +51,7 @@ final class ImportPage {
 	public function start(): void {
 		self::guard();
 		check_admin_referer( 'fwseo_import_start' );
-		$sources = ImportModule::sources();
+		$sources = $this->sources->all();
 		$source  = isset( $_POST['source'] ) ? sanitize_key( wp_unslash( $_POST['source'] ) ) : '';
 		if ( ! isset( $sources[ $source ] ) ) {
 			wp_safe_redirect( self::page_url() );
@@ -64,7 +69,7 @@ final class ImportPage {
 				'phase'     => 'posts',
 				'started'   => false,
 				'done'      => false,
-				'report'    => Importer::empty_report(),
+				'report'    => Report::start(),
 			),
 			DAY_IN_SECONDS
 		);
@@ -76,12 +81,12 @@ final class ImportPage {
 		self::guard();
 		check_admin_referer( 'fwseo_import_step' );
 		$job     = get_transient( self::job_key() );
-		$sources = ImportModule::sources();
+		$sources = $this->sources->all();
 		if ( ! is_array( $job ) || $job['done'] || ! isset( $sources[ $job['source'] ] ) ) {
 			wp_safe_redirect( self::page_url() );
 			exit;
 		}
-		$importer = new Importer( $sources[ $job['source'] ], (bool) $job['dry_run'], (bool) $job['overwrite'] );
+		$importer = $this->runner->importer( $sources[ $job['source'] ], (bool) $job['dry_run'], (bool) $job['overwrite'] );
 		$report   = $job['report'];
 		if ( ! $job['started'] ) {
 			if ( in_array( 'settings', $job['parts'], true ) ) {
@@ -112,7 +117,7 @@ final class ImportPage {
 		$job['after']  = (int) $next;
 		$job['done']   = 'done' === $phase;
 		if ( $job['done'] && ! $job['dry_run'] ) {
-			\Featherweight\SEO\Plugin::refresh_rewrites();
+			$this->runner->finish();
 		}
 		set_transient( self::job_key(), $job, DAY_IN_SECONDS );
 		wp_safe_redirect( self::page_url() );
@@ -138,7 +143,7 @@ final class ImportPage {
 	 * @param array<string,mixed> $job
 	 */
 	private function render_job( array $job ): void {
-		$sources = ImportModule::sources();
+		$sources = $this->sources->all();
 		$label   = isset( $sources[ $job['source'] ] ) ? $sources[ $job['source'] ]->label() : $job['source'];
 		if ( ! $job['done'] ) {
 			$step = wp_nonce_url( admin_url( 'admin-post.php?action=fwseo_import_step' ), 'fwseo_import_step' );
@@ -155,7 +160,7 @@ final class ImportPage {
 			/* translators: %s: source plugin. */
 			: sprintf( __( 'Import from %s finished', 'featherweight-seo' ), $label );
 		echo '<div class="notice notice-success"><p><strong>' . esc_html( $title ) . '</strong></p><ul style="list-style:disc;padding-left:20px">';
-		foreach ( ImportModule::report_lines( $job['report'], (bool) $job['dry_run'] ) as $line ) {
+		foreach ( Report::lines( $job['report'], (bool) $job['dry_run'] ) as $line ) {
 			echo '<li>' . esc_html( $line ) . '</li>';
 		}
 		echo '</ul></div>';
@@ -163,7 +168,7 @@ final class ImportPage {
 
 	private function render_form(): void {
 		$detected = array_filter(
-			ImportModule::sources(),
+			$this->sources->all(),
 			static function ( $source ): bool {
 				return $source->detected();
 			}

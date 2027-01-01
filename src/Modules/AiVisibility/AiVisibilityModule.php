@@ -28,19 +28,22 @@ final class AiVisibilityModule implements Module {
 	/** Links per section; keeps the file small and generation cheap. */
 	public const LIMIT = 50;
 
+	public function __construct( private readonly Options $options, private readonly PostMeta $post_meta ) {
+	}
+
 	public function register(): void {
 		add_filter( 'robots_txt', array( $this, 'robots_txt' ), 20, 2 );
 
-		if ( Options::get( 'llms_enabled' ) ) {
+		if ( $this->options->get( 'llms_enabled' ) ) {
 			add_action( 'init', array( $this, 'maybe_serve_llms_txt' ), 99 );
 		}
 
-		add_action( 'save_post', array( self::class, 'flush' ) );
-		add_action( 'deleted_post', array( self::class, 'flush' ) );
-		add_action( 'fwseo_post_meta_changed', array( self::class, 'flush' ) );
-		add_action( 'update_option_' . Options::OPTION, array( self::class, 'flush' ) );
-		add_action( 'update_option_blogname', array( self::class, 'flush' ) );
-		add_action( 'update_option_blogdescription', array( self::class, 'flush' ) );
+		add_action( 'save_post', array( $this, 'flush' ) );
+		add_action( 'deleted_post', array( $this, 'flush' ) );
+		add_action( 'fwseo_post_meta_changed', array( $this, 'flush' ) );
+		add_action( 'update_option_' . Options::OPTION, array( $this, 'flush' ) );
+		add_action( 'update_option_blogname', array( $this, 'flush' ) );
+		add_action( 'update_option_blogdescription', array( $this, 'flush' ) );
 	}
 
 	/**
@@ -52,7 +55,7 @@ final class AiVisibilityModule implements Module {
 		if ( ! $is_public ) {
 			return $output;
 		}
-		$blocked = Options::get( 'ai_block', array() );
+		$blocked = $this->options->get( 'ai_block', array() );
 		$rules   = Crawlers::robots_rules( is_array( $blocked ) ? $blocked : array() );
 		if ( '' === $rules ) {
 			return $output;
@@ -92,7 +95,7 @@ final class AiVisibilityModule implements Module {
 	}
 
 	public function generate(): string {
-		$exclude  = PostMeta::noindex_ids();
+		$exclude  = $this->post_meta->noindex_ids();
 		$sections = array();
 
 		$front = (int) get_option( 'page_on_front' );
@@ -136,7 +139,7 @@ final class AiVisibilityModule implements Module {
 		return LlmsTxt::build(
 			Text::plain( (string) get_bloginfo( 'name', 'display' ) ),
 			Text::plain( (string) get_bloginfo( 'description', 'display' ) ),
-			(string) Options::get( 'llms_intro', '' ),
+			(string) $this->options->get( 'llms_intro', '' ),
 			$sections
 		);
 	}
@@ -151,7 +154,7 @@ final class AiVisibilityModule implements Module {
 			if ( (int) $post->ID === $skip_id ) {
 				continue;
 			}
-			$meta  = PostMeta::get( (int) $post->ID );
+			$meta  = $this->post_meta->get( (int) $post->ID );
 			$desc  = '' !== $meta['description'] ? (string) $meta['description'] : Text::plain( (string) $post->post_excerpt );
 			$out[] = array(
 				'title'       => Text::plain( get_the_title( $post ) ),
@@ -162,7 +165,7 @@ final class AiVisibilityModule implements Module {
 		return $out;
 	}
 
-	public static function flush(): void {
+	public function flush(): void {
 		delete_transient( self::CACHE_KEY );
 	}
 }

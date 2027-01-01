@@ -1,7 +1,7 @@
 <?php
 /**
- * SEO box on the post edit screen. Works in both the block and classic
- * editors; plain HTML, no JavaScript.
+ * SEO fields on the post edit screen: a sidebar panel in the block editor
+ * (assets/editor.js) and a plain HTML meta box in the classic editor.
  *
  * @package Featherweight\SEO
  */
@@ -19,7 +19,11 @@ final class PostMetabox {
 
 	public const NONCE = 'fwseo_metabox';
 
+	public function __construct( private readonly PostMeta $post_meta ) {
+	}
+
 	public function register(): void {
+		BlockEditor::add_panel( 'editor', array( 'wp-hooks' ) );
 		add_action( 'add_meta_boxes', array( $this, 'add' ) );
 		add_action( 'save_post', array( $this, 'save' ) );
 	}
@@ -29,12 +33,12 @@ final class PostMetabox {
 			if ( 'attachment' === $post_type ) {
 				continue;
 			}
-			add_meta_box( 'fwseo', __( 'SEO', 'featherweight-seo' ), array( $this, 'render' ), $post_type, 'normal', 'default' );
+			add_meta_box( 'fwseo', __( 'SEO', 'featherweight-seo' ), array( $this, 'render' ), $post_type, 'normal', 'default', BlockEditor::meta_box_args( $post_type ) );
 		}
 	}
 
 	public function render( WP_Post $post ): void {
-		$m = PostMeta::get( (int) $post->ID );
+		$m = $this->post_meta->get( (int) $post->ID );
 		wp_nonce_field( self::NONCE, self::NONCE );
 		?>
 		<p>
@@ -87,6 +91,6 @@ final class PostMetabox {
 			return;
 		}
 		$input = isset( $_POST['fwseo'] ) && is_array( $_POST['fwseo'] ) ? wp_unslash( $_POST['fwseo'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized in PostMeta::save().
-		PostMeta::save( (int) $post_id, $input );
+		$this->post_meta->save( (int) $post_id, $input );
 	}
 }

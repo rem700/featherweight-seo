@@ -23,6 +23,13 @@ defined( 'ABSPATH' ) || exit;
 
 final class SitemapModule implements Module {
 
+	public function __construct(
+		private readonly Options $options,
+		private readonly PostMeta $post_meta,
+		private readonly TermMeta $term_meta
+	) {
+	}
+
 	public function register(): void {
 		add_filter( 'wp_sitemaps_enabled', '__return_true' );
 		add_filter( 'wp_sitemaps_add_provider', array( $this, 'filter_provider' ), 10, 2 );
@@ -78,7 +85,7 @@ final class SitemapModule implements Module {
 	 */
 	public function provider_for( string $name ): string {
 		if ( in_array( $name, array( 'author', 'authors', 'user', 'users' ), true ) ) {
-			return ( Options::get( 'sitemap_users' ) && ! Options::get( 'noindex_author' ) ) ? 'users' : '';
+			return ( $this->options->get( 'sitemap_users' ) && ! $this->options->get( 'noindex_author' ) ) ? 'users' : '';
 		}
 		if ( post_type_exists( $name ) && is_post_type_viewable( $name ) ) {
 			return isset( $this->filter_post_types( array( $name => true ) )[ $name ] ) ? 'posts' : '';
@@ -102,7 +109,7 @@ final class SitemapModule implements Module {
 	 * @return \WP_Sitemaps_Provider|false|mixed
 	 */
 	public function filter_provider( $provider, string $name ) {
-		if ( 'users' === $name && ( ! Options::get( 'sitemap_users' ) || Options::get( 'noindex_author' ) ) ) {
+		if ( 'users' === $name && ( ! $this->options->get( 'sitemap_users' ) || $this->options->get( 'noindex_author' ) ) ) {
 			return false;
 		}
 		return $provider;
@@ -114,7 +121,7 @@ final class SitemapModule implements Module {
 	 */
 	public function filter_post_types( array $post_types ): array {
 		unset( $post_types['attachment'] );
-		foreach ( self::excluded() as $name ) {
+		foreach ( $this->excluded() as $name ) {
 			unset( $post_types[ $name ] );
 		}
 		return $post_types;
@@ -126,7 +133,7 @@ final class SitemapModule implements Module {
 	 */
 	public function filter_taxonomies( array $taxonomies ): array {
 		unset( $taxonomies['post_format'] );
-		foreach ( self::excluded() as $name ) {
+		foreach ( $this->excluded() as $name ) {
 			unset( $taxonomies[ $name ] );
 		}
 		return $taxonomies;
@@ -140,7 +147,7 @@ final class SitemapModule implements Module {
 	 * @return array<string,mixed>
 	 */
 	public function posts_query_args( array $args, string $post_type ): array {
-		$exclude = PostMeta::noindex_ids();
+		$exclude = $this->post_meta->noindex_ids();
 		if ( 'page' === $post_type ) {
 			// The posts page is listed by the archive, not as a page.
 			$posts_page = (int) get_option( 'page_for_posts' );
@@ -175,7 +182,7 @@ final class SitemapModule implements Module {
 	 */
 	public function taxonomies_query_args( array $args ): array {
 		$args['hide_empty'] = true;
-		$exclude            = TermMeta::noindex_ids();
+		$exclude            = $this->term_meta->noindex_ids();
 		if ( $exclude ) {
 			$args['exclude'] = array_values( array_unique( array_merge( array_map( 'intval', (array) ( $args['exclude'] ?? array() ) ), $exclude ) ) );
 		}
@@ -197,8 +204,8 @@ final class SitemapModule implements Module {
 	/**
 	 * @return string[]
 	 */
-	private static function excluded(): array {
-		$list = Options::get( 'sitemap_exclude', array() );
+	private function excluded(): array {
+		$list = $this->options->get( 'sitemap_exclude', array() );
 		return is_array( $list ) ? array_map( 'strval', $list ) : array();
 	}
 }

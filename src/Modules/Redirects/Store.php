@@ -28,28 +28,36 @@ final class Store {
 	/** Cached row count of the 404 log, so a 404 rarely needs COUNT(*). */
 	public const LOG_COUNT_CACHE = 'fwseo_404_count';
 
-	public static function redirects_table(): string {
-		global $wpdb;
+	public function __construct( private readonly \wpdb $db ) {
+	}
+
+	public function redirects_table(): string {
+		$wpdb = $this->db;
 		return $wpdb->prefix . 'fwseo_redirects';
 	}
 
-	public static function log_table(): string {
-		global $wpdb;
+	public function log_table(): string {
+		$wpdb = $this->db;
 		return $wpdb->prefix . 'fwseo_404';
 	}
 
+	/** Whether the tables exist in their current version. */
+	public function installed(): bool {
+		return get_option( self::DB_VERSION_OPTION ) === self::DB_VERSION;
+	}
+
 	/** Create or upgrade tables when the schema version changes. */
-	public static function maybe_install(): void {
-		if ( get_option( self::DB_VERSION_OPTION ) === self::DB_VERSION ) {
+	public function maybe_install(): void {
+		$wpdb = $this->db;
+		if ( $this->installed() ) {
 			return;
 		}
-		global $wpdb;
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 		$charset = $wpdb->get_charset_collate();
 
 		// Paths are capped at 190 chars so the unique index fits utf8mb4 limits.
 		dbDelta(
-			'CREATE TABLE ' . self::redirects_table() . " (
+			'CREATE TABLE ' . $this->redirects_table() . " (
 				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 				source varchar(190) NOT NULL,
 				target text NOT NULL,
@@ -62,7 +70,7 @@ final class Store {
 			) $charset;"
 		);
 		dbDelta(
-			'CREATE TABLE ' . self::log_table() . " (
+			'CREATE TABLE ' . $this->log_table() . " (
 				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 				path varchar(190) NOT NULL,
 				referrer varchar(255) NOT NULL DEFAULT '',
@@ -79,10 +87,10 @@ final class Store {
 	/**
 	 * @return array{id:int,source:string,target:string,code:int}|null
 	 */
-	public static function find( string $source ): ?array {
-		global $wpdb;
-		$row = $wpdb->get_row(
-			$wpdb->prepare( 'SELECT id, source, target, code FROM %i WHERE source = %s LIMIT 1', self::redirects_table(), $source ),
+	public function find( string $source ): ?array {
+		$wpdb = $this->db;
+		$row  = $wpdb->get_row(
+			$wpdb->prepare( 'SELECT id, source, target, code FROM %i WHERE source = %s LIMIT 1', $this->redirects_table(), $source ),
 			ARRAY_A
 		);
 		if ( ! $row ) {
@@ -99,14 +107,14 @@ final class Store {
 	/**
 	 * Insert or replace the redirect for a source path.
 	 */
-	public static function save( string $source, string $target, int $code ): bool {
-		global $wpdb;
+	public function save( string $source, string $target, int $code ): bool {
+		$wpdb   = $this->db;
 		$source = substr( $source, 0, 190 );
 		$result = $wpdb->query(
-			$wpdb->prepare(
+			(string) $wpdb->prepare(
 				'INSERT INTO %i (source, target, code, created) VALUES (%s, %s, %d, %s)
 				ON DUPLICATE KEY UPDATE target = VALUES(target), code = VALUES(code)',
-				self::redirects_table(),
+				$this->redirects_table(),
 				$source,
 				$target,
 				Path::valid_code( $code ),
@@ -115,49 +123,49 @@ final class Store {
 		);
 		if ( false !== $result ) {
 			// A fixed URL no longer needs to be in the 404 log.
-			$wpdb->delete( self::log_table(), array( 'path' => $source ) );
+			$wpdb->delete( $this->log_table(), array( 'path' => $source ) );
 		}
 		return false !== $result;
 	}
 
-	public static function delete( int $id ): void {
-		global $wpdb;
-		$wpdb->delete( self::redirects_table(), array( 'id' => $id ), array( '%d' ) );
+	public function delete( int $id ): void {
+		$wpdb = $this->db;
+		$wpdb->delete( $this->redirects_table(), array( 'id' => $id ), array( '%d' ) );
 	}
 
-	public static function delete_source( string $source ): void {
-		global $wpdb;
-		$wpdb->delete( self::redirects_table(), array( 'source' => $source ) );
+	public function delete_source( string $source ): void {
+		$wpdb = $this->db;
+		$wpdb->delete( $this->redirects_table(), array( 'source' => $source ) );
 	}
 
-	public static function hit( int $id ): void {
-		global $wpdb;
-		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET hits = hits + 1, last_hit = %s WHERE id = %d', self::redirects_table(), current_time( 'mysql', true ), $id ) );
+	public function hit( int $id ): void {
+		$wpdb = $this->db;
+		$wpdb->query( (string) $wpdb->prepare( 'UPDATE %i SET hits = hits + 1, last_hit = %s WHERE id = %d', $this->redirects_table(), current_time( 'mysql', true ), $id ) );
 	}
 
 	/**
 	 * Point existing redirects that end at $old_path to $new_target, so a
 	 * second URL change never creates a chain.
 	 */
-	public static function retarget( string $old_url, string $new_target ): void {
-		global $wpdb;
-		$wpdb->update( self::redirects_table(), array( 'target' => $new_target ), array( 'target' => $old_url ) );
+	public function retarget( string $old_url, string $new_target ): void {
+		$wpdb = $this->db;
+		$wpdb->update( $this->redirects_table(), array( 'target' => $new_target ), array( 'target' => $old_url ) );
 	}
 
 	/**
 	 * Count a 404. Known paths are one UPDATE; a new path is inserted only
 	 * while the log holds fewer than LOG_MAX_ROWS rows.
 	 */
-	public static function log_404( string $path, string $referrer ): void {
-		global $wpdb;
+	public function log_404( string $path, string $referrer ): void {
+		$wpdb     = $this->db;
 		$path     = substr( $path, 0, 190 );
 		$referrer = substr( $referrer, 0, 255 );
 		$now      = current_time( 'mysql', true );
 
 		$updated = $wpdb->query(
-			$wpdb->prepare(
+			(string) $wpdb->prepare(
 				'UPDATE %i SET hits = hits + 1, last_seen = %s, referrer = IF(%s = \'\', referrer, %s) WHERE path = %s',
-				self::log_table(),
+				$this->log_table(),
 				$now,
 				$referrer,
 				$referrer,
@@ -168,15 +176,15 @@ final class Store {
 			return;
 		}
 
-		$count = self::log_count();
+		$count = $this->log_count();
 		if ( $count >= self::LOG_MAX_ROWS ) {
 			return;
 		}
 		$wpdb->query(
-			$wpdb->prepare(
+			(string) $wpdb->prepare(
 				'INSERT INTO %i (path, referrer, hits, last_seen) VALUES (%s, %s, 1, %s)
 				ON DUPLICATE KEY UPDATE hits = hits + 1, last_seen = VALUES(last_seen)',
-				self::log_table(),
+				$this->log_table(),
 				$path,
 				$referrer,
 				$now
@@ -186,11 +194,11 @@ final class Store {
 	}
 
 	/** Rows in the 404 log, cached for a few minutes. */
-	public static function log_count(): int {
+	public function log_count(): int {
+		$wpdb  = $this->db;
 		$count = get_transient( self::LOG_COUNT_CACHE );
 		if ( false === $count ) {
-			global $wpdb;
-			$count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', self::log_table() ) );
+				$count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $this->log_table() ) );
 			set_transient( self::LOG_COUNT_CACHE, $count, 10 * MINUTE_IN_SECONDS );
 		}
 		return (int) $count;
@@ -200,47 +208,47 @@ final class Store {
 	 * Daily cleanup: drop rows older than LOG_DAYS, then the least-hit rows
 	 * above LOG_MAX_ROWS.
 	 */
-	public static function prune_log(): void {
-		global $wpdb;
-		$table = self::log_table();
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE last_seen < %s', $table, gmdate( 'Y-m-d H:i:s', time() - self::LOG_DAYS * DAY_IN_SECONDS ) ) );
+	public function prune_log(): void {
+		$wpdb  = $this->db;
+		$table = $this->log_table();
+		$wpdb->query( (string) $wpdb->prepare( 'DELETE FROM %i WHERE last_seen < %s', $table, gmdate( 'Y-m-d H:i:s', time() - self::LOG_DAYS * DAY_IN_SECONDS ) ) );
 		$excess = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table ) ) - self::LOG_MAX_ROWS;
 		if ( $excess > 0 ) {
 			$ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i ORDER BY hits ASC, last_seen ASC LIMIT %d', $table, $excess ) ) );
 			if ( $ids ) {
 				$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-				$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE id IN ($placeholders)", $table, ...$ids ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Only %d placeholders are interpolated.
+				$wpdb->query( (string) $wpdb->prepare( "DELETE FROM %i WHERE id IN ($placeholders)", $table, ...$ids ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Only %d placeholders are interpolated.
 			}
 		}
 		delete_transient( self::LOG_COUNT_CACHE );
 	}
 
-	public static function clear_log(): void {
-		global $wpdb;
-		$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', self::log_table() ) );
+	public function clear_log(): void {
+		$wpdb = $this->db;
+		$wpdb->query( (string) $wpdb->prepare( 'TRUNCATE TABLE %i', $this->log_table() ) );
 		delete_transient( self::LOG_COUNT_CACHE );
 	}
 
 	/**
 	 * @return array<int,array<string,string>>
 	 */
-	public static function list_redirects( int $limit = 200 ): array {
-		global $wpdb;
-		return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY id DESC LIMIT %d', self::redirects_table(), $limit ), ARRAY_A );
+	public function list_redirects( int $limit = 200 ): array {
+		$wpdb = $this->db;
+		return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY id DESC LIMIT %d', $this->redirects_table(), $limit ), ARRAY_A );
 	}
 
 	/**
 	 * @return array<int,array<string,string>>
 	 */
-	public static function list_log( int $limit = 200 ): array {
-		global $wpdb;
-		return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY hits DESC, last_seen DESC LIMIT %d', self::log_table(), $limit ), ARRAY_A );
+	public function list_log( int $limit = 200 ): array {
+		$wpdb = $this->db;
+		return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY hits DESC, last_seen DESC LIMIT %d', $this->log_table(), $limit ), ARRAY_A );
 	}
 
-	public static function drop_tables(): void {
-		global $wpdb;
-		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', self::redirects_table() ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange
-		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', self::log_table() ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange
+	public function drop_tables(): void {
+		$wpdb = $this->db;
+		$wpdb->query( (string) $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $this->redirects_table() ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange
+		$wpdb->query( (string) $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $this->log_table() ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange
 		delete_option( self::DB_VERSION_OPTION );
 	}
 }

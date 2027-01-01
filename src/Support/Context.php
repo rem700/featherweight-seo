@@ -1,6 +1,7 @@
 <?php
 /**
- * Everything the front-end modules need to know about the current request.
+ * Everything the front-end modules need to know about the current request:
+ * what page it is, and the title, description, robots and URLs to use for it.
  *
  * Computed once per request on first use and shared by the meta and schema
  * modules, so the two never repeat the same lookups.
@@ -12,6 +13,7 @@ declare(strict_types=1);
 
 namespace Featherweight\SEO\Support;
 
+use Featherweight\SEO\Fields;
 use Featherweight\SEO\Options;
 use Featherweight\SEO\PostMeta;
 use Featherweight\SEO\TermMeta;
@@ -22,68 +24,44 @@ defined( 'ABSPATH' ) || exit;
 
 final class Context {
 
-	/** home|front_page|posts_page|singular|term|post_type_archive|author|date|search|404|other */
-	public string $type = 'other';
-
-	public ?WP_Post $post = null;
-
-	public ?WP_Term $term = null;
-
-	public int $paged = 1;
-
-	/** @var array<string,string|bool> */
-	public array $meta = array();
-
 	/** @var array<string,string>|null */
 	private ?array $vars = null;
 
 	/** @var array<string,mixed> */
 	private array $memo = array();
 
+	private readonly PageUrl $page_url;
+
+	/**
+	 * @param array<string,string|bool> $meta SEO fields of the post or term, or the defaults.
+	 */
+	public function __construct(
+		private readonly Options $options,
+		public readonly PageType $type,
+		public readonly ?WP_Post $post,
+		public readonly ?WP_Term $term,
+		public readonly int $paged,
+		public readonly array $meta
+	) {
+		$this->page_url = new PageUrl( $type, $post, $term, $paged );
+	}
+
 	/** Build the context from the current main query. Call after `wp`. */
-	public static function from_query(): self {
-		$ctx        = new self();
-		$ctx->paged = max( 1, (int) get_query_var( 'paged' ), (int) get_query_var( 'page' ) );
-
-		if ( is_404() ) {
-			$ctx->type = '404';
-		} elseif ( is_search() ) {
-			$ctx->type = 'search';
-		} elseif ( is_front_page() && is_home() ) {
-			$ctx->type = 'home';
-		} elseif ( is_front_page() ) {
-			$ctx->type = 'front_page';
-			$ctx->post = get_queried_object() instanceof WP_Post ? get_queried_object() : null;
-		} elseif ( is_home() ) {
-			$ctx->type = 'posts_page';
-			$ctx->post = get_queried_object() instanceof WP_Post ? get_queried_object() : null;
-		} elseif ( is_singular() ) {
-			$ctx->type = 'singular';
-			$ctx->post = get_queried_object() instanceof WP_Post ? get_queried_object() : null;
-		} elseif ( is_category() || is_tag() || is_tax() ) {
-			$ctx->type = 'term';
-			$ctx->term = get_queried_object() instanceof WP_Term ? get_queried_object() : null;
-		} elseif ( is_post_type_archive() ) {
-			$ctx->type = 'post_type_archive';
-		} elseif ( is_author() ) {
-			$ctx->type = 'author';
-		} elseif ( is_date() ) {
-			$ctx->type = 'date';
-		}
-
-		if ( $ctx->post ) {
-			$ctx->meta = PostMeta::get( (int) $ctx->post->ID );
-		} elseif ( $ctx->term ) {
-			$ctx->meta = TermMeta::get( (int) $ctx->term->term_id );
-		} else {
-			$ctx->meta = PostMeta::defaults();
-		}
-
-		return $ctx;
+	public static function from_query( Options $options, PostMeta $post_meta, TermMeta $term_meta ): self {
+		$type   = PageType::from_query();
+		$object = get_queried_object();
+		$post   = $type->has_post() && $object instanceof WP_Post ? $object : null;
+		$term   = PageType::Term === $type && $object instanceof WP_Term ? $object : null;
+		$meta   = match ( true ) {
+			null !== $post => $post_meta->get( (int) $post->ID ),
+			null !== $term => $term_meta->get( (int) $term->term_id ),
+			default        => Fields::defaults(),
+		};
+		return new self( $options, $type, $post, $term, max( 1, (int) get_query_var( 'paged' ), (int) get_query_var( 'page' ) ), $meta );
 	}
 
 	public function is_singular_like(): bool {
-		return null !== $this->post && in_array( $this->type, array( 'singular', 'front_page', 'posts_page' ), true );
+		return null !== $this->post && $this->type->has_post();
 	}
 
 	/**
@@ -98,7 +76,7 @@ final class Context {
 		$this->vars = array(
 			'sitename'     => $this->site_name(),
 			'tagline'      => Text::plain( (string) get_bloginfo( 'description', 'display' ) ),
-			'sep'          => (string) Options::get( 'separator', '–' ),
+			'sep'          => (string) $this->options->get( 'separator', '–' ),
 			'title'        => $this->object_title(),
 			'excerpt'      => $this->post ? $this->post_excerpt( $this->post ) : '',
 			'searchphrase' => is_search() ? Text::plain( (string) get_search_query( false ) ) : '',
@@ -129,23 +107,13 @@ final class Context {
 				if ( '' !== $custom ) {
 					return Template::render( $custom, $vars );
 				}
-				switch ( $this->type ) {
-					case 'home':
-					case 'front_page':
-						$tpl = Options::get( 'title_home' );
-						break;
-					case 'singular':
-						$tpl = Options::get( 'title_singular' );
-						break;
-					case 'search':
-						$tpl = Options::get( 'title_search' );
-						break;
-					case '404':
-						$tpl = Options::get( 'title_404' );
-						break;
-					default:
-						$tpl = Options::get( 'title_archive' );
-				}
+				$tpl = match ( $this->type ) {
+					PageType::Home, PageType::FrontPage => $this->options->get( 'title_home' ),
+					PageType::Singular => $this->options->get( 'title_singular' ),
+					PageType::Search => $this->options->get( 'title_search' ),
+					PageType::NotFound => $this->options->get( 'title_404' ),
+					default => $this->options->get( 'title_archive' ),
+				};
 				return Template::render( (string) $tpl, $vars );
 			}
 		);
@@ -160,9 +128,9 @@ final class Context {
 					return Template::render( $custom, $this->vars() );
 				}
 				switch ( $this->type ) {
-					case 'home':
-					case 'front_page':
-						$home = (string) Options::get( 'description_home', '' );
+					case PageType::Home:
+					case PageType::FrontPage:
+						$home = (string) $this->options->get( 'description_home', '' );
 						if ( '' !== $home ) {
 							return Template::render( $home, $this->vars() );
 						}
@@ -173,14 +141,14 @@ final class Context {
 							}
 						}
 						return $this->vars()['tagline'];
-					case 'singular':
-					case 'posts_page':
+					case PageType::Singular:
+					case PageType::PostsPage:
 						return $this->post ? $this->post_excerpt( $this->post ) : '';
-					case 'term':
+					case PageType::Term:
 						return $this->term ? Template::excerpt( Text::plain( (string) term_description( $this->term->term_id ) ) ) : '';
-					case 'author':
+					case PageType::Author:
 						return Template::excerpt( Text::plain( (string) get_the_author_meta( 'description', (int) get_query_var( 'author' ) ) ) );
-					case 'post_type_archive':
+					case PageType::PostTypeArchive:
 						$pto = get_post_type_object( (string) get_query_var( 'post_type' ) );
 						return $pto && ! empty( $pto->description ) ? Template::excerpt( Text::plain( $pto->description ) ) : '';
 				}
@@ -208,13 +176,13 @@ final class Context {
 		$noindex  = ! empty( $this->meta['noindex'] );
 		$nofollow = ! empty( $this->meta['nofollow'] );
 
-		if ( 'date' === $this->type && Options::get( 'noindex_date' ) ) {
+		if ( PageType::Date === $this->type && $this->options->get( 'noindex_date' ) ) {
 			$noindex = true;
 		}
-		if ( 'author' === $this->type && Options::get( 'noindex_author' ) ) {
+		if ( PageType::Author === $this->type && $this->options->get( 'noindex_author' ) ) {
 			$noindex = true;
 		}
-		if ( in_array( $this->type, array( 'search', '404' ), true ) ) {
+		if ( in_array( $this->type, array( PageType::Search, PageType::NotFound ), true ) ) {
 			$noindex = true;
 		}
 
@@ -238,11 +206,7 @@ final class Context {
 				if ( '' !== $custom ) {
 					return $custom;
 				}
-				if ( $this->post && in_array( $this->type, array( 'singular', 'front_page' ), true ) ) {
-					return (string) wp_get_canonical_url( $this->post );
-				}
-				$base = $this->archive_base_url();
-				return '' === $base ? '' : $this->paginate( $base, $this->paged );
+				return $this->page_url->canonical();
 			}
 		);
 	}
@@ -255,26 +219,7 @@ final class Context {
 		if ( '' !== $canonical ) {
 			return $canonical;
 		}
-		if ( $this->post ) {
-			return (string) get_permalink( $this->post );
-		}
-		$base = $this->archive_base_url();
-		if ( '' !== $base ) {
-			return $this->paginate( $base, $this->paged );
-		}
-		if ( 'search' === $this->type ) {
-			return (string) get_search_link();
-		}
-		if ( 'date' === $this->type ) {
-			$year  = (int) get_query_var( 'year' );
-			$month = (int) get_query_var( 'monthnum' );
-			$day   = (int) get_query_var( 'day' );
-			if ( $day ) {
-				return (string) get_day_link( $year, $month, $day );
-			}
-			return $month ? (string) get_month_link( $year, $month ) : (string) get_year_link( $year );
-		}
-		return home_url( '/' );
+		return $this->page_url->own();
 	}
 
 	/**
@@ -285,39 +230,7 @@ final class Context {
 	public function image(): ?array {
 		return $this->remember(
 			'image',
-			function (): ?array {
-				$custom = (string) ( $this->meta['og_image'] ?? '' );
-				if ( '' !== $custom ) {
-					return array(
-						'url'    => $custom,
-						'width'  => 0,
-						'height' => 0,
-						'alt'    => '',
-					);
-				}
-				if ( $this->post && has_post_thumbnail( $this->post ) ) {
-					$id  = (int) get_post_thumbnail_id( $this->post );
-					$src = wp_get_attachment_image_src( $id, 'full' );
-					if ( $src ) {
-						return array(
-							'url'    => (string) $src[0],
-							'width'  => (int) $src[1],
-							'height' => (int) $src[2],
-							'alt'    => Text::plain( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ),
-						);
-					}
-				}
-				$default = (string) Options::get( 'og_default_image', '' );
-				if ( '' !== $default ) {
-					return array(
-						'url'    => $default,
-						'width'  => 0,
-						'height' => 0,
-						'alt'    => '',
-					);
-				}
-				return null;
-			}
+			fn (): ?array => ShareImage::find( (string) ( $this->meta['og_image'] ?? '' ), $this->post, (string) $this->options->get( 'og_default_image', '' ) )
 		);
 	}
 
@@ -330,62 +243,13 @@ final class Context {
 		return $this->remember(
 			'breadcrumbs',
 			function (): array {
-				$crumbs = array(
-					array(
-						'name' => __( 'Home', 'featherweight-seo' ),
-						'url'  => home_url( '/' ),
-					),
-				);
-
-				if ( 'singular' === $this->type && $this->post ) {
-					$post = $this->post;
-					if ( 'post' === $post->post_type ) {
-						$cats = get_the_category( $post->ID );
-						if ( $cats ) {
-							$crumbs = array_merge( $crumbs, $this->term_trail( $cats[0] ) );
-						}
-					} elseif ( is_post_type_hierarchical( $post->post_type ) ) {
-						foreach ( array_reverse( get_post_ancestors( $post ) ) as $ancestor_id ) {
-							$crumbs[] = array(
-								'name' => Text::plain( get_the_title( $ancestor_id ) ),
-								'url'  => (string) get_permalink( $ancestor_id ),
-							);
-						}
-					} else {
-						$archive = get_post_type_archive_link( $post->post_type );
-						$pto     = get_post_type_object( $post->post_type );
-						if ( $archive && $pto ) {
-							$crumbs[] = array(
-								'name' => Text::plain( (string) $pto->labels->name ),
-								'url'  => (string) $archive,
-							);
-						}
-					}
-					$crumbs[] = array(
-						'name' => $this->object_title(),
-						'url'  => (string) get_permalink( $post ),
-					);
-				} elseif ( 'posts_page' === $this->type && $this->post ) {
-					$crumbs[] = array(
-						'name' => $this->object_title(),
-						'url'  => (string) get_permalink( $this->post ),
-					);
-				} elseif ( 'term' === $this->type && $this->term ) {
-					$crumbs = array_merge( $crumbs, $this->term_trail( $this->term ) );
-				} elseif ( in_array( $this->type, array( 'post_type_archive', 'author', 'date', 'search' ), true ) ) {
-					$crumbs[] = array(
-						'name' => 'search' === $this->type ? $this->vars()['searchphrase'] : $this->object_title(),
-						'url'  => $this->url(),
-					);
-				}
-
 				/**
 				 * Filters the breadcrumb trail used in schema.
 				 *
 				 * @param array<int,array{name:string,url:string}> $crumbs
 				 * @param Context                                  $context
 				 */
-				return (array) apply_filters( 'fwseo_breadcrumbs', $crumbs, $this );
+				return (array) apply_filters( 'fwseo_breadcrumbs', Breadcrumbs::trail( $this ), $this );
 			}
 		);
 	}
@@ -406,21 +270,22 @@ final class Context {
 		return $this->post ? (string) get_post_modified_time( 'c', true, $this->post ) : '';
 	}
 
-	private function object_title(): string {
+	/** Plain name of the post, term, author or archive, without any template. */
+	public function object_title(): string {
 		switch ( $this->type ) {
-			case 'singular':
-			case 'front_page':
-			case 'posts_page':
+			case PageType::Singular:
+			case PageType::FrontPage:
+			case PageType::PostsPage:
 				return $this->post ? Text::plain( (string) get_the_title( $this->post ) ) : '';
-			case 'term':
+			case PageType::Term:
 				return $this->term ? Text::plain( $this->term->name ) : '';
-			case 'post_type_archive':
+			case PageType::PostTypeArchive:
 				return Text::plain( (string) post_type_archive_title( '', false ) );
-			case 'author':
+			case PageType::Author:
 				return Text::plain( (string) get_the_author_meta( 'display_name', (int) get_query_var( 'author' ) ) );
-			case 'date':
+			case PageType::Date:
 				return Text::plain( (string) get_the_archive_title() );
-			case '404':
+			case PageType::NotFound:
 				return __( 'Page not found', 'featherweight-seo' );
 		}
 		return '';
@@ -430,60 +295,6 @@ final class Context {
 		$text = '' !== $post->post_excerpt ? $post->post_excerpt : strip_shortcodes( $post->post_content );
 		$text = (string) preg_replace( '#<(script|style)\b[^>]*>.*?</\1>#is', ' ', $text );
 		return Template::excerpt( Text::plain( excerpt_remove_blocks( $text ) ) );
-	}
-
-	/**
-	 * @return array<int,array{name:string,url:string}>
-	 */
-	private function term_trail( WP_Term $term ): array {
-		$trail = array();
-		foreach ( array_reverse( get_ancestors( $term->term_id, $term->taxonomy, 'taxonomy' ) ) as $ancestor_id ) {
-			$ancestor = get_term( $ancestor_id, $term->taxonomy );
-			if ( $ancestor instanceof WP_Term ) {
-				$link    = get_term_link( $ancestor );
-				$trail[] = array(
-					'name' => Text::plain( $ancestor->name ),
-					'url'  => is_string( $link ) ? $link : '',
-				);
-			}
-		}
-		$link    = get_term_link( $term );
-		$trail[] = array(
-			'name' => Text::plain( $term->name ),
-			'url'  => is_string( $link ) ? $link : '',
-		);
-		return $trail;
-	}
-
-	private function archive_base_url(): string {
-		switch ( $this->type ) {
-			case 'home':
-				return home_url( '/' );
-			case 'posts_page':
-				return $this->post ? (string) get_permalink( $this->post ) : '';
-			case 'term':
-				if ( $this->term ) {
-					$link = get_term_link( $this->term );
-					return is_string( $link ) ? $link : '';
-				}
-				return '';
-			case 'post_type_archive':
-				return (string) get_post_type_archive_link( (string) get_query_var( 'post_type' ) );
-			case 'author':
-				return (string) get_author_posts_url( (int) get_query_var( 'author' ) );
-		}
-		return '';
-	}
-
-	private function paginate( string $base, int $page ): string {
-		if ( $page < 2 ) {
-			return $base;
-		}
-		global $wp_rewrite;
-		if ( $wp_rewrite && $wp_rewrite->using_permalinks() && false === strpos( $base, '?' ) ) {
-			return user_trailingslashit( trailingslashit( $base ) . $wp_rewrite->pagination_base . '/' . $page, 'paged' );
-		}
-		return add_query_arg( 'paged', $page, $base );
 	}
 
 	/**

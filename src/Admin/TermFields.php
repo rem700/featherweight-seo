@@ -18,6 +18,9 @@ final class TermFields {
 
 	public const NONCE = 'fwseo_term';
 
+	public function __construct( private readonly TermMeta $term_meta ) {
+	}
+
 	public function register(): void {
 		add_action( 'admin_init', array( $this, 'hook_taxonomies' ) );
 	}
@@ -33,7 +36,7 @@ final class TermFields {
 	}
 
 	public function render( WP_Term $term ): void {
-		$m    = TermMeta::get( (int) $term->term_id );
+		$m    = $this->term_meta->get( (int) $term->term_id );
 		$link = get_term_link( $term );
 		wp_nonce_field( self::NONCE, self::NONCE );
 		?>
@@ -71,6 +74,6 @@ final class TermFields {
 			return;
 		}
 		$input = isset( $_POST['fwseo'] ) && is_array( $_POST['fwseo'] ) ? wp_unslash( $_POST['fwseo'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized in TermMeta::save().
-		TermMeta::save( (int) $term_id, $input );
+		$this->term_meta->save( (int) $term_id, $input );
 	}
 }

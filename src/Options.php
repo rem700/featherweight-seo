@@ -16,7 +16,7 @@ final class Options {
 	public const OPTION = 'fwseo_settings';
 
 	/** @var array<string,mixed>|null */
-	private static ?array $cache = null;
+	private ?array $cache = null;
 
 	/**
 	 * Default settings. Kept flat and short so the autoloaded row stays tiny.
@@ -76,30 +76,30 @@ final class Options {
 	/**
 	 * @return array<string,mixed>
 	 */
-	public static function all(): array {
-		if ( null === self::$cache ) {
+	public function all(): array {
+		if ( null === $this->cache ) {
 			$stored      = get_option( self::OPTION, array() );
-			self::$cache = self::merge( self::defaults(), is_array( $stored ) ? $stored : array() );
+			$this->cache = self::merge( self::defaults(), is_array( $stored ) ? $stored : array() );
 		}
-		return self::$cache;
+		return $this->cache;
 	}
 
 	/**
 	 * @param mixed $fallback Returned when the key is unknown.
 	 * @return mixed
 	 */
-	public static function get( string $key, $fallback = null ) {
-		$all = self::all();
+	public function get( string $key, $fallback = null ) {
+		$all = $this->all();
 		return array_key_exists( $key, $all ) ? $all[ $key ] : $fallback;
 	}
 
-	public static function module_enabled( string $id ): bool {
-		$modules = self::get( 'modules', array() );
+	public function module_enabled( string $id ): bool {
+		$modules = $this->get( 'modules', array() );
 		return ! empty( $modules[ $id ] );
 	}
 
-	public static function flush_cache(): void {
-		self::$cache = null;
+	public function flush_cache(): void {
+		$this->cache = null;
 	}
 
 	/**

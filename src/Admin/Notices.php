@@ -9,9 +9,14 @@ declare(strict_types=1);
 
 namespace Featherweight\SEO\Admin;
 
+use Featherweight\SEO\Options;
+
 defined( 'ABSPATH' ) || exit;
 
 final class Notices {
+
+	public function __construct( private readonly Options $options ) {
+	}
 
 	public function register(): void {
 		add_action( 'admin_notices', array( $this, 'conflicts' ) );
@@ -41,7 +46,7 @@ final class Notices {
 			return;
 		}
 		$import = '';
-		if ( \Featherweight\SEO\Options::module_enabled( 'import' ) ) {
+		if ( $this->options->module_enabled( 'import' ) ) {
 			$import = sprintf(
 				' <a href="%s">%s</a>',
 				esc_url( admin_url( 'tools.php?page=fwseo-import' ) ),

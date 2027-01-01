@@ -18,7 +18,7 @@ Every module can be switched off on the settings screen. A disabled module loads
 
 = Modules =
 
-* **Meta tags**: title templates, meta description, canonical URL, robots (noindex, nofollow), Open Graph and Twitter cards. Per-post title, description and social image in the SEO box below the editor, and the same fields for categories, tags and custom taxonomies.
+* **Meta tags**: title templates, meta description, canonical URL, robots (noindex, nofollow), Open Graph and Twitter cards. Per-post title, description and social image in the SEO panel of the editor sidebar, and the same fields for categories, tags and custom taxonomies.
 * **XML sitemaps**: builds on the sitemap that WordPress already has (`wp-sitemap.xml`). Adds last modified dates, leaves out noindex content, attachments and post types you choose, and redirects old sitemap addresses such as `sitemap_index.xml` from other SEO plugins.
 * **Schema.org**: one connected JSON-LD graph with WebSite, Organization, LocalBusiness or Person, WebPage, BlogPosting and BreadcrumbList.
 * **Redirects**: 301, 302, 307 and 410 rules, a 404 log that keeps 30 days, and an automatic 301 when you change a post's address. Rules are checked only when a page is not found, so normal pages are not slowed down.
@@ -80,7 +80,7 @@ Delete the plugin from the **Plugins** screen. Its settings, per-post and per-te
 == Screenshots ==
 
 1. Settings: choose modules and set title templates.
-2. The SEO box below the post editor with title, description, robots and social fields.
+2. The SEO panel in the post editor with title, description, robots and social fields.
 3. Redirects and the 404 log.
 4. Import from another SEO plugin with a dry run report.
 

@@ -17,13 +17,10 @@ defined( 'ABSPATH' ) || exit;
 
 final class IdList {
 
-	private string $option;
-
 	/** @var int[]|null Pending IDs while a batch is open. */
 	private ?array $pending = null;
 
-	public function __construct( string $option ) {
-		$this->option = $option;
+	public function __construct( private readonly string $option ) {
 	}
 
 	/**
