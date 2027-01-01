@@ -13,19 +13,6 @@ use Featherweight\SEO\Options;
 use Featherweight\SEO\PostMeta;
 use Featherweight\SEO\TermMeta;
 
-function fwseo_post( array $args = array() ): int {
-	return (int) wp_insert_post(
-		array_merge(
-			array(
-				'post_title'   => 'Rose care ' . wp_generate_password( 6, false ),
-				'post_content' => 'How to water roses.',
-				'post_status'  => 'publish',
-			),
-			$args
-		)
-	);
-}
-
 test( 'Head tags of a post with its own SEO fields', function () {
 	$id = fwseo_post();
 	fwseo_service( PostMeta::class )->save( $id, array( 'title' => 'Custom %sep% T', 'description' => 'My "desc"', 'og_title' => 'Shared' ) );

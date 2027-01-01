@@ -25,6 +25,7 @@ Every module can be switched off on the settings screen. A disabled module loads
 * **AI visibility**: an `/llms.txt` file that lists your key content, and per-crawler blocking of AI bots in robots.txt. The plugin does not generate any content.
 * **Import**: move titles, descriptions, canonical URLs, robots settings, social fields, redirects and organization settings from Yoast SEO, Rank Math, All in One SEO and SEOPress. Run a dry run first to see a report. Large sites can import with WP-CLI: `wp fwseo import <source> --dry-run`.
 * **Multilingual**: works with Polylang and WPML. Cleans up hreflang links, adds `og:locale:alternate` and makes the settings translatable.
+* **Page analysis**: a live checklist in the editor for the focus keyword, headings, text length, image alt texts and links, with a search result preview. It is rule-based and tolerates word endings, so it works for inflected languages too.
 * **Internal links**: rule-based link suggestions in the post editor.
 
 = Built to stay light =
@@ -39,7 +40,7 @@ Featherweight SEO does not connect to any external service and does not send dat
 
 = For developers =
 
-Filters and actions: `fwseo_container`, `fwseo_modules`, `fwseo_loaded`, `fwseo_template_vars`, `fwseo_head_data`, `fwseo_breadcrumbs`, `fwseo_schema_data`, `fwseo_schema_graph`, `fwseo_ai_crawlers`, `fwseo_llms_sections`, `fwseo_link_suggestions`, `fwseo_import_sources`, `fwseo_hreflangs`.
+Filters and actions: `fwseo_container`, `fwseo_modules`, `fwseo_loaded`, `fwseo_template_vars`, `fwseo_head_data`, `fwseo_breadcrumbs`, `fwseo_schema_data`, `fwseo_schema_graph`, `fwseo_ai_crawlers`, `fwseo_llms_sections`, `fwseo_link_suggestions`, `fwseo_import_sources`, `fwseo_hreflangs`, `fwseo_analysis_checks`.
 
 == Installation ==
 
