@@ -59,6 +59,12 @@ function remove_accents( $text ) {
 function esc_attr( $text ) {
 	return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' );
 }
+function esc_html( $text ) {
+	return esc_attr( $text );
+}
+function esc_attr__( $text, $domain = 'default' ) {
+	return esc_attr( $text );
+}
 function esc_url( $url ) {
 	return htmlspecialchars( (string) $url, ENT_QUOTES, 'UTF-8' );
 }

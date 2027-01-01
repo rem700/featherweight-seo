@@ -1,0 +1,20 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "fwseo/breadcrumbs",
+	"title": "SEO Breadcrumbs",
+	"category": "theme",
+	"icon": "admin-links",
+	"description": "Links from the home page to the current page, matching the BreadcrumbList structured data.",
+	"keywords": [ "breadcrumbs", "navigation", "seo" ],
+	"textdomain": "featherweight-seo",
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"align": [ "wide", "full" ],
+		"color": { "link": true },
+		"spacing": { "margin": true, "padding": true },
+		"typography": { "fontSize": true, "lineHeight": true }
+	},
+	"editorScript": "fwseo-breadcrumbs-editor"
+}

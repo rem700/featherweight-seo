@@ -10,6 +10,7 @@
 			<key name="knowledge_name" />
 			<key name="og_default_image" />
 			<key name="llms_intro" />
+			<key name="breadcrumbs_home" />
 		</key>
 	</admin-texts>
 </wpml-config>
