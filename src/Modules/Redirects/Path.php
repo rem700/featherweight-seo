@@ -56,7 +56,7 @@ final class Path {
 	}
 
 	/** File types that are never pages, so their 404s are not worth logging. */
-	public const ASSET_EXTENSIONS = array( 'js', 'mjs', 'css', 'map', 'ico', 'png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'avif', 'bmp', 'woff', 'woff2', 'ttf', 'otf', 'eot', 'mp4', 'webm', 'mp3', 'zip', 'gz', 'tar', 'rar', 'sql', 'bak', 'old', 'orig', 'swp', 'env', 'ini', 'log', 'yml', 'yaml', 'json', 'lock' );
+	public const ASSET_EXTENSIONS = array( 'js', 'mjs', 'css', 'xsl', 'map', 'ico', 'png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'avif', 'bmp', 'woff', 'woff2', 'ttf', 'otf', 'eot', 'mp4', 'webm', 'mp3', 'zip', 'gz', 'tar', 'rar', 'sql', 'bak', 'old', 'orig', 'swp', 'env', 'ini', 'log', 'yml', 'yaml', 'json', 'lock' );
 
 	/** Path fragments that only vulnerability scanners and bots request. */
 	public const PROBE_FRAGMENTS = array( '/wp-admin', '/wp-includes', '/wp-content/plugins', '/wp-content/themes', '/wp-login', '/xmlrpc', '/cgi-bin', '/vendor/', '/node_modules/', '/phpmyadmin', '/.' );
