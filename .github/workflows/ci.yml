@@ -18,6 +18,41 @@ jobs:
       - name: Unit tests
         run: php tests/run.php
 
+  integration:
+    name: Integration (WordPress ${{ matrix.wp }}, PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { wp: '6.2', php: '8.1' }
+          - { wp: 'latest', php: '8.4' }
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      WP_ROOT: /tmp/wordpress
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli
+          tools: wp-cli
+          coverage: none
+      - name: Install WordPress
+        run: |
+          wp core download --path="$WP_ROOT" --version="${{ matrix.wp }}"
+          wp config create --path="$WP_ROOT" --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1
+          wp core install --path="$WP_ROOT" --url=http://example.org --title=Test --admin_user=admin --admin_password=admin --admin_email=admin@example.org --skip-email
+          ln -s "$GITHUB_WORKSPACE" "$WP_ROOT/wp-content/plugins/featherweight-seo"
+      - name: Integration tests
+        run: php tests/integration/run.php
+
   standards:
     name: Coding standards and static analysis
     runs-on: ubuntu-latest

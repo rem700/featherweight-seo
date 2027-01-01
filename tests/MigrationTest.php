@@ -11,6 +11,7 @@ use Featherweight\SEO\Modules\Import\Sources\Yoast;
 use Featherweight\SEO\Modules\Schema\LocalBusiness;
 use Featherweight\SEO\Modules\Sitemap\SitemapModule;
 use Featherweight\SEO\Plugin;
+use Featherweight\SEO\Rewrites;
 
 test( 'Opening hours are written back as compact lines', function () {
 	$rows = array();
@@ -156,13 +157,13 @@ test( 'Old sitemap addresses go to the matching core sitemap', function () {
 } );
 
 test( 'SEO plugins switching on or off are recognised', function () {
-	T::true( Plugin::is_seo_plugin( 'seo-by-rank-math/rank-math.php' ) );
-	T::true( Plugin::is_seo_plugin( 'wordpress-seo/wp-seo.php' ) );
-	T::true( Plugin::is_seo_plugin( 'wp-seopress-pro/seopress-pro.php' ) );
-	T::true( ! Plugin::is_seo_plugin( 'akismet/akismet.php' ) );
-	T::true( ! Plugin::is_seo_plugin( 'hello.php' ) );
-	T::eq( 'on|', Plugin::seo_plugin_state( array( 'akismet/akismet.php', 'featherweight-seo/featherweight-seo.php' ) ) );
-	T::eq( 'on|seo-by-rank-math,wordpress-seo', Plugin::seo_plugin_state( array( 'wordpress-seo/wp-seo.php', 'akismet/akismet.php', 'seo-by-rank-math/rank-math.php' ) ), 'sorted' );
+	T::true( Rewrites::is_seo_plugin( 'seo-by-rank-math/rank-math.php' ) );
+	T::true( Rewrites::is_seo_plugin( 'wordpress-seo/wp-seo.php' ) );
+	T::true( Rewrites::is_seo_plugin( 'wp-seopress-pro/seopress-pro.php' ) );
+	T::true( ! Rewrites::is_seo_plugin( 'akismet/akismet.php' ) );
+	T::true( ! Rewrites::is_seo_plugin( 'hello.php' ) );
+	T::eq( 'on|', Rewrites::seo_plugin_state( array( 'akismet/akismet.php', 'featherweight-seo/featherweight-seo.php' ) ) );
+	T::eq( 'on|seo-by-rank-math,wordpress-seo', Rewrites::seo_plugin_state( array( 'wordpress-seo/wp-seo.php', 'akismet/akismet.php', 'seo-by-rank-math/rank-math.php' ) ), 'sorted' );
 } );
 
 test( 'Rank Math settings keep the local business type and home description', function () {
@@ -199,5 +200,5 @@ test( 'Rank Math redirect sources never unserialize objects', function () {
 } );
 
 test( 'Container is built once even when requested before boot', function () {
-	T::eq( true, Plugin::container() === Plugin::container() );
+	T::eq( true, Plugin::instance()->container() === Plugin::instance()->container() );
 } );
