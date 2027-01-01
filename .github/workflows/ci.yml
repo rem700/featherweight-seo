@@ -34,3 +34,16 @@ jobs:
         run: vendor/bin/phpcs
       - name: PHPStan
         run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
+  plugin-check:
+    name: Plugin Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build release folder
+        run: |
+          mkdir -p build
+          git archive --format=tar --prefix=featherweight-seo/ HEAD | tar -x -C build
+      - uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: build/featherweight-seo

@@ -1,8 +1,7 @@
 <?php
 /**
  * Plugin Name:       Featherweight SEO
- * Plugin URI:        https://github.com/rem700/featherweight-seo
- * Description:       Lightweight, modular SEO for WordPress: meta tags, XML sitemaps, Schema.org and AI visibility. No front-end JavaScript, no upsells.
+ * Description:       Lightweight, modular SEO for WordPress: meta tags, XML sitemaps, Schema.org, redirects and llms.txt. No front-end JavaScript, no upsells.
  * Version:           0.1.0
  * Requires at least: 6.2
  * Requires PHP:      8.1
