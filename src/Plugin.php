@@ -115,6 +115,7 @@ final class Plugin {
 	public function deactivate(): void {
 		wp_clear_scheduled_hook( Modules\Redirects\RedirectsModule::CRON_HOOK );
 		wp_clear_scheduled_hook( Modules\LinkReport\LinkReportModule::CRON_HOOK );
+		wp_clear_scheduled_hook( Modules\SearchStats\SearchStatsModule::CRON_HOOK );
 		wp_unschedule_hook( Modules\IndexNow\IndexNowModule::CRON_HOOK );
 		$this->container()->get( Rewrites::class )->reset();
 	}

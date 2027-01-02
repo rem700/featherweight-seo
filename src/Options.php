@@ -41,6 +41,7 @@ final class Options {
 				'indexnow'      => false,
 				'link_report'   => false,
 				'locations'     => true,
+				'search_stats'  => false,
 				'languages'     => true,
 			),
 			'separator'             => '–',
