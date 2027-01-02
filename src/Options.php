@@ -38,6 +38,7 @@ final class Options {
 				'schema_blocks' => true,
 				'images'        => true,
 				'files'         => true,
+				'indexnow'      => false,
 				'languages'     => true,
 			),
 			'separator'             => '–',

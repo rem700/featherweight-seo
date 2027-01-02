@@ -17,6 +17,7 @@ use Featherweight\SEO\Modules\Analysis\AnalysisModule;
 use Featherweight\SEO\Modules\Breadcrumbs\BreadcrumbsModule;
 use Featherweight\SEO\Modules\Images\ImagesModule;
 use Featherweight\SEO\Modules\Import;
+use Featherweight\SEO\Modules\IndexNow\IndexNowModule;
 use Featherweight\SEO\Modules\Languages\LanguagesModule;
 use Featherweight\SEO\Modules\Links\LinksModule;
 use Featherweight\SEO\Modules\Meta\MetaModule;
@@ -55,6 +56,7 @@ return array(
 	SchemaBlocksModule::class        => static fn (): SchemaBlocksModule => new SchemaBlocksModule(),
 	ImagesModule::class              => static fn ( Container $c ): ImagesModule => new ImagesModule( $c->get( Options::class ), $c->get( PostMeta::class ) ),
 	ServerFilesModule::class         => static fn (): ServerFilesModule => new ServerFilesModule(),
+	IndexNowModule::class            => static fn ( Container $c ): IndexNowModule => new IndexNowModule( $c->get( PostMeta::class ) ),
 	LanguagesModule::class           => static fn ( Container $c ): LanguagesModule => new LanguagesModule( $c->get( Options::class ), $c->get( PostMeta::class ), $c->get( CurrentContext::class ) ),
 
 	// Admin screens.

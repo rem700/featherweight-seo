@@ -79,6 +79,7 @@ final class SettingsPage {
 			'schema_blocks' => array( __( 'Schema blocks', 'featherweight-seo' ), __( 'Editor block for FAQ, how-to, event, person, organization and article type. Needs the Schema.org module to print the structured data.', 'featherweight-seo' ) ),
 			'images'        => array( __( 'Image SEO', 'featherweight-seo' ), __( 'Fills in missing image alt and title texts while the page is shown and adds an image sitemap. Stored content is not changed.', 'featherweight-seo' ) ),
 			'files'         => array( __( 'robots.txt and .htaccess', 'featherweight-seo' ), __( 'Edit both files under Tools. A change to .htaccess that breaks the site is undone automatically.', 'featherweight-seo' ) ),
+			'indexnow'      => array( __( 'IndexNow', 'featherweight-seo' ), __( 'Tells Bing, Yandex, Seznam, Naver and others about new, changed and removed pages right away. Sends page addresses to api.indexnow.org.', 'featherweight-seo' ) ),
 			'languages'     => array( __( 'Multilingual', 'featherweight-seo' ), __( 'Works with Polylang and WPML: clean hreflang links, og:locale:alternate and translatable settings. Does nothing on single-language sites.', 'featherweight-seo' ) ),
 		);
 	}
@@ -351,6 +352,12 @@ final class SettingsPage {
 					$this->checkbox( 'images_sitemap', __( 'Image sitemap', 'featherweight-seo' ), sprintf( /* translators: %s: URL. */ __( 'List images of posts and pages at %s and in robots.txt', 'featherweight-seo' ), home_url( '/image-sitemap.xml' ) ), $o );
 					?>
 				</table>
+
+				<?php if ( has_action( 'fwseo_settings_indexnow' ) ) : ?>
+					<h2 id="fwseo-indexnow"><?php esc_html_e( 'IndexNow', 'featherweight-seo' ); ?></h2>
+					<p><?php esc_html_e( 'Changed addresses are sent about a minute after saving. Google does not take part in IndexNow.', 'featherweight-seo' ); ?></p>
+					<?php do_action( 'fwseo_settings_indexnow' ); ?>
+				<?php endif; ?>
 
 				<h2><?php esc_html_e( 'Redirects', 'featherweight-seo' ); ?></h2>
 				<table class="form-table" role="presentation">

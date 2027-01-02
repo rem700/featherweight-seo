@@ -30,6 +30,7 @@ Every module can be switched off on the settings screen. A disabled module loads
 * **Schema blocks**: an editor block for FAQ, how-to, event, person, organization and article type that adds matching structured data. Google no longer shows FAQ and how-to rich results; other search engines and AI assistants can still read the markup.
 * **Image SEO**: fills in missing alt texts from the Media Library, the file name or the post title, and adds an image sitemap at `/image-sitemap.xml`. Your stored content is not changed.
 * **robots.txt and .htaccess**: edit both files from the dashboard. If a change to .htaccess breaks the site, the previous file is restored at once.
+* **IndexNow**: optional. Tells Bing, Yandex, Seznam, Naver and other search engines about new, changed and removed pages right away.
 * **Internal links**: rule-based link suggestions in the post editor.
 
 = Built to stay light =
@@ -40,11 +41,15 @@ Every module can be switched off on the settings screen. A disabled module loads
 
 = Privacy =
 
-Featherweight SEO does not connect to any external service and does not send data anywhere. The 404 log stores the address that was not found, the referring page and a hit count. It does not store IP addresses or user agents. Entries older than 30 days are deleted automatically.
+By default Featherweight SEO does not connect to any external service and does not send data anywhere. The features listed under "External services" do so only after you turn them on. The 404 log stores the address that was not found, the referring page and a hit count. It does not store IP addresses or user agents. Entries older than 30 days are deleted automatically.
 
 = For developers =
 
-Filters and actions: `fwseo_container`, `fwseo_modules`, `fwseo_loaded`, `fwseo_template_vars`, `fwseo_head_data`, `fwseo_breadcrumbs`, `fwseo_schema_data`, `fwseo_schema_graph`, `fwseo_ai_crawlers`, `fwseo_llms_sections`, `fwseo_link_suggestions`, `fwseo_import_sources`, `fwseo_hreflangs`, `fwseo_analysis_checks`, `fwseo_image_text`, `fwseo_sitemap_images`.
+Filters and actions: `fwseo_container`, `fwseo_modules`, `fwseo_loaded`, `fwseo_template_vars`, `fwseo_head_data`, `fwseo_breadcrumbs`, `fwseo_schema_data`, `fwseo_schema_graph`, `fwseo_ai_crawlers`, `fwseo_llms_sections`, `fwseo_link_suggestions`, `fwseo_import_sources`, `fwseo_hreflangs`, `fwseo_analysis_checks`, `fwseo_indexnow_allowed`, `fwseo_indexnow_urls`, `fwseo_image_text`, `fwseo_sitemap_images`.
+
+== External services ==
+
+**IndexNow** (off by default). When you turn on the IndexNow module, the addresses of published, changed and removed pages, your domain and a random key are sent to api.indexnow.org about a minute after each change. The service passes them on to participating search engines such as Bing, Yandex, Seznam and Naver. No visitor data is sent. [About IndexNow](https://www.indexnow.org/), [terms](https://www.indexnow.org/terms), [Microsoft privacy statement](https://privacy.microsoft.com/privacystatement).
 
 == Installation ==
 

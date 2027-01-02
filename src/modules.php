@@ -27,5 +27,6 @@ return array(
 	'schema_blocks' => \Featherweight\SEO\Modules\SchemaBlocks\SchemaBlocksModule::class,
 	'images'        => \Featherweight\SEO\Modules\Images\ImagesModule::class,
 	'files'         => \Featherweight\SEO\Modules\ServerFiles\ServerFilesModule::class,
+	'indexnow'      => \Featherweight\SEO\Modules\IndexNow\IndexNowModule::class,
 	'languages'     => \Featherweight\SEO\Modules\Languages\LanguagesModule::class,
 );
