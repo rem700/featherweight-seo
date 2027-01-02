@@ -25,5 +25,6 @@ return array(
 	'analysis'      => \Featherweight\SEO\Modules\Analysis\AnalysisModule::class,
 	'breadcrumbs'   => \Featherweight\SEO\Modules\Breadcrumbs\BreadcrumbsModule::class,
 	'schema_blocks' => \Featherweight\SEO\Modules\SchemaBlocks\SchemaBlocksModule::class,
+	'images'        => \Featherweight\SEO\Modules\Images\ImagesModule::class,
 	'languages'     => \Featherweight\SEO\Modules\Languages\LanguagesModule::class,
 );

@@ -77,6 +77,7 @@ final class SettingsPage {
 			'analysis'      => array( __( 'Page analysis', 'featherweight-seo' ), __( 'Checks the focus keyword, headings, text length, image alt texts and links while you edit. Runs only in the editor.', 'featherweight-seo' ) ),
 			'breadcrumbs'   => array( __( 'Breadcrumbs', 'featherweight-seo' ), __( 'A breadcrumbs block, the [fwseo_breadcrumbs] shortcode and a template function. Loads nothing until you place one.', 'featherweight-seo' ) ),
 			'schema_blocks' => array( __( 'Schema blocks', 'featherweight-seo' ), __( 'Editor block for FAQ, how-to, event, person, organization and article type. Needs the Schema.org module to print the structured data.', 'featherweight-seo' ) ),
+			'images'        => array( __( 'Image SEO', 'featherweight-seo' ), __( 'Fills in missing image alt and title texts while the page is shown and adds an image sitemap. Stored content is not changed.', 'featherweight-seo' ) ),
 			'languages'     => array( __( 'Multilingual', 'featherweight-seo' ), __( 'Works with Polylang and WPML: clean hreflang links, og:locale:alternate and translatable settings. Does nothing on single-language sites.', 'featherweight-seo' ) ),
 		);
 	}
@@ -110,7 +111,7 @@ final class SettingsPage {
 		foreach ( array( 'og_default_image', 'knowledge_logo' ) as $key ) {
 			$out[ $key ] = esc_url_raw( (string) ( $input[ $key ] ?? '' ) );
 		}
-		foreach ( array( 'noindex_date', 'noindex_author', 'sitemap_users', 'llms_enabled', 'log_404', 'redirect_slugs', 'breadcrumbs_current' ) as $key ) {
+		foreach ( array( 'noindex_date', 'noindex_author', 'sitemap_users', 'llms_enabled', 'log_404', 'redirect_slugs', 'images_alt', 'images_title', 'images_sitemap', 'breadcrumbs_current' ) as $key ) {
 			$out[ $key ] = ! empty( $input[ $key ] );
 		}
 
@@ -317,6 +318,15 @@ final class SettingsPage {
 							<?php endforeach; ?>
 						</td>
 					</tr>
+				</table>
+
+				<h2><?php esc_html_e( 'Images', 'featherweight-seo' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<?php
+					$this->checkbox( 'images_alt', __( 'Alt text', 'featherweight-seo' ), __( 'Fill in missing alt texts from the Media Library, a readable file name or the page title. Images marked as decorative (role="presentation") are skipped.', 'featherweight-seo' ), $o );
+					$this->checkbox( 'images_title', __( 'Title text', 'featherweight-seo' ), __( 'Fill in missing title attributes too (shown as a tooltip)', 'featherweight-seo' ), $o );
+					$this->checkbox( 'images_sitemap', __( 'Image sitemap', 'featherweight-seo' ), sprintf( /* translators: %s: URL. */ __( 'List images of posts and pages at %s and in robots.txt', 'featherweight-seo' ), home_url( '/image-sitemap.xml' ) ), $o );
+					?>
 				</table>
 
 				<h2><?php esc_html_e( 'Redirects', 'featherweight-seo' ); ?></h2>

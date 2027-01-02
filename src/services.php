@@ -15,6 +15,7 @@ namespace Featherweight\SEO;
 use Featherweight\SEO\Modules\AiVisibility\AiVisibilityModule;
 use Featherweight\SEO\Modules\Analysis\AnalysisModule;
 use Featherweight\SEO\Modules\Breadcrumbs\BreadcrumbsModule;
+use Featherweight\SEO\Modules\Images\ImagesModule;
 use Featherweight\SEO\Modules\Import;
 use Featherweight\SEO\Modules\Languages\LanguagesModule;
 use Featherweight\SEO\Modules\Links\LinksModule;
@@ -51,6 +52,7 @@ return array(
 	AnalysisModule::class            => static fn ( Container $c ): AnalysisModule => new AnalysisModule( $c->get( Options::class ), $c->get( PostMeta::class ) ),
 	BreadcrumbsModule::class         => static fn ( Container $c ): BreadcrumbsModule => new BreadcrumbsModule( $c->get( Options::class ), $c->get( CurrentContext::class ) ),
 	SchemaBlocksModule::class        => static fn (): SchemaBlocksModule => new SchemaBlocksModule(),
+	ImagesModule::class              => static fn ( Container $c ): ImagesModule => new ImagesModule( $c->get( Options::class ), $c->get( PostMeta::class ) ),
 	LanguagesModule::class           => static fn ( Container $c ): LanguagesModule => new LanguagesModule( $c->get( Options::class ), $c->get( PostMeta::class ), $c->get( CurrentContext::class ) ),
 
 	// Admin screens.
