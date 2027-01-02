@@ -65,6 +65,9 @@ final class Report {
 			/* translators: %s: setting names. */
 			$lines[] = sprintf( __( 'Settings: %s.', 'featherweight-seo' ), implode( ', ', (array) $r['settings'] ) );
 		}
+		if ( in_array( 'noindex_types', (array) $r['settings'], true ) ) {
+			$lines[] = __( 'Some post types or taxonomies were hidden from search as a whole, and this is kept. If single pages among them were allowed in search, check the list under Settings → Featherweight SEO.', 'featherweight-seo' );
+		}
 		foreach ( (array) $r['unsupported'] as $label => $count ) {
 			/* translators: 1: number of posts, 2: field name. */
 			$lines[] = sprintf( __( 'Not imported yet: %2$s on %1$d posts (no matching field in this version).', 'featherweight-seo' ), $count, $label );

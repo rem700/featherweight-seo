@@ -60,8 +60,8 @@ final class Aioseo implements Source {
 	private function ids( string $name, string $column, int $after, int $limit ): array {
 		global $wpdb;
 		$table = self::table( $name );
-		$sql   = "SELECT {$column} FROM {$table} WHERE {$column} > %d AND ( COALESCE(title,'') <> '' OR COALESCE(description,'') <> '' OR COALESCE(canonical_url,'') <> '' OR COALESCE(og_title,'') <> '' OR COALESCE(og_description,'') <> '' OR robots_noindex = 1 OR robots_nofollow = 1 ) ORDER BY {$column} ASC LIMIT %d";
-		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( $sql, $after, $limit ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$sql   = "SELECT {$column} FROM {$table} WHERE {$column} > %d AND ( COALESCE(title,'') <> '' OR COALESCE(description,'') <> '' OR COALESCE(canonical_url,'') <> '' OR COALESCE(og_title,'') <> '' OR COALESCE(og_description,'') <> '' OR ( keyphrases LIKE %s AND keyphrases NOT LIKE %s ) OR robots_noindex = 1 OR robots_nofollow = 1 ) ORDER BY {$column} ASC LIMIT %d";
+		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( $sql, $after, '%"focus":{"keyphrase":"%', '%"focus":{"keyphrase":""%', $limit ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 	}
 
 	/**
@@ -79,18 +79,25 @@ final class Aioseo implements Source {
 		$out   = array();
 		foreach ( $rows as $row ) {
 			$unsupported = array();
-			if ( ! empty( $row['keyphrases'] ) && false !== strpos( (string) $row['keyphrases'], '"keyphrase":"' ) && false === strpos( (string) $row['keyphrases'], '"keyphrase":""' ) ) {
+			$keyphrases  = LocalData::decode( $row['keyphrases'] ?? '' );
+			$focus       = trim( (string) LocalData::dig( $keyphrases, 'focus.keyphrase' ) );
+			if ( '' !== $focus && 'term_id' === $column ) {
 				$unsupported[] = 'focus keyword';
+			} elseif ( ! empty( $keyphrases['additional'] ) ) {
+				$unsupported[] = 'additional focus keywords';
 			}
+			// The switches keep their old values while "use default settings" is on.
+			$own_robots                   = empty( $row['robots_default'] );
 			$out[ (int) $row[ $column ] ] = array(
 				'title'          => Variables::convert( (string) $row['title'], 'aioseo' ),
 				'description'    => Variables::convert( (string) $row['description'], 'aioseo' ),
 				'canonical'      => trim( (string) ( $row['canonical_url'] ?? '' ) ),
-				'noindex'        => ! empty( $row['robots_noindex'] ),
-				'nofollow'       => ! empty( $row['robots_nofollow'] ),
+				'noindex'        => $own_robots && ! empty( $row['robots_noindex'] ),
+				'nofollow'       => $own_robots && ! empty( $row['robots_nofollow'] ),
 				'og_title'       => Variables::convert( (string) ( $row['og_title'] ?? '' ), 'aioseo' ),
 				'og_description' => Variables::convert( (string) ( $row['og_description'] ?? '' ), 'aioseo' ),
 				'og_image'       => 'custom' === ( $row['og_image_type'] ?? '' ) ? trim( (string) ( $row['og_image_custom_url'] ?? '' ) ) : '',
+				'focus_keyword'  => $focus,
 				'unsupported'    => $unsupported,
 			);
 		}
@@ -132,6 +139,7 @@ final class Aioseo implements Source {
 		if ( '' !== $image ) {
 			$values['og_default_image'] = $image;
 		}
+		$values += self::noindex( $options, LocalData::decode( get_option( 'aioseo_options_dynamic', '' ) ) );
 		$values += self::local( LocalData::decode( get_option( 'aioseo_options_localbusiness', '' ) ) );
 
 		$type = strtolower( (string) ( $schema['siteRepresents'] ?? '' ) );
@@ -153,6 +161,44 @@ final class Aioseo implements Source {
 			$values['knowledge_logo'] = $logo;
 		}
 		return $values;
+	}
+
+	/**
+	 * Whole kinds of pages hidden from search.
+	 *
+	 * @param array<string,mixed> $options The aioseo_options option.
+	 * @param array<string,mixed> $dynamic The aioseo_options_dynamic option: post types, taxonomies and their archives.
+	 * @return array<string,mixed>
+	 */
+	public static function noindex( array $options, array $dynamic ): array {
+		$hidden = static function ( $group ): bool {
+			$group = is_array( $group ) ? $group : array();
+			return false === ( $group['show'] ?? true ) || ( false === LocalData::dig( $group, 'advanced.robotsMeta.default', true ) && true === LocalData::dig( $group, 'advanced.robotsMeta.noindex', false ) );
+		};
+		$out    = array();
+		foreach ( array( 'author', 'date' ) as $archive ) {
+			$group = LocalData::dig( $options, 'searchAppearance.archives.' . $archive, null );
+			if ( null !== $group ) {
+				$out[ 'noindex_' . $archive ] = $hidden( $group );
+			}
+		}
+		$global = (array) LocalData::dig( $options, 'searchAppearance.advanced.globalRobotsMeta', array() );
+		if ( false === ( $global['default'] ?? true ) && ! empty( $global['noindexPaginated'] ) ) {
+			$out['noindex_paged'] = true;
+		}
+		$types = array();
+		foreach ( array(
+			'postTypes'  => '',
+			'taxonomies' => '',
+			'archives'   => 'archive:',
+		) as $group => $prefix ) {
+			foreach ( (array) LocalData::dig( $dynamic, 'searchAppearance.' . $group, array() ) as $name => $fields ) {
+				if ( $hidden( $fields ) ) {
+					$types[] = $prefix . sanitize_key( (string) $name );
+				}
+			}
+		}
+		return $out + LocalData::noindex_types( $types );
 	}
 
 	/**

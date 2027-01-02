@@ -59,3 +59,32 @@ test( 'Yoast term data is read from wpseo_taxonomy_meta', function () {
 	T::eq( false, $terms[3]['noindex'], 'default is not noindex' );
 	T::eq( 'Tulips', $terms[3]['description'] );
 } );
+
+test( 'Focus keywords: the first one is the main one', function () {
+	T::eq( array( 'rose care', 'roses' ), Featherweight\SEO\Modules\Import\Sources\MetaSource::keywords( ' rose care, roses,, ' ) );
+	T::eq( array(), Featherweight\SEO\Modules\Import\Sources\MetaSource::keywords( '' ) );
+} );
+
+test( 'Noindex rules for whole kinds of pages are read', function () {
+	if ( ! function_exists( 'sanitize_key' ) ) {
+		function sanitize_key( $key ) {
+			return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $key ) );
+		}
+	}
+	$yoast = Featherweight\SEO\Modules\Import\Sources\Yoast::noindex( array( 'noindex-author-wpseo' => true, 'noindex-archive-wpseo' => false, 'noindex-author-noposts-wpseo' => true, 'noindex-post' => false, 'noindex-book' => true, 'noindex-tax-post_tag' => true, 'noindex-ptarchive-book' => true, 'title-book' => 'x' ) );
+	T::eq( array( 'noindex_author' => true, 'noindex_date' => false, 'noindex_types' => array( 'book', 'post_tag', 'archive:book' ) ), $yoast );
+
+	$rm = Featherweight\SEO\Modules\Import\Sources\RankMath::noindex( array( 'author_custom_robots' => 'on', 'author_robots' => array( 'noindex' ), 'date_archive_robots' => array( 'index' ), 'noindex_archive_subpages' => 'on', 'pt_book_custom_robots' => 'on', 'pt_book_robots' => array( 'noindex' ), 'pt_post_custom_robots' => 'off', 'pt_post_robots' => array( 'noindex' ), 'tax_post_tag_custom_robots' => 'on', 'tax_post_tag_robots' => array( 'noindex', 'nofollow' ) ) );
+	T::eq( array( 'noindex_author' => true, 'noindex_date' => false, 'noindex_paged' => true, 'noindex_types' => array( 'book', 'archive:book', 'post_tag' ) ), $rm );
+
+	$sp = Featherweight\SEO\Modules\Import\Sources\Seopress::noindex( array( 'seopress_titles_archives_date_noindex' => '1', 'seopress_titles_single_titles' => array( 'page' => array( 'title' => 'x' ), 'book' => array( 'noindex' => '1' ) ), 'seopress_titles_tax_titles' => array( 'post_tag' => array( 'noindex' => '1' ) ), 'seopress_titles_archive_titles' => array( 'book' => array( 'noindex' => '1' ) ) ) );
+	T::eq( array( 'noindex_author' => false, 'noindex_date' => true, 'noindex_paged' => false, 'noindex_types' => array( 'book', 'post_tag', 'archive:book' ) ), $sp );
+	T::eq( array(), Featherweight\SEO\Modules\Import\Sources\Seopress::noindex( array() ) );
+
+	$robots = static fn( bool $default, bool $noindex ): array => array( 'show' => true, 'advanced' => array( 'robotsMeta' => array( 'default' => $default, 'noindex' => $noindex ) ) );
+	$ai     = Featherweight\SEO\Modules\Import\Sources\Aioseo::noindex(
+		array( 'searchAppearance' => array( 'archives' => array( 'author' => array( 'show' => false ), 'date' => $robots( true, true ) ), 'advanced' => array( 'globalRobotsMeta' => array( 'default' => true, 'noindexPaginated' => true ) ) ) ),
+		array( 'searchAppearance' => array( 'postTypes' => array( 'post' => $robots( true, true ), 'book' => $robots( false, true ) ), 'taxonomies' => array( 'post_tag' => array( 'show' => false ) ) ) )
+	);
+	T::eq( array( 'noindex_author' => true, 'noindex_date' => false, 'noindex_types' => array( 'book', 'post_tag' ) ), $ai );
+} );

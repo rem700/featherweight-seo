@@ -23,7 +23,7 @@ Every module can be switched off on the settings screen. A disabled module loads
 * **Schema.org**: one connected JSON-LD graph with WebSite, Organization, LocalBusiness or Person, WebPage, BlogPosting and BreadcrumbList.
 * **Redirects**: 301, 302, 307 and 410 rules, a 404 log that keeps 30 days, and an automatic 301 when you change a post's address. Rules are checked only when a page is not found, so normal pages are not slowed down.
 * **AI visibility**: an `/llms.txt` file that lists your key content, and per-crawler blocking of AI bots in robots.txt. The plugin does not generate any content.
-* **Import**: move titles, descriptions, canonical URLs, robots settings, social fields, redirects and organization settings from Yoast SEO, Rank Math, All in One SEO and SEOPress. Run a dry run first to see a report. Large sites can import with WP-CLI: `wp fwseo import <source> --dry-run`.
+* **Import**: move titles, descriptions, canonical URLs, robots settings, social fields, focus keywords, noindex rules, redirects and organization settings from Yoast SEO, Rank Math, All in One SEO and SEOPress. Run a dry run first to see a report. Large sites can import with WP-CLI: `wp fwseo import <source> --dry-run`.
 * **Multilingual**: works with Polylang and WPML. Cleans up hreflang links, adds `og:locale:alternate` and makes the settings translatable.
 * **Page analysis**: a live checklist in the editor for the focus keyword, headings, text length, image alt texts and links, with a search result preview. It is rule-based and tolerates word endings, so it works for inflected languages too.
 * **Breadcrumbs**: a block, a shortcode and a template function that show the same trail as the BreadcrumbList structured data. No stylesheet or script is added.
