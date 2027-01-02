@@ -28,5 +28,6 @@ return array(
 	'images'        => \Featherweight\SEO\Modules\Images\ImagesModule::class,
 	'files'         => \Featherweight\SEO\Modules\ServerFiles\ServerFilesModule::class,
 	'indexnow'      => \Featherweight\SEO\Modules\IndexNow\IndexNowModule::class,
+	'link_report'   => \Featherweight\SEO\Modules\LinkReport\LinkReportModule::class,
 	'languages'     => \Featherweight\SEO\Modules\Languages\LanguagesModule::class,
 );

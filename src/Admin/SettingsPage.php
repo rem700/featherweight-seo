@@ -80,6 +80,7 @@ final class SettingsPage {
 			'images'        => array( __( 'Image SEO', 'featherweight-seo' ), __( 'Fills in missing image alt and title texts while the page is shown and adds an image sitemap. Stored content is not changed.', 'featherweight-seo' ) ),
 			'files'         => array( __( 'robots.txt and .htaccess', 'featherweight-seo' ), __( 'Edit both files under Tools. A change to .htaccess that breaks the site is undone automatically.', 'featherweight-seo' ) ),
 			'indexnow'      => array( __( 'IndexNow', 'featherweight-seo' ), __( 'Tells Bing, Yandex, Seznam, Naver and others about new, changed and removed pages right away. Sends page addresses to api.indexnow.org.', 'featherweight-seo' ) ),
+			'link_report'   => array( __( 'Link report', 'featherweight-seo' ), __( 'Finds broken links and pages nothing links to (Tools → Link report). Checks links in the background by opening them, including links to other sites.', 'featherweight-seo' ) ),
 			'languages'     => array( __( 'Multilingual', 'featherweight-seo' ), __( 'Works with Polylang and WPML: clean hreflang links, og:locale:alternate and translatable settings. Does nothing on single-language sites.', 'featherweight-seo' ) ),
 		);
 	}

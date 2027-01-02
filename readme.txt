@@ -31,6 +31,7 @@ Every module can be switched off on the settings screen. A disabled module loads
 * **Image SEO**: fills in missing alt texts from the Media Library, the file name or the post title, and adds an image sitemap at `/image-sitemap.xml`. Your stored content is not changed.
 * **robots.txt and .htaccess**: edit both files from the dashboard. If a change to .htaccess breaks the site, the previous file is restored at once.
 * **IndexNow**: optional. Tells Bing, Yandex, Seznam, Naver and other search engines about new, changed and removed pages right away.
+* **Link report**: optional. A report of broken links and of pages that no other page links to. Checks run in the background.
 * **Internal links**: rule-based link suggestions in the post editor.
 
 = Built to stay light =
@@ -45,11 +46,13 @@ By default Featherweight SEO does not connect to any external service and does n
 
 = For developers =
 
-Filters and actions: `fwseo_container`, `fwseo_modules`, `fwseo_loaded`, `fwseo_template_vars`, `fwseo_head_data`, `fwseo_breadcrumbs`, `fwseo_schema_data`, `fwseo_schema_graph`, `fwseo_ai_crawlers`, `fwseo_llms_sections`, `fwseo_link_suggestions`, `fwseo_import_sources`, `fwseo_hreflangs`, `fwseo_analysis_checks`, `fwseo_indexnow_allowed`, `fwseo_indexnow_urls`, `fwseo_image_text`, `fwseo_sitemap_images`.
+Filters and actions: `fwseo_container`, `fwseo_modules`, `fwseo_loaded`, `fwseo_template_vars`, `fwseo_head_data`, `fwseo_breadcrumbs`, `fwseo_schema_data`, `fwseo_schema_graph`, `fwseo_ai_crawlers`, `fwseo_llms_sections`, `fwseo_link_suggestions`, `fwseo_import_sources`, `fwseo_hreflangs`, `fwseo_analysis_checks`, `fwseo_orphans_exclude`, `fwseo_indexnow_allowed`, `fwseo_indexnow_urls`, `fwseo_image_text`, `fwseo_sitemap_images`.
 
 == External services ==
 
 **IndexNow** (off by default). When you turn on the IndexNow module, the addresses of published, changed and removed pages, your domain and a random key are sent to api.indexnow.org about a minute after each change. The service passes them on to participating search engines such as Bing, Yandex, Seznam and Naver. No visitor data is sent. [About IndexNow](https://www.indexnow.org/), [terms](https://www.indexnow.org/terms), [Microsoft privacy statement](https://privacy.microsoft.com/privacystatement).
+
+**Link report** (off by default). When you turn on the Link report module, your server opens the links found in your content to see if they work. The sites you link to see a normal request from your server; no other data is sent.
 
 == Installation ==
 
