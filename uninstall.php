@@ -14,7 +14,7 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 function fwseo_uninstall_site(): void {
 	global $wpdb;
 
-	foreach ( array( 'fwseo_settings', 'fwseo_noindex_ids', 'fwseo_noindex_terms', 'fwseo_redirects_db', 'fwseo_flush_rewrites' ) as $option ) {
+	foreach ( array( 'fwseo_settings', 'fwseo_noindex_ids', 'fwseo_noindex_terms', 'fwseo_redirects_db', 'fwseo_flush_rewrites', 'fwseo_robots_txt', 'fwseo_htaccess_backup' ) as $option ) {
 		delete_option( $option );
 	}
 	delete_post_meta_by_key( '_fwseo' );

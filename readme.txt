@@ -29,6 +29,7 @@ Every module can be switched off on the settings screen. A disabled module loads
 * **Breadcrumbs**: a block, a shortcode and a template function that show the same trail as the BreadcrumbList structured data. No stylesheet or script is added.
 * **Schema blocks**: an editor block for FAQ, how-to, event, person, organization and article type that adds matching structured data. Google no longer shows FAQ and how-to rich results; other search engines and AI assistants can still read the markup.
 * **Image SEO**: fills in missing alt texts from the Media Library, the file name or the post title, and adds an image sitemap at `/image-sitemap.xml`. Your stored content is not changed.
+* **robots.txt and .htaccess**: edit both files from the dashboard. If a change to .htaccess breaks the site, the previous file is restored at once.
 * **Internal links**: rule-based link suggestions in the post editor.
 
 = Built to stay light =

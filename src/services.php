@@ -23,6 +23,7 @@ use Featherweight\SEO\Modules\Meta\MetaModule;
 use Featherweight\SEO\Modules\Redirects;
 use Featherweight\SEO\Modules\Schema\SchemaModule;
 use Featherweight\SEO\Modules\SchemaBlocks\SchemaBlocksModule;
+use Featherweight\SEO\Modules\ServerFiles\ServerFilesModule;
 use Featherweight\SEO\Modules\Sitemap\SitemapModule;
 use Featherweight\SEO\Support\Context;
 use Featherweight\SEO\Support\CurrentContext;
@@ -53,6 +54,7 @@ return array(
 	BreadcrumbsModule::class         => static fn ( Container $c ): BreadcrumbsModule => new BreadcrumbsModule( $c->get( Options::class ), $c->get( CurrentContext::class ) ),
 	SchemaBlocksModule::class        => static fn (): SchemaBlocksModule => new SchemaBlocksModule(),
 	ImagesModule::class              => static fn ( Container $c ): ImagesModule => new ImagesModule( $c->get( Options::class ), $c->get( PostMeta::class ) ),
+	ServerFilesModule::class         => static fn (): ServerFilesModule => new ServerFilesModule(),
 	LanguagesModule::class           => static fn ( Container $c ): LanguagesModule => new LanguagesModule( $c->get( Options::class ), $c->get( PostMeta::class ), $c->get( CurrentContext::class ) ),
 
 	// Admin screens.

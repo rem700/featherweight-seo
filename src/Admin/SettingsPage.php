@@ -78,6 +78,7 @@ final class SettingsPage {
 			'breadcrumbs'   => array( __( 'Breadcrumbs', 'featherweight-seo' ), __( 'A breadcrumbs block, the [fwseo_breadcrumbs] shortcode and a template function. Loads nothing until you place one.', 'featherweight-seo' ) ),
 			'schema_blocks' => array( __( 'Schema blocks', 'featherweight-seo' ), __( 'Editor block for FAQ, how-to, event, person, organization and article type. Needs the Schema.org module to print the structured data.', 'featherweight-seo' ) ),
 			'images'        => array( __( 'Image SEO', 'featherweight-seo' ), __( 'Fills in missing image alt and title texts while the page is shown and adds an image sitemap. Stored content is not changed.', 'featherweight-seo' ) ),
+			'files'         => array( __( 'robots.txt and .htaccess', 'featherweight-seo' ), __( 'Edit both files under Tools. A change to .htaccess that breaks the site is undone automatically.', 'featherweight-seo' ) ),
 			'languages'     => array( __( 'Multilingual', 'featherweight-seo' ), __( 'Works with Polylang and WPML: clean hreflang links, og:locale:alternate and translatable settings. Does nothing on single-language sites.', 'featherweight-seo' ) ),
 		);
 	}
@@ -111,7 +112,7 @@ final class SettingsPage {
 		foreach ( array( 'og_default_image', 'knowledge_logo' ) as $key ) {
 			$out[ $key ] = esc_url_raw( (string) ( $input[ $key ] ?? '' ) );
 		}
-		foreach ( array( 'noindex_date', 'noindex_author', 'sitemap_users', 'llms_enabled', 'log_404', 'redirect_slugs', 'images_alt', 'images_title', 'images_sitemap', 'breadcrumbs_current' ) as $key ) {
+		foreach ( array( 'noindex_date', 'noindex_author', 'sitemap_users', 'llms_enabled', 'log_404', 'redirect_slugs', 'noindex_paged', 'images_alt', 'images_title', 'images_sitemap', 'breadcrumbs_current' ) as $key ) {
 			$out[ $key ] = ! empty( $input[ $key ] );
 		}
 
@@ -130,6 +131,15 @@ final class SettingsPage {
 		$out['sitemap_exclude'] = array();
 		foreach ( (array) ( $input['sitemap_exclude'] ?? array() ) as $name ) {
 			$out['sitemap_exclude'][] = sanitize_key( (string) $name );
+		}
+
+		$out['noindex_types'] = array();
+		foreach ( (array) ( $input['noindex_types'] ?? array() ) as $name ) {
+			$name = (string) $name;
+			$key  = sanitize_key( (string) preg_replace( '/^archive:/', '', $name ) );
+			if ( '' !== $key ) {
+				$out['noindex_types'][] = ( str_starts_with( $name, 'archive:' ) ? 'archive:' : '' ) . $key;
+			}
 		}
 
 		$known           = array_keys( Crawlers::all() );
@@ -185,7 +195,20 @@ final class SettingsPage {
 					$this->text( 'title_404', __( 'Page not found', 'featherweight-seo' ), $o );
 					$this->checkbox( 'noindex_date', __( 'Date archives', 'featherweight-seo' ), __( 'Hide date archives from search engines (noindex)', 'featherweight-seo' ), $o );
 					$this->checkbox( 'noindex_author', __( 'Author archives', 'featherweight-seo' ), __( 'Hide author archives from search engines (noindex)', 'featherweight-seo' ), $o );
+					$this->checkbox( 'noindex_paged', __( 'Page 2 and further', 'featherweight-seo' ), __( 'Hide further pages of archives and the blog from search engines (noindex)', 'featherweight-seo' ), $o );
 					?>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Hide whole sections', 'featherweight-seo' ); ?></th>
+						<td>
+							<?php foreach ( self::noindex_choices() as $value => $label ) : ?>
+								<label style="display:block">
+									<input type="checkbox" name="<?php echo esc_attr( $name . '[noindex_types][]' ); ?>" value="<?php echo esc_attr( $value ); ?>" <?php checked( in_array( $value, (array) $o['noindex_types'], true ) ); ?> />
+									<?php echo esc_html( $label ); ?>
+								</label>
+							<?php endforeach; ?>
+							<p class="description"><?php esc_html_e( 'Checked sections get noindex on every page and leave the sitemaps.', 'featherweight-seo' ); ?></p>
+						</td>
+					</tr>
 				</table>
 
 				<h2><?php esc_html_e( 'Social and Schema.org', 'featherweight-seo' ); ?></h2>
@@ -341,6 +364,30 @@ final class SettingsPage {
 			</form>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Sections that can be hidden as a whole. Posts and pages are left out:
+	 * hiding all of them would hide the site.
+	 *
+	 * @return array<string,string> Rule name => label.
+	 */
+	private static function noindex_choices(): array {
+		$out = array();
+		foreach ( get_taxonomies( array( 'public' => true ), 'objects' ) as $taxonomy ) {
+			$out[ $taxonomy->name ] = $taxonomy->labels->name . ' (' . $taxonomy->name . ')';
+		}
+		foreach ( get_post_types( array( 'public' => true ), 'objects' ) as $type ) {
+			if ( in_array( $type->name, array( 'post', 'page' ), true ) ) {
+				continue;
+			}
+			$out[ $type->name ] = 'attachment' === $type->name ? __( 'Attachment pages of media files', 'featherweight-seo' ) : $type->labels->name . ' (' . $type->name . ')';
+			if ( $type->has_archive ) {
+				/* translators: %s: post type name. */
+				$out[ 'archive:' . $type->name ] = sprintf( __( 'Archive page: %s', 'featherweight-seo' ), $type->labels->name );
+			}
+		}
+		return $out;
 	}
 
 	private static function purpose_label( string $purpose ): string {

@@ -186,10 +186,26 @@ final class Context {
 			$noindex = true;
 		}
 
+		if ( NoindexRules::match( array_map( 'strval', (array) $this->options->get( 'noindex_types', array() ) ), (bool) $this->options->get( 'noindex_paged' ), $this->type, $this->object_name(), $this->paged ) ) {
+			$noindex = true;
+		}
+
 		return array(
 			'noindex'  => $noindex,
 			'nofollow' => $nofollow,
 		);
+	}
+
+	/** Post type or taxonomy of the current page, or ''. */
+	private function object_name(): string {
+		if ( $this->post ) {
+			return $this->post->post_type;
+		}
+		if ( $this->term ) {
+			return $this->term->taxonomy;
+		}
+		$type = PageType::PostTypeArchive === $this->type ? get_query_var( 'post_type' ) : '';
+		return (string) ( is_array( $type ) ? reset( $type ) : $type );
 	}
 
 	/**
