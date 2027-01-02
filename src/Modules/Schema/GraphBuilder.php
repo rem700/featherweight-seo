@@ -119,35 +119,8 @@ final class GraphBuilder {
 			}
 
 			$crumbs          = isset( $d['breadcrumbs'] ) && is_array( $d['breadcrumbs'] ) ? $d['breadcrumbs'] : array();
-			$crumbs          = array_values(
-				array_filter(
-					$crumbs,
-					static function ( $c ): bool {
-						return is_array( $c ) && '' !== (string) ( $c['name'] ?? '' );
-					}
-				)
-			);
-			$breadcrumb_node = null;
-			if ( count( $crumbs ) > 1 ) {
-				$items = array();
-				$last  = count( $crumbs ) - 1;
-				foreach ( $crumbs as $i => $crumb ) {
-					$item = array(
-						'@type'    => 'ListItem',
-						'position' => $i + 1,
-						'name'     => (string) $crumb['name'],
-					);
-					// The last item is the current page; Google allows omitting its URL.
-					if ( $i !== $last && ! empty( $crumb['url'] ) ) {
-						$item['item'] = (string) $crumb['url'];
-					}
-					$items[] = $item;
-				}
-				$breadcrumb_node       = array(
-					'@type'           => 'BreadcrumbList',
-					'@id'             => $page_url . '#breadcrumb',
-					'itemListElement' => $items,
-				);
+			$breadcrumb_node = self::breadcrumb_list( $crumbs, $page_url );
+			if ( $breadcrumb_node ) {
 				$webpage['breadcrumb'] = array( '@id' => $breadcrumb_node['@id'] );
 			}
 
@@ -200,6 +173,45 @@ final class GraphBuilder {
 		return array(
 			'@context' => 'https://schema.org',
 			'@graph'   => $graph,
+		);
+	}
+
+	/**
+	 * BreadcrumbList node, or an empty array when the trail has only one step.
+	 *
+	 * @param array<mixed> $crumbs Steps with name and url, from the home page to the current page.
+	 * @return array<string,mixed>
+	 */
+	public static function breadcrumb_list( array $crumbs, string $page_url ): array {
+		$crumbs = array_values(
+			array_filter(
+				$crumbs,
+				static function ( $c ): bool {
+					return is_array( $c ) && '' !== (string) ( $c['name'] ?? '' );
+				}
+			)
+		);
+		$last   = count( $crumbs ) - 1;
+		if ( $last < 1 ) {
+			return array();
+		}
+		$items = array();
+		foreach ( $crumbs as $i => $crumb ) {
+			$item = array(
+				'@type'    => 'ListItem',
+				'position' => $i + 1,
+				'name'     => (string) $crumb['name'],
+			);
+			// The last item is the current page; Google allows omitting its URL.
+			if ( $i !== $last && ! empty( $crumb['url'] ) ) {
+				$item['item'] = (string) $crumb['url'];
+			}
+			$items[] = $item;
+		}
+		return array(
+			'@type'           => 'BreadcrumbList',
+			'@id'             => $page_url . '#breadcrumb',
+			'itemListElement' => $items,
 		);
 	}
 

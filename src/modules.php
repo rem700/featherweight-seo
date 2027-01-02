@@ -15,13 +15,14 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 return array(
-	'meta'      => \Featherweight\SEO\Modules\Meta\MetaModule::class,
-	'sitemap'   => \Featherweight\SEO\Modules\Sitemap\SitemapModule::class,
-	'schema'    => \Featherweight\SEO\Modules\Schema\SchemaModule::class,
-	'ai'        => \Featherweight\SEO\Modules\AiVisibility\AiVisibilityModule::class,
-	'redirects' => \Featherweight\SEO\Modules\Redirects\RedirectsModule::class,
-	'links'     => \Featherweight\SEO\Modules\Links\LinksModule::class,
-	'import'    => \Featherweight\SEO\Modules\Import\ImportModule::class,
-	'analysis'  => \Featherweight\SEO\Modules\Analysis\AnalysisModule::class,
-	'languages' => \Featherweight\SEO\Modules\Languages\LanguagesModule::class,
+	'meta'        => \Featherweight\SEO\Modules\Meta\MetaModule::class,
+	'sitemap'     => \Featherweight\SEO\Modules\Sitemap\SitemapModule::class,
+	'schema'      => \Featherweight\SEO\Modules\Schema\SchemaModule::class,
+	'ai'          => \Featherweight\SEO\Modules\AiVisibility\AiVisibilityModule::class,
+	'redirects'   => \Featherweight\SEO\Modules\Redirects\RedirectsModule::class,
+	'links'       => \Featherweight\SEO\Modules\Links\LinksModule::class,
+	'import'      => \Featherweight\SEO\Modules\Import\ImportModule::class,
+	'analysis'    => \Featherweight\SEO\Modules\Analysis\AnalysisModule::class,
+	'breadcrumbs' => \Featherweight\SEO\Modules\Breadcrumbs\BreadcrumbsModule::class,
+	'languages'   => \Featherweight\SEO\Modules\Languages\LanguagesModule::class,
 );

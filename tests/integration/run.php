@@ -42,7 +42,9 @@ if ( ! is_plugin_active( $plugin ) ) {
 		fwrite( STDERR, $result->get_error_message() . "\n" );
 		exit( 2 );
 	}
-	\Featherweight\SEO\Plugin::instance()->boot();
+	// Start again so that the plugin loads before "init", as on a real site.
+	passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __FILE__ ), $status );
+	exit( $status );
 }
 
 /** @template T of object @param class-string<T> $id @return T */

@@ -26,6 +26,7 @@ Every module can be switched off on the settings screen. A disabled module loads
 * **Import**: move titles, descriptions, canonical URLs, robots settings, social fields, redirects and organization settings from Yoast SEO, Rank Math, All in One SEO and SEOPress. Run a dry run first to see a report. Large sites can import with WP-CLI: `wp fwseo import <source> --dry-run`.
 * **Multilingual**: works with Polylang and WPML. Cleans up hreflang links, adds `og:locale:alternate` and makes the settings translatable.
 * **Page analysis**: a live checklist in the editor for the focus keyword, headings, text length, image alt texts and links, with a search result preview. It is rule-based and tolerates word endings, so it works for inflected languages too.
+* **Breadcrumbs**: a block, a shortcode and a template function that show the same trail as the BreadcrumbList structured data. No stylesheet or script is added.
 * **Internal links**: rule-based link suggestions in the post editor.
 
 = Built to stay light =

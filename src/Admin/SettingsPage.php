@@ -67,15 +67,16 @@ final class SettingsPage {
 	 */
 	public static function module_labels(): array {
 		return array(
-			'meta'      => array( __( 'Meta tags', 'featherweight-seo' ), __( 'Titles, meta descriptions, canonical URLs, robots directives, Open Graph and Twitter cards.', 'featherweight-seo' ) ),
-			'sitemap'   => array( __( 'XML sitemaps', 'featherweight-seo' ), __( 'Improves the built-in WordPress sitemap: lastmod dates, noindex exclusions, fewer useless URLs.', 'featherweight-seo' ) ),
-			'schema'    => array( __( 'Schema.org', 'featherweight-seo' ), __( 'One JSON-LD graph per page: WebSite, Organization, LocalBusiness or Person, WebPage, Article and breadcrumbs.', 'featherweight-seo' ) ),
-			'ai'        => array( __( 'AI visibility', 'featherweight-seo' ), __( 'Serves /llms.txt and lets you block AI crawlers in robots.txt.', 'featherweight-seo' ) ),
-			'redirects' => array( __( 'Redirects', 'featherweight-seo' ), __( '301, 302, 307 and 410 redirects, a 404 log and automatic redirects when a URL changes. Checked only on 404 pages.', 'featherweight-seo' ) ),
-			'links'     => array( __( 'Internal links', 'featherweight-seo' ), __( 'Suggests related posts to link to while you edit. Runs only in the editor.', 'featherweight-seo' ) ),
-			'import'    => array( __( 'Import', 'featherweight-seo' ), __( 'Import from Yoast SEO, Rank Math, All in One SEO and SEOPress (Tools → Import SEO data, or WP-CLI).', 'featherweight-seo' ) ),
-			'analysis'  => array( __( 'Page analysis', 'featherweight-seo' ), __( 'Checks the focus keyword, headings, text length, image alt texts and links while you edit. Runs only in the editor.', 'featherweight-seo' ) ),
-			'languages' => array( __( 'Multilingual', 'featherweight-seo' ), __( 'Works with Polylang and WPML: clean hreflang links, og:locale:alternate and translatable settings. Does nothing on single-language sites.', 'featherweight-seo' ) ),
+			'meta'        => array( __( 'Meta tags', 'featherweight-seo' ), __( 'Titles, meta descriptions, canonical URLs, robots directives, Open Graph and Twitter cards.', 'featherweight-seo' ) ),
+			'sitemap'     => array( __( 'XML sitemaps', 'featherweight-seo' ), __( 'Improves the built-in WordPress sitemap: lastmod dates, noindex exclusions, fewer useless URLs.', 'featherweight-seo' ) ),
+			'schema'      => array( __( 'Schema.org', 'featherweight-seo' ), __( 'One JSON-LD graph per page: WebSite, Organization, LocalBusiness or Person, WebPage, Article and breadcrumbs.', 'featherweight-seo' ) ),
+			'ai'          => array( __( 'AI visibility', 'featherweight-seo' ), __( 'Serves /llms.txt and lets you block AI crawlers in robots.txt.', 'featherweight-seo' ) ),
+			'redirects'   => array( __( 'Redirects', 'featherweight-seo' ), __( '301, 302, 307 and 410 redirects, a 404 log and automatic redirects when a URL changes. Checked only on 404 pages.', 'featherweight-seo' ) ),
+			'links'       => array( __( 'Internal links', 'featherweight-seo' ), __( 'Suggests related posts to link to while you edit. Runs only in the editor.', 'featherweight-seo' ) ),
+			'import'      => array( __( 'Import', 'featherweight-seo' ), __( 'Import from Yoast SEO, Rank Math, All in One SEO and SEOPress (Tools → Import SEO data, or WP-CLI).', 'featherweight-seo' ) ),
+			'analysis'    => array( __( 'Page analysis', 'featherweight-seo' ), __( 'Checks the focus keyword, headings, text length, image alt texts and links while you edit. Runs only in the editor.', 'featherweight-seo' ) ),
+			'breadcrumbs' => array( __( 'Breadcrumbs', 'featherweight-seo' ), __( 'A breadcrumbs block, the [fwseo_breadcrumbs] shortcode and a template function. Loads nothing until you place one.', 'featherweight-seo' ) ),
+			'languages'   => array( __( 'Multilingual', 'featherweight-seo' ), __( 'Works with Polylang and WPML: clean hreflang links, og:locale:alternate and translatable settings. Does nothing on single-language sites.', 'featherweight-seo' ) ),
 		);
 	}
 
@@ -96,7 +97,7 @@ final class SettingsPage {
 			$out['modules'][ $id ] = ! empty( $input['modules'][ $id ] );
 		}
 
-		foreach ( array( 'separator', 'title_home', 'title_singular', 'title_archive', 'title_search', 'title_404', 'twitter_site', 'knowledge_name' ) as $key ) {
+		foreach ( array( 'separator', 'title_home', 'title_singular', 'title_archive', 'title_search', 'title_404', 'twitter_site', 'knowledge_name', 'breadcrumbs_separator', 'breadcrumbs_home' ) as $key ) {
 			$out[ $key ] = sanitize_text_field( (string) ( $input[ $key ] ?? '' ) );
 		}
 		if ( '' === $out['separator'] ) {
@@ -108,7 +109,7 @@ final class SettingsPage {
 		foreach ( array( 'og_default_image', 'knowledge_logo' ) as $key ) {
 			$out[ $key ] = esc_url_raw( (string) ( $input[ $key ] ?? '' ) );
 		}
-		foreach ( array( 'noindex_date', 'noindex_author', 'sitemap_users', 'llms_enabled', 'log_404', 'redirect_slugs' ) as $key ) {
+		foreach ( array( 'noindex_date', 'noindex_author', 'sitemap_users', 'llms_enabled', 'log_404', 'redirect_slugs', 'breadcrumbs_current' ) as $key ) {
 			$out[ $key ] = ! empty( $input[ $key ] );
 		}
 
@@ -247,6 +248,21 @@ final class SettingsPage {
 							<p class="description"><?php esc_html_e( 'One rule per line: days (Mo Tu We Th Fr Sa Su, ranges like Mo-Fr or lists like Mo,We) and hours. Days not listed are treated as closed.', 'featherweight-seo' ); ?></p>
 						</td>
 					</tr>
+				</table>
+
+				<h2><?php esc_html_e( 'Breadcrumbs', 'featherweight-seo' ); ?></h2>
+				<p>
+					<?php
+					/* translators: 1: shortcode, 2: PHP code. */
+					printf( esc_html__( 'Add the "SEO Breadcrumbs" block to a template or page, use the shortcode %1$s, or call %2$s in a classic theme.', 'featherweight-seo' ), '<code>[fwseo_breadcrumbs]</code>', '<code>fwseo_breadcrumbs();</code>' );
+					?>
+				</p>
+				<table class="form-table" role="presentation">
+					<?php
+					$this->text( 'breadcrumbs_separator', __( 'Separator', 'featherweight-seo' ), $o, 'small-text' );
+					$this->text( 'breadcrumbs_home', __( 'Name of the home page', 'featherweight-seo' ), $o, 'regular-text', 'text', __( 'Home', 'featherweight-seo' ) );
+					$this->checkbox( 'breadcrumbs_current', __( 'Current page', 'featherweight-seo' ), __( 'Show the current page at the end', 'featherweight-seo' ), $o );
+					?>
 				</table>
 
 				<h2><?php esc_html_e( 'Sitemaps', 'featherweight-seo' ); ?></h2>
