@@ -64,46 +64,46 @@
 			null,
 			el(
 				Panel,
-				{ name: 'fwseo', title: __( 'SEO', 'featherweight-seo' ) },
+				{ name: 'fwseo', title: __( 'SEO', 'calmora-seo' ) },
 				el(
 					'div',
 					{ style: { display: 'grid', gap: '16px' } },
-					input( TextControl, 'title', __( 'SEO title', 'featherweight-seo' ), {
-						help: __( 'Leave empty to use the template from settings', 'featherweight-seo' ),
+					input( TextControl, 'title', __( 'SEO title', 'calmora-seo' ), {
+						help: __( 'Leave empty to use the template from settings', 'calmora-seo' ),
 					} ),
-					input( TextareaControl, 'description', __( 'Meta description', 'featherweight-seo' ), {
-						placeholder: __( 'Leave empty to use the excerpt', 'featherweight-seo' ),
-						help: __( 'Around 120–155 characters works best.', 'featherweight-seo' ),
+					input( TextareaControl, 'description', __( 'Meta description', 'calmora-seo' ), {
+						placeholder: __( 'Leave empty to use the excerpt', 'calmora-seo' ),
+						help: __( 'Around 120–155 characters works best.', 'calmora-seo' ),
 					} ),
-					input( TextControl, 'canonical', __( 'Canonical URL', 'featherweight-seo' ), {
+					input( TextControl, 'canonical', __( 'Canonical URL', 'calmora-seo' ), {
 						type: 'url',
 						placeholder: link || '',
 					} ),
 					checkbox(
 						'noindex',
-						__( 'Hide from search engines (noindex)', 'featherweight-seo' ),
-						__( 'Also removes it from sitemaps and llms.txt', 'featherweight-seo' )
+						__( 'Hide from search engines (noindex)', 'calmora-seo' ),
+						__( 'Also removes it from sitemaps and llms.txt', 'calmora-seo' )
 					),
-					checkbox( 'nofollow', __( 'Ask search engines not to follow links on this page (nofollow)', 'featherweight-seo' ) ),
+					checkbox( 'nofollow', __( 'Ask search engines not to follow links on this page (nofollow)', 'calmora-seo' ) ),
 					...extra
 				)
 			),
 			el(
 				Panel,
-				{ name: 'fwseo-social', title: __( 'Social sharing (Open Graph)', 'featherweight-seo' ) },
+				{ name: 'fwseo-social', title: __( 'Social sharing (Open Graph)', 'calmora-seo' ) },
 				el(
 					'div',
 					{ style: { display: 'grid', gap: '16px' } },
-					input( TextControl, 'og_title', __( 'Title for Facebook, Telegram, Viber and others', 'featherweight-seo' ), {
-						placeholder: __( 'Leave empty to use the SEO title', 'featherweight-seo' ),
+					input( TextControl, 'og_title', __( 'Title for Facebook, Telegram, Viber and others', 'calmora-seo' ), {
+						placeholder: __( 'Leave empty to use the SEO title', 'calmora-seo' ),
 					} ),
-					input( TextareaControl, 'og_description', __( 'Description for sharing', 'featherweight-seo' ), {
-						placeholder: __( 'Leave empty to use the meta description', 'featherweight-seo' ),
+					input( TextareaControl, 'og_description', __( 'Description for sharing', 'calmora-seo' ), {
+						placeholder: __( 'Leave empty to use the meta description', 'calmora-seo' ),
 					} ),
-					input( TextControl, 'og_image', __( 'Image URL for sharing', 'featherweight-seo' ), {
+					input( TextControl, 'og_image', __( 'Image URL for sharing', 'calmora-seo' ), {
 						type: 'url',
-						placeholder: __( 'Leave empty to use the featured image', 'featherweight-seo' ),
-						help: __( 'Copy the file URL from the Media Library. 1200×630 pixels works best.', 'featherweight-seo' ),
+						placeholder: __( 'Leave empty to use the featured image', 'calmora-seo' ),
+						help: __( 'Copy the file URL from the Media Library. 1200×630 pixels works best.', 'calmora-seo' ),
 					} )
 				)
 			)

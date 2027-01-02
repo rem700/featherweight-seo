@@ -1,17 +1,17 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\Admin\BlockEditor;
-use Featherweight\SEO\Fields;
-use Featherweight\SEO\Modules\AiVisibility\AiVisibilityModule;
-use Featherweight\SEO\Modules\Import\Runner;
-use Featherweight\SEO\Modules\Import\Sources\Registry;
-use Featherweight\SEO\Modules\Redirects\Store;
-use Featherweight\SEO\Options;
-use Featherweight\SEO\PostMeta;
-use Featherweight\SEO\TermMeta;
+use Calmora\SEO\Admin\BlockEditor;
+use Calmora\SEO\Fields;
+use Calmora\SEO\Modules\AiVisibility\AiVisibilityModule;
+use Calmora\SEO\Modules\Import\Runner;
+use Calmora\SEO\Modules\Import\Sources\Registry;
+use Calmora\SEO\Modules\Redirects\Store;
+use Calmora\SEO\Options;
+use Calmora\SEO\PostMeta;
+use Calmora\SEO\TermMeta;
 
 test( 'Head tags of a post with its own SEO fields', function () {
 	$id = fwseo_post();

@@ -3,14 +3,14 @@
  * Turns the attributes of SEO Schema blocks into Schema.org nodes.
  * Pure functions, unit-tested.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\SchemaBlocks;
+namespace Calmora\SEO\Modules\SchemaBlocks;
 
-use Featherweight\SEO\Support\Text;
+use Calmora\SEO\Support\Text;
 
 defined( 'ABSPATH' ) || exit;
 

@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
-<ruleset name="Featherweight SEO">
-	<description>WordPress Coding Standards for Featherweight SEO.</description>
+<ruleset name="Calmora SEO">
+	<description>WordPress Coding Standards for Calmora SEO.</description>
 
-	<file>featherweight-seo.php</file>
+	<file>calmora-seo.php</file>
 	<file>uninstall.php</file>
 	<file>src</file>
 
@@ -30,7 +30,7 @@
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
-				<element value="featherweight-seo"/>
+				<element value="calmora-seo"/>
 			</property>
 		</properties>
 	</rule>
@@ -38,7 +38,7 @@
 		<properties>
 			<property name="prefixes" type="array">
 				<element value="fwseo"/>
-				<element value="Featherweight\SEO"/>
+				<element value="Calmora\SEO"/>
 			</property>
 		</properties>
 	</rule>

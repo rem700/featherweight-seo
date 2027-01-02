@@ -2,14 +2,14 @@
 /**
  * Yoast SEO (free and Premium redirects).
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Import\Sources;
+namespace Calmora\SEO\Modules\Import\Sources;
 
-use Featherweight\SEO\Modules\Import\Variables;
+use Calmora\SEO\Modules\Import\Variables;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -86,8 +86,8 @@ final class Yoast extends MetaSource {
 		foreach ( $ids as $id ) {
 			$f          = $all[ $id ] ?? array();
 			$out[ $id ] = array(
-				'title'       => \Featherweight\SEO\Modules\Import\Variables::convert( (string) ( $f['wpseo_title'] ?? '' ), 'yoast' ),
-				'description' => \Featherweight\SEO\Modules\Import\Variables::convert( (string) ( $f['wpseo_desc'] ?? '' ), 'yoast' ),
+				'title'       => \Calmora\SEO\Modules\Import\Variables::convert( (string) ( $f['wpseo_title'] ?? '' ), 'yoast' ),
+				'description' => \Calmora\SEO\Modules\Import\Variables::convert( (string) ( $f['wpseo_desc'] ?? '' ), 'yoast' ),
 				'canonical'   => trim( (string) ( $f['wpseo_canonical'] ?? '' ) ),
 				'noindex'     => 'noindex' === ( $f['wpseo_noindex'] ?? '' ),
 				'nofollow'    => false,

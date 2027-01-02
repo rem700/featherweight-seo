@@ -1,9 +1,9 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\PostMeta;
+use Calmora\SEO\PostMeta;
 
 test( 'Page analysis over REST', function () {
 	$word = 'zebra' . strtolower( wp_generate_password( 6, false ) );

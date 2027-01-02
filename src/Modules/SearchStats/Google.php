@@ -2,12 +2,12 @@
 /**
  * Search Console through the site owner's own OAuth client. Read-only access.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\SearchStats;
+namespace Calmora\SEO\Modules\SearchStats;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -54,13 +54,13 @@ final class Google {
 			)
 		);
 		if ( empty( $tokens['refresh_token'] ) ) {
-			throw new \RuntimeException( esc_html__( 'Google did not give lasting access. Try to connect again.', 'featherweight-seo' ) );
+			throw new \RuntimeException( esc_html__( 'Google did not give lasting access. Try to connect again.', 'calmora-seo' ) );
 		}
 		$sites    = Http::json( self::API, self::bearer( (string) $tokens['access_token'] ) );
 		$verified = array_filter( (array) ( $sites['siteEntry'] ?? array() ), static fn( $s ): bool => is_array( $s ) && 'siteUnverifiedUser' !== ( $s['permissionLevel'] ?? '' ) );
 		$property = Rows::property( array_map( 'strval', array_column( $verified, 'siteUrl' ) ), home_url( '/' ) );
 		if ( '' === $property ) {
-			throw new \RuntimeException( esc_html__( 'This Google account has no verified Search Console property for this site.', 'featherweight-seo' ) );
+			throw new \RuntimeException( esc_html__( 'This Google account has no verified Search Console property for this site.', 'calmora-seo' ) );
 		}
 		$this->accounts->save(
 			array(
@@ -131,7 +131,7 @@ final class Google {
 			)
 		);
 		if ( empty( $tokens['access_token'] ) ) {
-			throw new \RuntimeException( esc_html__( 'Google did not give access.', 'featherweight-seo' ) );
+			throw new \RuntimeException( esc_html__( 'Google did not give access.', 'calmora-seo' ) );
 		}
 		return $tokens;
 	}

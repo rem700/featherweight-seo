@@ -7,19 +7,19 @@
  * makes sure translated settings are read in the visitor's language.
  * Settings are translated through wpml-config.xml, which both plugins read.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Languages;
+namespace Calmora\SEO\Modules\Languages;
 
-use Featherweight\SEO\Modules\Module;
-use Featherweight\SEO\Options;
-use Featherweight\SEO\PostMeta;
-use Featherweight\SEO\Support\Context;
-use Featherweight\SEO\Support\CurrentContext;
-use Featherweight\SEO\Support\PageType;
+use Calmora\SEO\Modules\Module;
+use Calmora\SEO\Options;
+use Calmora\SEO\PostMeta;
+use Calmora\SEO\Support\Context;
+use Calmora\SEO\Support\CurrentContext;
+use Calmora\SEO\Support\PageType;
 
 defined( 'ABSPATH' ) || exit;
 

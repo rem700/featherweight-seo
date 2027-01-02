@@ -13,7 +13,7 @@
 			return el(
 				'div',
 				wp.blockEditor.useBlockProps(),
-				[ __( 'Home', 'featherweight-seo' ), __( 'Section', 'featherweight-seo' ), __( 'Current page', 'featherweight-seo' ) ].join( ' / ' )
+				[ __( 'Home', 'calmora-seo' ), __( 'Section', 'calmora-seo' ), __( 'Current page', 'calmora-seo' ) ].join( ' / ' )
 			);
 		},
 		save: function () {

@@ -5,17 +5,17 @@
  * A sidebar panel in the block editor (assets/links.js), a meta box in the
  * classic editor. Nothing is loaded on the front end.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Links;
+namespace Calmora\SEO\Modules\Links;
 
-use Featherweight\SEO\Admin\BlockEditor;
-use Featherweight\SEO\Modules\Module;
-use Featherweight\SEO\PostMeta;
-use Featherweight\SEO\Support\Text;
+use Calmora\SEO\Admin\BlockEditor;
+use Calmora\SEO\Modules\Module;
+use Calmora\SEO\PostMeta;
+use Calmora\SEO\Support\Text;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -73,28 +73,28 @@ final class LinksModule implements Module {
 	public function add_box(): void {
 		foreach ( get_post_types( array( 'public' => true ) ) as $post_type ) {
 			if ( 'attachment' !== $post_type ) {
-				add_meta_box( 'fwseo-links', __( 'Internal link suggestions', 'featherweight-seo' ), array( $this, 'render' ), $post_type, 'side', 'low', BlockEditor::meta_box_args( $post_type ) );
+				add_meta_box( 'fwseo-links', __( 'Internal link suggestions', 'calmora-seo' ), array( $this, 'render' ), $post_type, 'side', 'low', BlockEditor::meta_box_args( $post_type ) );
 			}
 		}
 	}
 
 	public function render( WP_Post $post ): void {
 		if ( '' === trim( $post->post_title . $post->post_content ) ) {
-			echo '<p class="description">' . esc_html__( 'Save a draft with some text to get suggestions.', 'featherweight-seo' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'Save a draft with some text to get suggestions.', 'calmora-seo' ) . '</p>';
 			return;
 		}
 		$suggestions = $this->cached_suggestions( $post );
 		if ( ! $suggestions ) {
-			echo '<p class="description">' . esc_html__( 'No related posts found yet.', 'featherweight-seo' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'No related posts found yet.', 'calmora-seo' ) . '</p>';
 			return;
 		}
-		echo '<p class="description">' . esc_html__( 'Related posts this one does not link to yet. Based on the last saved version.', 'featherweight-seo' ) . '</p><ul>';
+		echo '<p class="description">' . esc_html__( 'Related posts this one does not link to yet. Based on the last saved version.', 'calmora-seo' ) . '</p><ul>';
 		foreach ( $suggestions as $s ) {
 			printf(
 				'<li><a href="%1$s" target="_blank" rel="noopener">%2$s</a><br /><input type="text" readonly class="widefat code" value="%1$s" aria-label="%3$s" />%4$s</li>',
 				esc_url( $s['url'] ),
 				esc_html( $s['title'] ),
-				esc_attr__( 'URL to copy', 'featherweight-seo' ),
+				esc_attr__( 'URL to copy', 'calmora-seo' ),
 				$s['matched'] ? '<small>' . esc_html( implode( ', ', $s['matched'] ) ) . '</small>' : ''
 			);
 		}

@@ -5,12 +5,12 @@
  * The panels save through the REST API together with the post. Meta boxes
  * cover the classic editor and post types the panels cannot serve.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Admin;
+namespace Calmora\SEO\Admin;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -38,7 +38,7 @@ final class BlockEditor {
 					FWSEO_VERSION,
 					true
 				);
-				wp_set_script_translations( $handle, 'featherweight-seo' );
+				wp_set_script_translations( $handle, 'calmora-seo' );
 			}
 		);
 	}

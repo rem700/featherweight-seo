@@ -2,12 +2,12 @@
 /**
  * Breadcrumb markup. Pure functions, unit-tested.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Breadcrumbs;
+namespace Calmora\SEO\Modules\Breadcrumbs;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -40,7 +40,7 @@ final class Trail {
 		return sprintf(
 			'<nav %s aria-label="%s">%s</nav>',
 			$attributes,
-			esc_attr__( 'Breadcrumbs', 'featherweight-seo' ),
+			esc_attr__( 'Breadcrumbs', 'calmora-seo' ),
 			implode( ' <span class="fwseo-breadcrumbs-sep" aria-hidden="true">' . esc_html( $separator ) . '</span> ', $items )
 		);
 	}

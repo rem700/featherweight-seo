@@ -2,17 +2,17 @@
 /**
  * Unit tests for the WordPress-independent parts of the plugin.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\Modules\AiVisibility\AiVisibilityModule;
-use Featherweight\SEO\Modules\AiVisibility\Crawlers;
-use Featherweight\SEO\Modules\AiVisibility\LlmsTxt;
-use Featherweight\SEO\Modules\Meta\MetaModule;
-use Featherweight\SEO\Modules\Schema\GraphBuilder;
-use Featherweight\SEO\Modules\Sitemap\SitemapModule;
-use Featherweight\SEO\Options;
-use Featherweight\SEO\Support\Template;
+use Calmora\SEO\Modules\AiVisibility\AiVisibilityModule;
+use Calmora\SEO\Modules\AiVisibility\Crawlers;
+use Calmora\SEO\Modules\AiVisibility\LlmsTxt;
+use Calmora\SEO\Modules\Meta\MetaModule;
+use Calmora\SEO\Modules\Schema\GraphBuilder;
+use Calmora\SEO\Modules\Sitemap\SitemapModule;
+use Calmora\SEO\Options;
+use Calmora\SEO\Support\Template;
 
 test( 'Template renders variables and separator', function () {
 	$vars = array( 'title' => 'Hello', 'sitename' => 'Site', 'sep' => '–' );
@@ -173,7 +173,7 @@ test( 'Sitemap lastmod format', function () {
 test( 'AI crawler robots rules', function () {
 	T::eq( '', Crawlers::robots_rules( array() ), 'nothing blocked' );
 	T::eq( '', Crawlers::robots_rules( array( 'NotARealBot' ) ), 'unknown ignored' );
-	T::eq( "# Featherweight SEO: AI crawlers\nUser-agent: GPTBot\nUser-agent: CCBot\nDisallow: /\n", Crawlers::robots_rules( array( 'CCBot', 'GPTBot' ) ) );
+	T::eq( "# Calmora SEO: AI crawlers\nUser-agent: GPTBot\nUser-agent: CCBot\nDisallow: /\n", Crawlers::robots_rules( array( 'CCBot', 'GPTBot' ) ) );
 } );
 
 test( 'llms.txt request detection', function () {

@@ -1,9 +1,9 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\Modules\Redirects\Path;
+use Calmora\SEO\Modules\Redirects\Path;
 
 test( 'Redirect path normalisation', function () {
 	T::eq( '/old-post', Path::normalize( 'https://example.com/Old-Post/?utm=1#x' ) );

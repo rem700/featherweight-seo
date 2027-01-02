@@ -1,4 +1,4 @@
-# Featherweight SEO
+# Calmora SEO
 
 A lightweight, modular SEO plugin for WordPress. Completely free: no Pro version, no plans, no ads in the dashboard.
 
@@ -49,7 +49,7 @@ Modules added from outside through `fwseo_modules` can register a service on `fw
 | `search_stats` | Tools → Search performance: clicks, impressions, click rate and position per page for the last 28 days, from Search Console (own OAuth client, read-only) and Bing Webmaster Tools (own API key). Off by default. Secrets can live in `wp-config.php`: `FWSEO_GOOGLE_CLIENT_ID`, `FWSEO_GOOGLE_CLIENT_SECRET`, `FWSEO_BING_API_KEY` |
 | `links` | Internal link suggestions in the post editor (rule-based, editor only) |
 
-Settings: **Settings → Featherweight SEO**. Per-post fields: the **SEO** panel in the editor sidebar (a box below the editor in the classic editor). Category, tag and custom taxonomy fields: the **SEO** section on the term edit screen.
+Settings: **Settings → Calmora SEO**. Per-post fields: the **SEO** panel in the editor sidebar (a box below the editor in the classic editor). Category, tag and custom taxonomy fields: the **SEO** section on the term edit screen.
 
 ## Extending
 
@@ -78,7 +78,7 @@ The WordPress.org listing text is `readme.txt`. Directory assets (icon, banner, 
 Build the plugin zip from a clean checkout; development files are left out through `.gitattributes`:
 
 ```sh
-git archive --format=zip --prefix=featherweight-seo/ -o featherweight-seo.zip HEAD
+git archive --format=zip --prefix=calmora-seo/ -o calmora-seo.zip HEAD
 ```
 
-CI runs the official Plugin Check on this archive. Before a release, bump the version in `featherweight-seo.php` (header and `FWSEO_VERSION`) and `Stable tag` in `readme.txt`, and add a changelog entry.
+CI runs the official Plugin Check on this archive. Before a release, bump the version in `calmora-seo.php` (header and `FWSEO_VERSION`) and `Stable tag` in `readme.txt`, and add a changelog entry.

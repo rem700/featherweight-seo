@@ -3,12 +3,12 @@
  * Image sitemap XML. WordPress sitemaps cannot carry image entries, so this
  * is a separate file. Pure functions, unit-tested.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Images;
+namespace Calmora\SEO\Modules\Images;
 
 defined( 'ABSPATH' ) || exit;
 

@@ -1,12 +1,12 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\Modules\SearchStats\Accounts;
-use Featherweight\SEO\Modules\SearchStats\Google;
-use Featherweight\SEO\Modules\SearchStats\Report;
-use Featherweight\SEO\Modules\SearchStats\SearchStatsPage;
+use Calmora\SEO\Modules\SearchStats\Accounts;
+use Calmora\SEO\Modules\SearchStats\Google;
+use Calmora\SEO\Modules\SearchStats\Report;
+use Calmora\SEO\Modules\SearchStats\SearchStatsPage;
 
 test( 'Search stats: connect, load, fail and disconnect', function () {
 	$accounts = new Accounts();

@@ -2,12 +2,12 @@
 /**
  * Builds an llms.txt file (https://llmstxt.org) from plain data.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\AiVisibility;
+namespace Calmora\SEO\Modules\AiVisibility;
 
 defined( 'ABSPATH' ) || exit;
 

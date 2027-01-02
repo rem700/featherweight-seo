@@ -2,19 +2,19 @@
 /**
  * Creates importers and runs whole imports.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Import;
+namespace Calmora\SEO\Modules\Import;
 
-use Featherweight\SEO\Modules\Import\Sources\Source;
-use Featherweight\SEO\Modules\Redirects\Store;
-use Featherweight\SEO\Options;
-use Featherweight\SEO\PostMeta;
-use Featherweight\SEO\Rewrites;
-use Featherweight\SEO\TermMeta;
+use Calmora\SEO\Modules\Import\Sources\Source;
+use Calmora\SEO\Modules\Redirects\Store;
+use Calmora\SEO\Options;
+use Calmora\SEO\PostMeta;
+use Calmora\SEO\Rewrites;
+use Calmora\SEO\TermMeta;
 
 defined( 'ABSPATH' ) || exit;
 

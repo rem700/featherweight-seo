@@ -3,17 +3,17 @@
  * Image SEO: fills missing alt and title attributes while a page is
  * rendered and serves an image sitemap. Stored content is never changed.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Images;
+namespace Calmora\SEO\Modules\Images;
 
-use Featherweight\SEO\Modules\Module;
-use Featherweight\SEO\Options;
-use Featherweight\SEO\PostMeta;
-use Featherweight\SEO\Support\Text;
+use Calmora\SEO\Modules\Module;
+use Calmora\SEO\Options;
+use Calmora\SEO\PostMeta;
+use Calmora\SEO\Support\Text;
 use WP_Post;
 use WP_Query;
 

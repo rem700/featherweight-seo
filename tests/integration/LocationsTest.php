@@ -1,9 +1,9 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\Modules\Locations\LocationStore;
+use Calmora\SEO\Modules\Locations\LocationStore;
 
 test( 'Locations on their own page and on a page that lists them', function () {
 	$store = fwseo_service( LocationStore::class );
@@ -28,7 +28,16 @@ test( 'Locations on their own page and on a page that lists them', function () {
 	T::true( str_contains( $html, 'Mon–Fri 09:00–18:00' ), 'hours' );
 	T::true( ! str_contains( do_shortcode( '[fwseo_locations id="' . $b . '" map="no"]' ), 'iframe' ), 'no map' );
 	T::eq( '', do_shortcode( '[fwseo_locations id="' . $page . '"]' ), 'not a location' );
+	global $wpdb;
+	$plain = get_post( fwseo_post( array( 'post_type' => 'page' ) ) );
+	get_post_meta( $plain->ID );
+	$before = $wpdb->num_queries;
+	T::eq( array(), $store->for_page( $plain->ID ) );
+	T::eq( $before, $wpdb->num_queries, 'no query on pages without locations' );
+	$store->save( $a, $store->get( $a ), $list );
+	T::eq( array( array(), array( $a ) ), array( $store->for_page( $page ), array_column( $store->for_page( $list ), 'ID' ) ), 'moved to another page' );
 	wp_delete_post( $a, true );
+	T::eq( array(), $store->for_page( $list ), 'deleted location' );
 	wp_delete_post( $b, true );
 } );
 
@@ -38,7 +47,7 @@ test( 'Location form saves with a valid nonce', function () {
 	$user  = get_current_user_id();
 	$admin = get_users( array( 'role' => 'administrator', 'number' => 1 ) )[0];
 	wp_set_current_user( $admin->ID );
-	$editor = new Featherweight\SEO\Modules\Locations\LocationEditor( $store );
+	$editor = new Calmora\SEO\Modules\Locations\LocationEditor( $store );
 	ob_start();
 	$editor->render( get_post( $id ) );
 	preg_match( '/name="(\w+)" value="(\w+)"/', ob_get_clean(), $m );

@@ -7,7 +7,7 @@
 	"icon": "editor-code",
 	"description": "FAQ, how-to, event, person, organization or article type with Schema.org structured data.",
 	"keywords": [ "schema", "structured data", "faq", "howto", "event" ],
-	"textdomain": "featherweight-seo",
+	"textdomain": "calmora-seo",
 	"attributes": {
 		"type": {
 			"type": "string",

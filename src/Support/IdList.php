@@ -6,12 +6,12 @@
  * memory and are written once, so a bulk import that touches thousands
  * of objects does one option write instead of one per object.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Support;
+namespace Calmora\SEO\Support;
 
 defined( 'ABSPATH' ) || exit;
 

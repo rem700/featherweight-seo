@@ -3,7 +3,7 @@
  * Removes all plugin data when the plugin is deleted from the Plugins screen.
  * On multisite every site of the network is cleaned, not only the current one.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
@@ -20,6 +20,7 @@ function fwseo_uninstall_site(): void {
 	foreach ( $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'fwseo_location'" ) as $location ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The post type is not registered here.
 		wp_delete_post( (int) $location, true );
 	}
+	delete_post_meta_by_key( '_fwseo_page_location' );
 	delete_post_meta_by_key( '_fwseo' );
 	delete_metadata( 'term', 0, '_fwseo', '', true );
 	wp_clear_scheduled_hook( 'fwseo_prune_404' );

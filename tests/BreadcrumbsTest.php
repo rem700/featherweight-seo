@@ -1,10 +1,10 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\Modules\Breadcrumbs\Trail;
-use Featherweight\SEO\Modules\Schema\GraphBuilder;
+use Calmora\SEO\Modules\Breadcrumbs\Trail;
+use Calmora\SEO\Modules\Schema\GraphBuilder;
 
 test( 'Breadcrumb markup escapes names and marks the current page', function () {
 	$crumbs = array(

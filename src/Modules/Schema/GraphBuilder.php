@@ -5,12 +5,12 @@
  * No WordPress calls here: SchemaModule gathers the data, this class only
  * shapes it, which keeps it fast and unit-testable.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Schema;
+namespace Calmora\SEO\Modules\Schema;
 
 defined( 'ABSPATH' ) || exit;
 

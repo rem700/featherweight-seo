@@ -2,12 +2,12 @@
 /**
  * Fetches both sources and keeps the last result.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\SearchStats;
+namespace Calmora\SEO\Modules\SearchStats;
 
 defined( 'ABSPATH' ) || exit;
 

@@ -2,14 +2,14 @@
 /**
  * SEO fields on the term edit screen of every public taxonomy. No JavaScript.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Admin;
+namespace Calmora\SEO\Admin;
 
-use Featherweight\SEO\TermMeta;
+use Calmora\SEO\TermMeta;
 use WP_Term;
 
 defined( 'ABSPATH' ) || exit;
@@ -40,24 +40,24 @@ final class TermFields {
 		$link = get_term_link( $term );
 		wp_nonce_field( self::NONCE, self::NONCE );
 		?>
-		<tr class="form-field"><th colspan="2"><h2><?php esc_html_e( 'SEO', 'featherweight-seo' ); ?></h2></th></tr>
+		<tr class="form-field"><th colspan="2"><h2><?php esc_html_e( 'SEO', 'calmora-seo' ); ?></h2></th></tr>
 		<tr class="form-field">
-			<th scope="row"><label for="fwseo-title"><?php esc_html_e( 'SEO title', 'featherweight-seo' ); ?></label></th>
-			<td><input type="text" id="fwseo-title" name="fwseo[title]" value="<?php echo esc_attr( (string) $m['title'] ); ?>" placeholder="<?php esc_attr_e( 'Leave empty to use the archive template from settings', 'featherweight-seo' ); ?>" /></td>
+			<th scope="row"><label for="fwseo-title"><?php esc_html_e( 'SEO title', 'calmora-seo' ); ?></label></th>
+			<td><input type="text" id="fwseo-title" name="fwseo[title]" value="<?php echo esc_attr( (string) $m['title'] ); ?>" placeholder="<?php esc_attr_e( 'Leave empty to use the archive template from settings', 'calmora-seo' ); ?>" /></td>
 		</tr>
 		<tr class="form-field">
-			<th scope="row"><label for="fwseo-description"><?php esc_html_e( 'Meta description', 'featherweight-seo' ); ?></label></th>
-			<td><textarea id="fwseo-description" name="fwseo[description]" rows="2" placeholder="<?php esc_attr_e( 'Leave empty to use the term description', 'featherweight-seo' ); ?>"><?php echo esc_textarea( (string) $m['description'] ); ?></textarea></td>
+			<th scope="row"><label for="fwseo-description"><?php esc_html_e( 'Meta description', 'calmora-seo' ); ?></label></th>
+			<td><textarea id="fwseo-description" name="fwseo[description]" rows="2" placeholder="<?php esc_attr_e( 'Leave empty to use the term description', 'calmora-seo' ); ?>"><?php echo esc_textarea( (string) $m['description'] ); ?></textarea></td>
 		</tr>
 		<tr class="form-field">
-			<th scope="row"><label for="fwseo-canonical"><?php esc_html_e( 'Canonical URL', 'featherweight-seo' ); ?></label></th>
+			<th scope="row"><label for="fwseo-canonical"><?php esc_html_e( 'Canonical URL', 'calmora-seo' ); ?></label></th>
 			<td><input type="url" id="fwseo-canonical" name="fwseo[canonical]" value="<?php echo esc_attr( (string) $m['canonical'] ); ?>" placeholder="<?php echo esc_attr( is_string( $link ) ? $link : '' ); ?>" /></td>
 		</tr>
 		<tr>
-			<th scope="row"><?php esc_html_e( 'Search engines', 'featherweight-seo' ); ?></th>
+			<th scope="row"><?php esc_html_e( 'Search engines', 'calmora-seo' ); ?></th>
 			<td>
-				<label><input type="checkbox" name="fwseo[noindex]" value="1" <?php checked( ! empty( $m['noindex'] ) ); ?> /> <?php esc_html_e( 'Hide this archive from search engines (noindex); also removes it from sitemaps', 'featherweight-seo' ); ?></label><br />
-				<label><input type="checkbox" name="fwseo[nofollow]" value="1" <?php checked( ! empty( $m['nofollow'] ) ); ?> /> <?php esc_html_e( 'Ask search engines not to follow links (nofollow)', 'featherweight-seo' ); ?></label>
+				<label><input type="checkbox" name="fwseo[noindex]" value="1" <?php checked( ! empty( $m['noindex'] ) ); ?> /> <?php esc_html_e( 'Hide this archive from search engines (noindex); also removes it from sitemaps', 'calmora-seo' ); ?></label><br />
+				<label><input type="checkbox" name="fwseo[nofollow]" value="1" <?php checked( ! empty( $m['nofollow'] ) ); ?> /> <?php esc_html_e( 'Ask search engines not to follow links (nofollow)', 'calmora-seo' ); ?></label>
 			</td>
 		</tr>
 		<?php

@@ -1,9 +1,9 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\Modules\Locations\Location;
+use Calmora\SEO\Modules\Locations\Location;
 
 test( 'Location address, map and directions', function () {
 	$data = array( 'street' => 'Fő utca 1', 'postal' => '1011', 'city' => 'Budapest', 'region' => '', 'country' => 'hu', 'lat' => '47,5', 'lng' => '19.04' );

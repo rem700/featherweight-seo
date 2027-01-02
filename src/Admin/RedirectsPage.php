@@ -2,16 +2,16 @@
 /**
  * Tools → Redirects: manage redirects and review the 404 log. No JavaScript.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Admin;
+namespace Calmora\SEO\Admin;
 
-use Featherweight\SEO\Modules\Redirects\Path;
-use Featherweight\SEO\Modules\Redirects\RedirectsModule;
-use Featherweight\SEO\Modules\Redirects\Store;
+use Calmora\SEO\Modules\Redirects\Path;
+use Calmora\SEO\Modules\Redirects\RedirectsModule;
+use Calmora\SEO\Modules\Redirects\Store;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -31,8 +31,8 @@ final class RedirectsPage {
 
 	public function menu(): void {
 		add_management_page(
-			__( 'Redirects', 'featherweight-seo' ),
-			__( 'Redirects', 'featherweight-seo' ),
+			__( 'Redirects', 'calmora-seo' ),
+			__( 'Redirects', 'calmora-seo' ),
 			'manage_options',
 			self::SLUG,
 			array( $this, 'render' )
@@ -48,7 +48,7 @@ final class RedirectsPage {
 
 	private function guard(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'featherweight-seo' ), 403 );
+			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'calmora-seo' ), 403 );
 		}
 		$this->store->maybe_install();
 	}
@@ -112,22 +112,22 @@ final class RedirectsPage {
 		$msg      = isset( $_GET['fwseo_msg'] ) ? sanitize_key( $_GET['fwseo_msg'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$prefill  = isset( $_GET['source'] ) ? sanitize_text_field( wp_unslash( $_GET['source'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$messages = array(
-			'saved'   => array( 'success', __( 'Redirect saved.', 'featherweight-seo' ) ),
-			'deleted' => array( 'success', __( 'Redirect deleted.', 'featherweight-seo' ) ),
-			'cleared' => array( 'success', __( '404 log cleared.', 'featherweight-seo' ) ),
-			'source'  => array( 'error', __( 'Enter the old URL or path. The home page cannot be redirected here.', 'featherweight-seo' ) ),
-			'target'  => array( 'error', __( 'Enter where the redirect should go.', 'featherweight-seo' ) ),
-			'loop'    => array( 'error', __( 'The target is the same as the source, which would loop.', 'featherweight-seo' ) ),
+			'saved'   => array( 'success', __( 'Redirect saved.', 'calmora-seo' ) ),
+			'deleted' => array( 'success', __( 'Redirect deleted.', 'calmora-seo' ) ),
+			'cleared' => array( 'success', __( '404 log cleared.', 'calmora-seo' ) ),
+			'source'  => array( 'error', __( 'Enter the old URL or path. The home page cannot be redirected here.', 'calmora-seo' ) ),
+			'target'  => array( 'error', __( 'Enter where the redirect should go.', 'calmora-seo' ) ),
+			'loop'    => array( 'error', __( 'The target is the same as the source, which would loop.', 'calmora-seo' ) ),
 		);
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Redirects', 'featherweight-seo' ); ?></h1>
+			<h1><?php esc_html_e( 'Redirects', 'calmora-seo' ); ?></h1>
 			<?php if ( isset( $messages[ $msg ] ) ) : ?>
 				<div class="notice notice-<?php echo esc_attr( $messages[ $msg ][0] ); ?> is-dismissible"><p><?php echo esc_html( $messages[ $msg ][1] ); ?></p></div>
 			<?php endif; ?>
 			<nav class="nav-tab-wrapper">
-				<a href="<?php echo esc_url( self::page_url() ); ?>" class="nav-tab <?php echo 'redirects' === $tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Redirects', 'featherweight-seo' ); ?></a>
-				<a href="<?php echo esc_url( self::page_url( array( 'tab' => 'log' ) ) ); ?>" class="nav-tab <?php echo 'log' === $tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( '404 log', 'featherweight-seo' ); ?></a>
+				<a href="<?php echo esc_url( self::page_url() ); ?>" class="nav-tab <?php echo 'redirects' === $tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Redirects', 'calmora-seo' ); ?></a>
+				<a href="<?php echo esc_url( self::page_url( array( 'tab' => 'log' ) ) ); ?>" class="nav-tab <?php echo 'log' === $tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( '404 log', 'calmora-seo' ); ?></a>
 			</nav>
 			<?php
 			if ( 'log' === $tab ) {
@@ -142,43 +142,43 @@ final class RedirectsPage {
 
 	private function render_redirects( string $prefill ): void {
 		?>
-		<h2><?php esc_html_e( 'Add redirect', 'featherweight-seo' ); ?></h2>
-		<p class="description"><?php esc_html_e( 'Redirects apply only to URLs that would otherwise return 404, so they never slow down existing pages. Saving a source that already exists replaces it.', 'featherweight-seo' ); ?></p>
+		<h2><?php esc_html_e( 'Add redirect', 'calmora-seo' ); ?></h2>
+		<p class="description"><?php esc_html_e( 'Redirects apply only to URLs that would otherwise return 404, so they never slow down existing pages. Saving a source that already exists replaces it.', 'calmora-seo' ); ?></p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="fwseo_redirect_save" />
 			<?php wp_nonce_field( 'fwseo_redirect_save' ); ?>
 			<table class="form-table" role="presentation">
 				<tr>
-					<th scope="row"><label for="fwseo-source"><?php esc_html_e( 'Old URL or path', 'featherweight-seo' ); ?></label></th>
+					<th scope="row"><label for="fwseo-source"><?php esc_html_e( 'Old URL or path', 'calmora-seo' ); ?></label></th>
 					<td><input type="text" id="fwseo-source" name="source" class="large-text" value="<?php echo esc_attr( $prefill ); ?>" placeholder="/old-page" required /></td>
 				</tr>
 				<tr>
-					<th scope="row"><label for="fwseo-target"><?php esc_html_e( 'New URL or path', 'featherweight-seo' ); ?></label></th>
+					<th scope="row"><label for="fwseo-target"><?php esc_html_e( 'New URL or path', 'calmora-seo' ); ?></label></th>
 					<td><input type="text" id="fwseo-target" name="target" class="large-text" placeholder="/new-page" /></td>
 				</tr>
 				<tr>
-					<th scope="row"><label for="fwseo-code"><?php esc_html_e( 'Type', 'featherweight-seo' ); ?></label></th>
+					<th scope="row"><label for="fwseo-code"><?php esc_html_e( 'Type', 'calmora-seo' ); ?></label></th>
 					<td>
 						<select id="fwseo-code" name="code">
-							<option value="301"><?php esc_html_e( '301 Moved permanently', 'featherweight-seo' ); ?></option>
-							<option value="302"><?php esc_html_e( '302 Found (temporary)', 'featherweight-seo' ); ?></option>
-							<option value="307"><?php esc_html_e( '307 Temporary redirect', 'featherweight-seo' ); ?></option>
-							<option value="410"><?php esc_html_e( '410 Gone (no target)', 'featherweight-seo' ); ?></option>
+							<option value="301"><?php esc_html_e( '301 Moved permanently', 'calmora-seo' ); ?></option>
+							<option value="302"><?php esc_html_e( '302 Found (temporary)', 'calmora-seo' ); ?></option>
+							<option value="307"><?php esc_html_e( '307 Temporary redirect', 'calmora-seo' ); ?></option>
+							<option value="410"><?php esc_html_e( '410 Gone (no target)', 'calmora-seo' ); ?></option>
 						</select>
 					</td>
 				</tr>
 			</table>
-			<?php submit_button( __( 'Save redirect', 'featherweight-seo' ) ); ?>
+			<?php submit_button( __( 'Save redirect', 'calmora-seo' ) ); ?>
 		</form>
 
-		<h2><?php esc_html_e( 'Existing redirects', 'featherweight-seo' ); ?></h2>
+		<h2><?php esc_html_e( 'Existing redirects', 'calmora-seo' ); ?></h2>
 		<table class="widefat striped">
 			<thead><tr>
-				<th><?php esc_html_e( 'From', 'featherweight-seo' ); ?></th>
-				<th><?php esc_html_e( 'To', 'featherweight-seo' ); ?></th>
-				<th><?php esc_html_e( 'Type', 'featherweight-seo' ); ?></th>
-				<th><?php esc_html_e( 'Hits', 'featherweight-seo' ); ?></th>
-				<th><?php esc_html_e( 'Last hit (UTC)', 'featherweight-seo' ); ?></th>
+				<th><?php esc_html_e( 'From', 'calmora-seo' ); ?></th>
+				<th><?php esc_html_e( 'To', 'calmora-seo' ); ?></th>
+				<th><?php esc_html_e( 'Type', 'calmora-seo' ); ?></th>
+				<th><?php esc_html_e( 'Hits', 'calmora-seo' ); ?></th>
+				<th><?php esc_html_e( 'Last hit (UTC)', 'calmora-seo' ); ?></th>
 				<th></th>
 			</tr></thead>
 			<tbody>
@@ -186,7 +186,7 @@ final class RedirectsPage {
 			$rows = $this->store->list_redirects();
 			if ( ! $rows ) :
 				?>
-				<tr><td colspan="6"><?php esc_html_e( 'No redirects yet.', 'featherweight-seo' ); ?></td></tr>
+				<tr><td colspan="6"><?php esc_html_e( 'No redirects yet.', 'calmora-seo' ); ?></td></tr>
 				<?php
 			endif;
 			foreach ( $rows as $row ) :
@@ -207,7 +207,7 @@ final class RedirectsPage {
 					<td><?php echo esc_html( $row['code'] ); ?></td>
 					<td><?php echo esc_html( $row['hits'] ); ?></td>
 					<td><?php echo esc_html( (string) $row['last_hit'] ); ?></td>
-					<td><a href="<?php echo esc_url( $delete ); ?>"><?php esc_html_e( 'Delete', 'featherweight-seo' ); ?></a></td>
+					<td><a href="<?php echo esc_url( $delete ); ?>"><?php esc_html_e( 'Delete', 'calmora-seo' ); ?></a></td>
 				</tr>
 			<?php endforeach; ?>
 			</tbody>
@@ -222,22 +222,22 @@ final class RedirectsPage {
 			<?php
 			printf(
 				/* translators: %d: number of days. */
-				esc_html__( 'URLs that returned 404 in the last %d days, most frequent first.', 'featherweight-seo' ),
+				esc_html__( 'URLs that returned 404 in the last %d days, most frequent first.', 'calmora-seo' ),
 				(int) Store::LOG_DAYS
 			);
 			?>
 		</p>
 		<table class="widefat striped">
 			<thead><tr>
-				<th><?php esc_html_e( 'Path', 'featherweight-seo' ); ?></th>
-				<th><?php esc_html_e( 'Hits', 'featherweight-seo' ); ?></th>
-				<th><?php esc_html_e( 'Last seen (UTC)', 'featherweight-seo' ); ?></th>
-				<th><?php esc_html_e( 'Referrer', 'featherweight-seo' ); ?></th>
+				<th><?php esc_html_e( 'Path', 'calmora-seo' ); ?></th>
+				<th><?php esc_html_e( 'Hits', 'calmora-seo' ); ?></th>
+				<th><?php esc_html_e( 'Last seen (UTC)', 'calmora-seo' ); ?></th>
+				<th><?php esc_html_e( 'Referrer', 'calmora-seo' ); ?></th>
 				<th></th>
 			</tr></thead>
 			<tbody>
 			<?php if ( ! $rows ) : ?>
-				<tr><td colspan="5"><?php esc_html_e( 'No 404s recorded.', 'featherweight-seo' ); ?></td></tr>
+				<tr><td colspan="5"><?php esc_html_e( 'No 404s recorded.', 'calmora-seo' ); ?></td></tr>
 			<?php endif; ?>
 			<?php foreach ( $rows as $row ) : ?>
 				<tr>
@@ -245,7 +245,7 @@ final class RedirectsPage {
 					<td><?php echo esc_html( $row['hits'] ); ?></td>
 					<td><?php echo esc_html( $row['last_seen'] ); ?></td>
 					<td><?php echo esc_html( $row['referrer'] ); ?></td>
-					<td><a href="<?php echo esc_url( self::page_url( array( 'source' => $row['path'] ) ) ); ?>"><?php esc_html_e( 'Redirect', 'featherweight-seo' ); ?></a></td>
+					<td><a href="<?php echo esc_url( self::page_url( array( 'source' => $row['path'] ) ) ); ?>"><?php esc_html_e( 'Redirect', 'calmora-seo' ); ?></a></td>
 				</tr>
 			<?php endforeach; ?>
 			</tbody>
@@ -254,7 +254,7 @@ final class RedirectsPage {
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="fwseo_404_clear" />
 				<?php wp_nonce_field( 'fwseo_404_clear' ); ?>
-				<?php submit_button( __( 'Clear log', 'featherweight-seo' ), 'secondary' ); ?>
+				<?php submit_button( __( 'Clear log', 'calmora-seo' ), 'secondary' ); ?>
 			</form>
 		<?php endif; ?>
 		<?php

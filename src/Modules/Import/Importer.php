@@ -3,21 +3,21 @@
  * Runs an import in batches and builds a report. Works the same for a
  * dry run, which only counts what would change.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Import;
+namespace Calmora\SEO\Modules\Import;
 
-use Featherweight\SEO\Modules\Import\Sources\Source;
-use Featherweight\SEO\Modules\Redirects\Path;
-use Featherweight\SEO\Modules\Redirects\RedirectsModule;
-use Featherweight\SEO\Modules\Redirects\Store;
-use Featherweight\SEO\ObjectMeta;
-use Featherweight\SEO\Options;
-use Featherweight\SEO\PostMeta;
-use Featherweight\SEO\TermMeta;
+use Calmora\SEO\Modules\Import\Sources\Source;
+use Calmora\SEO\Modules\Redirects\Path;
+use Calmora\SEO\Modules\Redirects\RedirectsModule;
+use Calmora\SEO\Modules\Redirects\Store;
+use Calmora\SEO\ObjectMeta;
+use Calmora\SEO\Options;
+use Calmora\SEO\PostMeta;
+use Calmora\SEO\TermMeta;
 
 defined( 'ABSPATH' ) || exit;
 

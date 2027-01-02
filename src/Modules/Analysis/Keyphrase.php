@@ -6,12 +6,12 @@
  * keyword in its dictionary form, so words match on a shared stem-like
  * prefix instead of letter by letter. Pure functions, unit-tested.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Analysis;
+namespace Calmora\SEO\Modules\Analysis;
 
 defined( 'ABSPATH' ) || exit;
 

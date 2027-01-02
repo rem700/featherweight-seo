@@ -2,14 +2,14 @@
 /**
  * Locations are posts of a private post type with one meta row each.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Locations;
+namespace Calmora\SEO\Modules\Locations;
 
-use Featherweight\SEO\Modules\Schema\LocalBusiness;
+use Calmora\SEO\Modules\Schema\LocalBusiness;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,8 +19,11 @@ final class LocationStore {
 
 	public const KEY = '_fwseo_location';
 
-	/** ID of the page about this location, kept in its own row so it can be looked up. */
+	/** On the location: ID of the page about it. */
 	public const PAGE_KEY = '_fwseo_location_page';
+
+	/** On that page: IDs of its locations. WordPress loads it with the page, so a page view needs no extra query. */
+	public const LINK_KEY = '_fwseo_page_location';
 
 	private const LIMIT = 200;
 
@@ -48,8 +51,15 @@ final class LocationStore {
 			return;
 		}
 		update_post_meta( $id, self::KEY, self::sanitize( $values ) );
+		$old = $this->page_id( $id );
+		if ( $old > 0 && $old !== $page_id ) {
+			delete_post_meta( $old, self::LINK_KEY, $id );
+		}
 		if ( $page_id > 0 ) {
 			update_post_meta( $id, self::PAGE_KEY, $page_id );
+			if ( ! in_array( $id, $this->linked_ids( $page_id ), true ) ) {
+				add_post_meta( $page_id, self::LINK_KEY, $id );
+			}
 		} else {
 			delete_post_meta( $id, self::PAGE_KEY );
 		}
@@ -68,27 +78,45 @@ final class LocationStore {
 	}
 
 	/**
-	 * Published locations in menu order, then by name.
+	 * @return int[]
+	 */
+	private function linked_ids( int $page_id ): array {
+		return array_map( 'intval', (array) get_post_meta( $page_id, self::LINK_KEY, false ) );
+	}
+
+	/**
+	 * Published locations this page is about.
 	 *
-	 * @param int $page_id Only locations linked to this page; 0 for all.
 	 * @return \WP_Post[]
 	 */
-	public function all( int $page_id = 0 ): array {
-		$args = array(
-			'post_type'              => self::POST_TYPE,
-			'post_status'            => 'publish',
-			'posts_per_page'         => self::LIMIT,
-			'orderby'                => array(
-				'menu_order' => 'ASC',
-				'title'      => 'ASC',
-			),
-			'no_found_rows'          => true,
-			'update_post_term_cache' => false,
+	public function for_page( int $page_id ): array {
+		return array_values( array_filter( array_map( array( $this, 'find' ), $this->linked_ids( $page_id ) ) ) );
+	}
+
+	/** A published location, or null for anything else. */
+	public function find( int $id ): ?\WP_Post {
+		$post = $id > 0 ? get_post( $id ) : null;
+		return $post && self::POST_TYPE === $post->post_type && 'publish' === $post->post_status ? $post : null;
+	}
+
+	/**
+	 * Published locations in menu order, then by name.
+	 *
+	 * @return \WP_Post[]
+	 */
+	public function all(): array {
+		return get_posts(
+			array(
+				'post_type'              => self::POST_TYPE,
+				'post_status'            => 'publish',
+				'posts_per_page'         => self::LIMIT,
+				'orderby'                => array(
+					'menu_order' => 'ASC',
+					'title'      => 'ASC',
+				),
+				'no_found_rows'          => true,
+				'update_post_term_cache' => false,
+			)
 		);
-		if ( $page_id ) {
-			$args['meta_key']   = self::PAGE_KEY; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
-			$args['meta_value'] = (string) $page_id; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- The table of locations is tiny.
-		}
-		return get_posts( $args );
 	}
 }

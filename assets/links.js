@@ -30,19 +30,19 @@
 			return el( Spinner );
 		}
 		if ( ! items.length ) {
-			return el( 'p', null, __( 'No related posts found yet.', 'featherweight-seo' ) );
+			return el( 'p', null, __( 'No related posts found yet.', 'calmora-seo' ) );
 		}
 		return el(
 			'div',
 			{ style: { display: 'grid', gap: '16px' } },
-			el( 'p', null, __( 'Related posts this one does not link to yet. Based on the last saved version.', 'featherweight-seo' ) ),
+			el( 'p', null, __( 'Related posts this one does not link to yet. Based on the last saved version.', 'calmora-seo' ) ),
 			items.map( ( item ) =>
 				el(
 					'div',
 					{ key: item.id },
 					el( ExternalLink, { href: item.url }, item.title ),
 					el( TextControl, {
-						label: __( 'URL to copy', 'featherweight-seo' ),
+						label: __( 'URL to copy', 'calmora-seo' ),
 						hideLabelFromVision: true,
 						help: item.matched.join( ', ' ),
 						value: item.url,
@@ -60,6 +60,6 @@
 	wp.plugins.registerPlugin( 'fwseo-links', {
 		icon: null,
 		render: () =>
-			el( Panel, { name: 'fwseo-links', title: __( 'Internal link suggestions', 'featherweight-seo' ) }, el( Suggestions ) ),
+			el( Panel, { name: 'fwseo-links', title: __( 'Internal link suggestions', 'calmora-seo' ) }, el( Suggestions ) ),
 	} );
 } )( window.wp );

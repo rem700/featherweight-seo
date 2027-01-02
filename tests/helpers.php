@@ -2,7 +2,7 @@
 /**
  * Assertion helpers shared by the unit and integration tests.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 /** Tiny assertion helpers. */

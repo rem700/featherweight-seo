@@ -5,16 +5,16 @@
  * Lookups run only when WordPress has already decided the request is a
  * 404, so normal page views pay nothing.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Redirects;
+namespace Calmora\SEO\Modules\Redirects;
 
-use Featherweight\SEO\Admin\RedirectsPage;
-use Featherweight\SEO\Modules\Module;
-use Featherweight\SEO\Options;
+use Calmora\SEO\Admin\RedirectsPage;
+use Calmora\SEO\Modules\Module;
+use Calmora\SEO\Options;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -69,7 +69,7 @@ final class RedirectsModule implements Module {
 			}
 			if ( '' !== $target && ! Path::is_loop( $path, $target, home_url( '/' ) ) ) {
 				// wp_redirect, not wp_safe_redirect: admins may point to other domains on purpose.
-				wp_redirect( $target, $redirect['code'], 'Featherweight SEO' ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect
+				wp_redirect( $target, $redirect['code'], 'Calmora SEO' ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect
 				exit;
 			}
 		}

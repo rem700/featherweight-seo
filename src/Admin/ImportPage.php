@@ -3,17 +3,17 @@
  * Tools → Import SEO data. Runs in batches without JavaScript: each batch
  * is one request, and the page reloads itself until the job is done.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Admin;
+namespace Calmora\SEO\Admin;
 
-use Featherweight\SEO\Modules\Import\ImportModule;
-use Featherweight\SEO\Modules\Import\Report;
-use Featherweight\SEO\Modules\Import\Runner;
-use Featherweight\SEO\Modules\Import\Sources\Registry;
+use Calmora\SEO\Modules\Import\ImportModule;
+use Calmora\SEO\Modules\Import\Report;
+use Calmora\SEO\Modules\Import\Runner;
+use Calmora\SEO\Modules\Import\Sources\Registry;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -31,7 +31,7 @@ final class ImportPage {
 	}
 
 	public function menu(): void {
-		add_management_page( __( 'Import SEO data', 'featherweight-seo' ), __( 'Import SEO data', 'featherweight-seo' ), 'manage_options', self::SLUG, array( $this, 'render' ) );
+		add_management_page( __( 'Import SEO data', 'calmora-seo' ), __( 'Import SEO data', 'calmora-seo' ), 'manage_options', self::SLUG, array( $this, 'render' ) );
 	}
 
 	private static function job_key(): string {
@@ -44,7 +44,7 @@ final class ImportPage {
 
 	private static function guard(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'featherweight-seo' ), 403 );
+			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'calmora-seo' ), 403 );
 		}
 	}
 
@@ -129,7 +129,7 @@ final class ImportPage {
 			return;
 		}
 		$job = get_transient( self::job_key() );
-		echo '<div class="wrap"><h1>' . esc_html__( 'Import SEO data', 'featherweight-seo' ) . '</h1>';
+		echo '<div class="wrap"><h1>' . esc_html__( 'Import SEO data', 'calmora-seo' ) . '</h1>';
 		if ( is_array( $job ) ) {
 			$this->render_job( $job );
 		}
@@ -150,15 +150,15 @@ final class ImportPage {
 			// Reload into the next batch; works without JavaScript.
 			echo '<meta http-equiv="refresh" content="0;url=' . esc_url( $step ) . '">';
 			/* translators: 1: source plugin, 2: posts processed. */
-			echo '<div class="notice notice-info"><p>' . esc_html( sprintf( __( 'Importing from %1$s… %2$d posts processed. Keep this page open.', 'featherweight-seo' ), $label, $job['report']['posts_scanned'] ) ) . '</p>';
-			echo '<p><a class="button" href="' . esc_url( $step ) . '">' . esc_html__( 'Continue', 'featherweight-seo' ) . '</a></p></div>';
+			echo '<div class="notice notice-info"><p>' . esc_html( sprintf( __( 'Importing from %1$s… %2$d posts processed. Keep this page open.', 'calmora-seo' ), $label, $job['report']['posts_scanned'] ) ) . '</p>';
+			echo '<p><a class="button" href="' . esc_url( $step ) . '">' . esc_html__( 'Continue', 'calmora-seo' ) . '</a></p></div>';
 			return;
 		}
 		$title = $job['dry_run']
 			/* translators: %s: source plugin. */
-			? sprintf( __( 'Dry run from %s: nothing was changed', 'featherweight-seo' ), $label )
+			? sprintf( __( 'Dry run from %s: nothing was changed', 'calmora-seo' ), $label )
 			/* translators: %s: source plugin. */
-			: sprintf( __( 'Import from %s finished', 'featherweight-seo' ), $label );
+			: sprintf( __( 'Import from %s finished', 'calmora-seo' ), $label );
 		echo '<div class="notice notice-success"><p><strong>' . esc_html( $title ) . '</strong></p><ul style="list-style:disc;padding-left:20px">';
 		foreach ( Report::lines( $job['report'], (bool) $job['dry_run'] ) as $line ) {
 			echo '<li>' . esc_html( $line ) . '</li>';
@@ -174,17 +174,17 @@ final class ImportPage {
 			}
 		);
 		if ( ! $detected ) {
-			echo '<p>' . esc_html__( 'No data from Yoast SEO, Rank Math, All in One SEO or SEOPress was found in this database.', 'featherweight-seo' ) . '</p>';
+			echo '<p>' . esc_html__( 'No data from Yoast SEO, Rank Math, All in One SEO or SEOPress was found in this database.', 'calmora-seo' ) . '</p>';
 			return;
 		}
 		?>
-		<p><?php esc_html_e( 'Copies titles, descriptions, canonical URLs, noindex/nofollow for posts and terms, redirects and organization settings. The other plugin\'s data is never changed or deleted, so you can import again or switch back. Start with a dry run to see what would change.', 'featherweight-seo' ); ?></p>
+		<p><?php esc_html_e( 'Copies titles, descriptions, canonical URLs, noindex/nofollow and focus keywords for posts and terms, noindex rules, redirects and organization settings. The other plugin\'s data is never changed or deleted, so you can import again or switch back. Start with a dry run to see what would change.', 'calmora-seo' ); ?></p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="fwseo_import_start" />
 			<?php wp_nonce_field( 'fwseo_import_start' ); ?>
 			<table class="form-table" role="presentation">
 				<tr>
-					<th scope="row"><?php esc_html_e( 'Import from', 'featherweight-seo' ); ?></th>
+					<th scope="row"><?php esc_html_e( 'Import from', 'calmora-seo' ); ?></th>
 					<td>
 						<?php foreach ( array_values( $detected ) as $i => $source ) : ?>
 							<label style="display:block"><input type="radio" name="source" value="<?php echo esc_attr( $source->id() ); ?>" <?php checked( 0, $i ); ?> /> <?php echo esc_html( $source->label() ); ?></label>
@@ -192,24 +192,24 @@ final class ImportPage {
 					</td>
 				</tr>
 				<tr>
-					<th scope="row"><?php esc_html_e( 'What to import', 'featherweight-seo' ); ?></th>
+					<th scope="row"><?php esc_html_e( 'What to import', 'calmora-seo' ); ?></th>
 					<td>
-						<label style="display:block"><input type="checkbox" name="parts[]" value="posts" checked /> <?php esc_html_e( 'Post and page SEO fields', 'featherweight-seo' ); ?></label>
-						<label style="display:block"><input type="checkbox" name="parts[]" value="terms" checked /> <?php esc_html_e( 'Category, tag and custom taxonomy SEO fields', 'featherweight-seo' ); ?></label>
-						<label style="display:block"><input type="checkbox" name="parts[]" value="redirects" checked /> <?php esc_html_e( 'Redirects', 'featherweight-seo' ); ?></label>
-						<label style="display:block"><input type="checkbox" name="parts[]" value="settings" checked /> <?php esc_html_e( 'Organization and social settings', 'featherweight-seo' ); ?></label>
+						<label style="display:block"><input type="checkbox" name="parts[]" value="posts" checked /> <?php esc_html_e( 'Post and page SEO fields', 'calmora-seo' ); ?></label>
+						<label style="display:block"><input type="checkbox" name="parts[]" value="terms" checked /> <?php esc_html_e( 'Category, tag and custom taxonomy SEO fields', 'calmora-seo' ); ?></label>
+						<label style="display:block"><input type="checkbox" name="parts[]" value="redirects" checked /> <?php esc_html_e( 'Redirects', 'calmora-seo' ); ?></label>
+						<label style="display:block"><input type="checkbox" name="parts[]" value="settings" checked /> <?php esc_html_e( 'Organization and social settings', 'calmora-seo' ); ?></label>
 					</td>
 				</tr>
 				<tr>
-					<th scope="row"><?php esc_html_e( 'Existing values', 'featherweight-seo' ); ?></th>
-					<td><label><input type="checkbox" name="overwrite" value="1" /> <?php esc_html_e( 'Overwrite values already set in Featherweight SEO', 'featherweight-seo' ); ?></label></td>
+					<th scope="row"><?php esc_html_e( 'Existing values', 'calmora-seo' ); ?></th>
+					<td><label><input type="checkbox" name="overwrite" value="1" /> <?php esc_html_e( 'Overwrite values already set in Calmora SEO', 'calmora-seo' ); ?></label></td>
 				</tr>
 			</table>
 			<p class="submit">
-				<button type="submit" name="dry_run" value="1" class="button button-primary"><?php esc_html_e( 'Dry run', 'featherweight-seo' ); ?></button>
-				<button type="submit" class="button"><?php esc_html_e( 'Import', 'featherweight-seo' ); ?></button>
+				<button type="submit" name="dry_run" value="1" class="button button-primary"><?php esc_html_e( 'Dry run', 'calmora-seo' ); ?></button>
+				<button type="submit" class="button"><?php esc_html_e( 'Import', 'calmora-seo' ); ?></button>
 			</p>
-			<p class="description"><?php esc_html_e( 'Large sites: the import runs in batches of 200 posts. You can also run it with WP-CLI: wp fwseo import yoast --dry-run', 'featherweight-seo' ); ?></p>
+			<p class="description"><?php esc_html_e( 'Large sites: the import runs in batches of 200 posts. You can also run it with WP-CLI: wp fwseo import yoast --dry-run', 'calmora-seo' ); ?></p>
 		</form>
 		<?php
 	}

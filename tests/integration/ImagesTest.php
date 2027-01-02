@@ -1,10 +1,10 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\Modules\Images\ImagesModule;
-use Featherweight\SEO\PostMeta;
+use Calmora\SEO\Modules\Images\ImagesModule;
+use Calmora\SEO\PostMeta;
 
 test( 'Missing alt texts are filled when content is shown', function () {
 	$attachment = wp_insert_attachment( array( 'post_title' => 'IMG_1', 'post_mime_type' => 'image/jpeg' ), 'red-roses.jpg' );

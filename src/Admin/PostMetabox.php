@@ -3,14 +3,14 @@
  * SEO fields on the post edit screen: a sidebar panel in the block editor
  * (assets/editor.js) and a plain HTML meta box in the classic editor.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Admin;
+namespace Calmora\SEO\Admin;
 
-use Featherweight\SEO\PostMeta;
+use Calmora\SEO\PostMeta;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -33,7 +33,7 @@ final class PostMetabox {
 			if ( 'attachment' === $post_type ) {
 				continue;
 			}
-			add_meta_box( 'fwseo', __( 'SEO', 'featherweight-seo' ), array( $this, 'render' ), $post_type, 'normal', 'default', BlockEditor::meta_box_args( $post_type ) );
+			add_meta_box( 'fwseo', __( 'SEO', 'calmora-seo' ), array( $this, 'render' ), $post_type, 'normal', 'default', BlockEditor::meta_box_args( $post_type ) );
 		}
 	}
 
@@ -42,41 +42,41 @@ final class PostMetabox {
 		wp_nonce_field( self::NONCE, self::NONCE );
 		?>
 		<p>
-			<label for="fwseo-focus-keyword"><strong><?php esc_html_e( 'Focus keyword', 'featherweight-seo' ); ?></strong></label><br />
+			<label for="fwseo-focus-keyword"><strong><?php esc_html_e( 'Focus keyword', 'calmora-seo' ); ?></strong></label><br />
 			<input type="text" id="fwseo-focus-keyword" name="fwseo[focus_keyword]" class="widefat" value="<?php echo esc_attr( (string) $m['focus_keyword'] ); ?>" />
-			<span class="description"><?php esc_html_e( 'The search phrase this page should be found for. Used only for the page analysis; separate additional keywords with commas.', 'featherweight-seo' ); ?></span>
+			<span class="description"><?php esc_html_e( 'The search phrase this page should be found for. Used only for the page analysis; separate additional keywords with commas.', 'calmora-seo' ); ?></span>
 		</p>
 		<p>
-			<label for="fwseo-seo-title"><strong><?php esc_html_e( 'SEO title', 'featherweight-seo' ); ?></strong></label><br />
-			<input type="text" id="fwseo-seo-title" name="fwseo[title]" class="widefat" value="<?php echo esc_attr( (string) $m['title'] ); ?>" placeholder="<?php esc_attr_e( 'Leave empty to use the template from settings', 'featherweight-seo' ); ?>" />
+			<label for="fwseo-seo-title"><strong><?php esc_html_e( 'SEO title', 'calmora-seo' ); ?></strong></label><br />
+			<input type="text" id="fwseo-seo-title" name="fwseo[title]" class="widefat" value="<?php echo esc_attr( (string) $m['title'] ); ?>" placeholder="<?php esc_attr_e( 'Leave empty to use the template from settings', 'calmora-seo' ); ?>" />
 		</p>
 		<p>
-			<label for="fwseo-description"><strong><?php esc_html_e( 'Meta description', 'featherweight-seo' ); ?></strong></label><br />
-			<textarea id="fwseo-description" name="fwseo[description]" class="widefat" rows="2" placeholder="<?php esc_attr_e( 'Leave empty to use the excerpt', 'featherweight-seo' ); ?>"><?php echo esc_textarea( (string) $m['description'] ); ?></textarea>
-			<span class="description"><?php esc_html_e( 'Around 120–155 characters works best.', 'featherweight-seo' ); ?></span>
+			<label for="fwseo-description"><strong><?php esc_html_e( 'Meta description', 'calmora-seo' ); ?></strong></label><br />
+			<textarea id="fwseo-description" name="fwseo[description]" class="widefat" rows="2" placeholder="<?php esc_attr_e( 'Leave empty to use the excerpt', 'calmora-seo' ); ?>"><?php echo esc_textarea( (string) $m['description'] ); ?></textarea>
+			<span class="description"><?php esc_html_e( 'Around 120–155 characters works best.', 'calmora-seo' ); ?></span>
 		</p>
 		<p>
-			<label for="fwseo-canonical"><strong><?php esc_html_e( 'Canonical URL', 'featherweight-seo' ); ?></strong></label><br />
+			<label for="fwseo-canonical"><strong><?php esc_html_e( 'Canonical URL', 'calmora-seo' ); ?></strong></label><br />
 			<input type="url" id="fwseo-canonical" name="fwseo[canonical]" class="widefat" value="<?php echo esc_attr( (string) $m['canonical'] ); ?>" placeholder="<?php echo esc_attr( (string) get_permalink( $post ) ); ?>" />
 		</p>
 		<p>
-			<label><input type="checkbox" name="fwseo[noindex]" value="1" <?php checked( ! empty( $m['noindex'] ) ); ?> /> <?php esc_html_e( 'Hide from search engines (noindex); also removes it from sitemaps and llms.txt', 'featherweight-seo' ); ?></label><br />
-			<label><input type="checkbox" name="fwseo[nofollow]" value="1" <?php checked( ! empty( $m['nofollow'] ) ); ?> /> <?php esc_html_e( 'Ask search engines not to follow links on this page (nofollow)', 'featherweight-seo' ); ?></label>
+			<label><input type="checkbox" name="fwseo[noindex]" value="1" <?php checked( ! empty( $m['noindex'] ) ); ?> /> <?php esc_html_e( 'Hide from search engines (noindex); also removes it from sitemaps and llms.txt', 'calmora-seo' ); ?></label><br />
+			<label><input type="checkbox" name="fwseo[nofollow]" value="1" <?php checked( ! empty( $m['nofollow'] ) ); ?> /> <?php esc_html_e( 'Ask search engines not to follow links on this page (nofollow)', 'calmora-seo' ); ?></label>
 		</p>
 		<details<?php echo ( '' !== $m['og_title'] . $m['og_description'] . $m['og_image'] ) ? ' open' : ''; ?>>
-			<summary><strong><?php esc_html_e( 'Social sharing (Open Graph)', 'featherweight-seo' ); ?></strong></summary>
+			<summary><strong><?php esc_html_e( 'Social sharing (Open Graph)', 'calmora-seo' ); ?></strong></summary>
 			<p>
-				<label for="fwseo-og-title"><?php esc_html_e( 'Title for Facebook, Telegram, Viber and others', 'featherweight-seo' ); ?></label><br />
-				<input type="text" id="fwseo-og-title" name="fwseo[og_title]" class="widefat" value="<?php echo esc_attr( (string) $m['og_title'] ); ?>" placeholder="<?php esc_attr_e( 'Leave empty to use the SEO title', 'featherweight-seo' ); ?>" />
+				<label for="fwseo-og-title"><?php esc_html_e( 'Title for Facebook, Telegram, Viber and others', 'calmora-seo' ); ?></label><br />
+				<input type="text" id="fwseo-og-title" name="fwseo[og_title]" class="widefat" value="<?php echo esc_attr( (string) $m['og_title'] ); ?>" placeholder="<?php esc_attr_e( 'Leave empty to use the SEO title', 'calmora-seo' ); ?>" />
 			</p>
 			<p>
-				<label for="fwseo-og-description"><?php esc_html_e( 'Description for sharing', 'featherweight-seo' ); ?></label><br />
-				<textarea id="fwseo-og-description" name="fwseo[og_description]" class="widefat" rows="2" placeholder="<?php esc_attr_e( 'Leave empty to use the meta description', 'featherweight-seo' ); ?>"><?php echo esc_textarea( (string) $m['og_description'] ); ?></textarea>
+				<label for="fwseo-og-description"><?php esc_html_e( 'Description for sharing', 'calmora-seo' ); ?></label><br />
+				<textarea id="fwseo-og-description" name="fwseo[og_description]" class="widefat" rows="2" placeholder="<?php esc_attr_e( 'Leave empty to use the meta description', 'calmora-seo' ); ?>"><?php echo esc_textarea( (string) $m['og_description'] ); ?></textarea>
 			</p>
 			<p>
-				<label for="fwseo-og-image"><?php esc_html_e( 'Image URL for sharing', 'featherweight-seo' ); ?></label><br />
-				<input type="url" id="fwseo-og-image" name="fwseo[og_image]" class="widefat" value="<?php echo esc_attr( (string) $m['og_image'] ); ?>" placeholder="<?php esc_attr_e( 'Leave empty to use the featured image', 'featherweight-seo' ); ?>" />
-				<span class="description"><?php esc_html_e( 'Copy the file URL from the Media Library. 1200×630 pixels works best.', 'featherweight-seo' ); ?></span>
+				<label for="fwseo-og-image"><?php esc_html_e( 'Image URL for sharing', 'calmora-seo' ); ?></label><br />
+				<input type="url" id="fwseo-og-image" name="fwseo[og_image]" class="widefat" value="<?php echo esc_attr( (string) $m['og_image'] ); ?>" placeholder="<?php esc_attr_e( 'Leave empty to use the featured image', 'calmora-seo' ); ?>" />
+				<span class="description"><?php esc_html_e( 'Copy the file URL from the Media Library. 1200×630 pixels works best.', 'calmora-seo' ); ?></span>
 			</p>
 		</details>
 		<?php

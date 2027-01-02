@@ -3,14 +3,14 @@
  * SEO fields of one kind of object, stored as a single meta row per object,
  * plus the list of object IDs marked noindex.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO;
+namespace Calmora\SEO;
 
-use Featherweight\SEO\Support\IdList;
+use Calmora\SEO\Support\IdList;
 
 defined( 'ABSPATH' ) || exit;
 

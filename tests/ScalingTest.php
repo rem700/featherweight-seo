@@ -1,11 +1,11 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\Modules\Redirects\Path;
-use Featherweight\SEO\Modules\Redirects\Store;
-use Featherweight\SEO\Support\IdList;
+use Calmora\SEO\Modules\Redirects\Path;
+use Calmora\SEO\Modules\Redirects\Store;
+use Calmora\SEO\Support\IdList;
 
 test( 'Noindex list writes once per batch', function () {
 	$GLOBALS['fwseo_test_options']       = array( 'fwseo_test_ids' => array( 1, 2 ) );

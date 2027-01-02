@@ -2,12 +2,12 @@
 /**
  * Finds links in content and judges check results. Pure functions, unit-tested.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\LinkReport;
+namespace Calmora\SEO\Modules\LinkReport;
 
 defined( 'ABSPATH' ) || exit;
 

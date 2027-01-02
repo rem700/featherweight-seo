@@ -1,13 +1,13 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\Container;
-use Featherweight\SEO\Modules\AiVisibility\LlmsTxt;
-use Featherweight\SEO\Modules\Schema\GraphBuilder;
-use Featherweight\SEO\Modules\Schema\LocalBusiness;
-use Featherweight\SEO\Support\Text;
+use Calmora\SEO\Container;
+use Calmora\SEO\Modules\AiVisibility\LlmsTxt;
+use Calmora\SEO\Modules\Schema\GraphBuilder;
+use Calmora\SEO\Modules\Schema\LocalBusiness;
+use Calmora\SEO\Support\Text;
 
 test( 'Text::plain decodes entities, even when escaped twice', function () {
 	T::eq( 'Bloom & Petal', Text::plain( 'Bloom &amp; Petal' ) );
@@ -100,7 +100,7 @@ test( 'Every module and service can be built by the container, without loading t
 	$GLOBALS['wpdb'] = new wpdb();
 	$c               = new Container( $services );
 	foreach ( array_keys( $services ) as $id ) {
-		if ( \Featherweight\SEO\Support\Context::class !== $id ) { // Needs the main query.
+		if ( \Calmora\SEO\Support\Context::class !== $id ) { // Needs the main query.
 			T::true( $c->get( $id ) instanceof $id, $id );
 		}
 	}
@@ -108,8 +108,8 @@ test( 'Every module and service can be built by the container, without loading t
 } );
 
 test( 'The REST schema covers every SEO field', function () {
-	$schema = \Featherweight\SEO\Fields::rest_schema();
-	T::eq( array_keys( \Featherweight\SEO\Fields::defaults() ), array_keys( $schema['properties'] ) );
+	$schema = \Calmora\SEO\Fields::rest_schema();
+	T::eq( array_keys( \Calmora\SEO\Fields::defaults() ), array_keys( $schema['properties'] ) );
 	T::eq( 'boolean', $schema['properties']['noindex']['type'] );
 	T::eq( 'string', $schema['properties']['title']['type'] );
 } );

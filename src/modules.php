@@ -7,7 +7,7 @@
  * the settings screen live in Admin\SettingsPage so that no translation
  * is loaded on the front end.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
@@ -15,21 +15,21 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 return array(
-	'meta'          => \Featherweight\SEO\Modules\Meta\MetaModule::class,
-	'sitemap'       => \Featherweight\SEO\Modules\Sitemap\SitemapModule::class,
-	'schema'        => \Featherweight\SEO\Modules\Schema\SchemaModule::class,
-	'ai'            => \Featherweight\SEO\Modules\AiVisibility\AiVisibilityModule::class,
-	'redirects'     => \Featherweight\SEO\Modules\Redirects\RedirectsModule::class,
-	'links'         => \Featherweight\SEO\Modules\Links\LinksModule::class,
-	'import'        => \Featherweight\SEO\Modules\Import\ImportModule::class,
-	'analysis'      => \Featherweight\SEO\Modules\Analysis\AnalysisModule::class,
-	'breadcrumbs'   => \Featherweight\SEO\Modules\Breadcrumbs\BreadcrumbsModule::class,
-	'schema_blocks' => \Featherweight\SEO\Modules\SchemaBlocks\SchemaBlocksModule::class,
-	'images'        => \Featherweight\SEO\Modules\Images\ImagesModule::class,
-	'files'         => \Featherweight\SEO\Modules\ServerFiles\ServerFilesModule::class,
-	'indexnow'      => \Featherweight\SEO\Modules\IndexNow\IndexNowModule::class,
-	'link_report'   => \Featherweight\SEO\Modules\LinkReport\LinkReportModule::class,
-	'locations'     => \Featherweight\SEO\Modules\Locations\LocationsModule::class,
-	'search_stats'  => \Featherweight\SEO\Modules\SearchStats\SearchStatsModule::class,
-	'languages'     => \Featherweight\SEO\Modules\Languages\LanguagesModule::class,
+	'meta'          => \Calmora\SEO\Modules\Meta\MetaModule::class,
+	'sitemap'       => \Calmora\SEO\Modules\Sitemap\SitemapModule::class,
+	'schema'        => \Calmora\SEO\Modules\Schema\SchemaModule::class,
+	'ai'            => \Calmora\SEO\Modules\AiVisibility\AiVisibilityModule::class,
+	'redirects'     => \Calmora\SEO\Modules\Redirects\RedirectsModule::class,
+	'links'         => \Calmora\SEO\Modules\Links\LinksModule::class,
+	'import'        => \Calmora\SEO\Modules\Import\ImportModule::class,
+	'analysis'      => \Calmora\SEO\Modules\Analysis\AnalysisModule::class,
+	'breadcrumbs'   => \Calmora\SEO\Modules\Breadcrumbs\BreadcrumbsModule::class,
+	'schema_blocks' => \Calmora\SEO\Modules\SchemaBlocks\SchemaBlocksModule::class,
+	'images'        => \Calmora\SEO\Modules\Images\ImagesModule::class,
+	'files'         => \Calmora\SEO\Modules\ServerFiles\ServerFilesModule::class,
+	'indexnow'      => \Calmora\SEO\Modules\IndexNow\IndexNowModule::class,
+	'link_report'   => \Calmora\SEO\Modules\LinkReport\LinkReportModule::class,
+	'locations'     => \Calmora\SEO\Modules\Locations\LocationsModule::class,
+	'search_stats'  => \Calmora\SEO\Modules\SearchStats\SearchStatsModule::class,
+	'languages'     => \Calmora\SEO\Modules\Languages\LanguagesModule::class,
 );

@@ -5,18 +5,18 @@
  * No AI features run inside the plugin; this only controls how AI
  * crawlers see the site.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\AiVisibility;
+namespace Calmora\SEO\Modules\AiVisibility;
 
-use Featherweight\SEO\Support\Text;
-use Featherweight\SEO\Modules\Module;
-use Featherweight\SEO\Options;
-use Featherweight\SEO\PostMeta;
-use Featherweight\SEO\Support\Template;
+use Calmora\SEO\Support\Text;
+use Calmora\SEO\Modules\Module;
+use Calmora\SEO\Options;
+use Calmora\SEO\PostMeta;
+use Calmora\SEO\Support\Template;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -98,8 +98,8 @@ final class AiVisibilityModule implements Module {
 		$exclude  = $this->post_meta->noindex_ids();
 		$sections = array();
 
-		$front = (int) get_option( 'page_on_front' );
-		$pages = get_posts(
+		$front                                    = (int) get_option( 'page_on_front' );
+		$pages                                    = get_posts(
 			array(
 				'post_type'              => 'page',
 				'post_status'            => 'publish',
@@ -114,7 +114,7 @@ final class AiVisibilityModule implements Module {
 				'update_post_term_cache' => false,
 			)
 		);
-		$sections[ __( 'Pages', 'featherweight-seo' ) ] = $this->links( $pages, $front );
+		$sections[ __( 'Pages', 'calmora-seo' ) ] = $this->links( $pages, $front );
 
 		$posts = get_posts(
 			array(
@@ -127,7 +127,7 @@ final class AiVisibilityModule implements Module {
 				'update_post_term_cache' => false,
 			)
 		);
-		$sections[ __( 'Recent posts', 'featherweight-seo' ) ] = $this->links( $posts, 0 );
+		$sections[ __( 'Recent posts', 'calmora-seo' ) ] = $this->links( $posts, 0 );
 
 		/**
 		 * Filters llms.txt sections before the file is built.

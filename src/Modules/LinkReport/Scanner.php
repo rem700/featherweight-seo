@@ -2,12 +2,12 @@
 /**
  * Goes through posts to collect links and checks them in small batches.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\LinkReport;
+namespace Calmora\SEO\Modules\LinkReport;
 
 use WP_Post;
 
@@ -137,7 +137,7 @@ final class Scanner {
 			'timeout'             => 8,
 			'redirection'         => 5,
 			'limit_response_size' => 1024,
-			'user-agent'          => 'Mozilla/5.0 (compatible; Featherweight SEO link check)',
+			'user-agent'          => 'Mozilla/5.0 (compatible; Calmora SEO link check)',
 			// Addresses come from post content, so private networks are refused except for the site itself.
 			'reject_unsafe_urls'  => ! Rules::same_site( $url, home_url( '/' ) ),
 		);

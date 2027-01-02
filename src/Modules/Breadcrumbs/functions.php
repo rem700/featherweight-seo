@@ -2,7 +2,7 @@
 /**
  * Template function for themes.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);

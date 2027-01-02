@@ -7,7 +7,7 @@ parameters:
 		min: 80100
 		max: 80499
 	paths:
-		- featherweight-seo.php
+		- calmora-seo.php
 		- uninstall.php
 		- src
 	bootstrapFiles:
@@ -18,4 +18,4 @@ parameters:
 		# The PHP version guard is for sites still running older PHP, which the analysis excludes by design.
 		-
 			identifier: if.alwaysFalse
-			path: featherweight-seo.php
+			path: calmora-seo.php

@@ -2,15 +2,15 @@
 /**
  * Tools → Link report: broken links and orphaned pages. No JavaScript.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\LinkReport;
+namespace Calmora\SEO\Modules\LinkReport;
 
-use Featherweight\SEO\PostMeta;
-use Featherweight\SEO\Support\Text;
+use Calmora\SEO\PostMeta;
+use Calmora\SEO\Support\Text;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -34,7 +34,7 @@ final class LinkReportPage {
 	}
 
 	public function menu(): void {
-		$title = __( 'Link report', 'featherweight-seo' );
+		$title = __( 'Link report', 'calmora-seo' );
 		add_management_page( $title, $title, 'manage_options', self::SLUG, array( $this, 'render' ) );
 	}
 
@@ -51,7 +51,7 @@ final class LinkReportPage {
 
 	private static function guard( string $action ): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'featherweight-seo' ), 403 );
+			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'calmora-seo' ), 403 );
 		}
 		check_admin_referer( $action );
 	}
@@ -87,12 +87,12 @@ final class LinkReportPage {
 			return;
 		}
 		$orphans = isset( $_GET['view'] ) && 'orphans' === $_GET['view']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view switch.
-		echo '<div class="wrap"><h1>' . esc_html__( 'Link report', 'featherweight-seo' ) . '</h1>';
+		echo '<div class="wrap"><h1>' . esc_html__( 'Link report', 'calmora-seo' ) . '</h1>';
 		$this->render_status();
 		echo '<nav class="nav-tab-wrapper">';
 		foreach ( array(
-			''        => __( 'Broken links', 'featherweight-seo' ),
-			'orphans' => __( 'Orphaned pages', 'featherweight-seo' ),
+			''        => __( 'Broken links', 'calmora-seo' ),
+			'orphans' => __( 'Orphaned pages', 'calmora-seo' ),
 		) as $view => $label ) {
 			$active = ( 'orphans' === $view ) === $orphans;
 			echo '<a class="nav-tab' . ( $active ? ' nav-tab-active' : '' ) . '" href="' . esc_url( self::url( '' === $view ? array() : array( 'view' => $view ) ) ) . '">' . esc_html( $label ) . '</a>';
@@ -115,33 +115,33 @@ final class LinkReportPage {
 			// Reload into the next step; works without JavaScript.
 			echo '<meta http-equiv="refresh" content="0;url=' . esc_url( $step ) . '">';
 			/* translators: 1: links found, 2: links not checked yet. */
-			echo '<div class="notice notice-info"><p>' . esc_html( sprintf( __( 'Scanning… Links found: %1$d, still to check: %2$d. You can close this page: the scan continues in the background, only slower.', 'featherweight-seo' ), $totals['links'], $left ) ) . '</p></div>';
+			echo '<div class="notice notice-info"><p>' . esc_html( sprintf( __( 'Scanning… Links found: %1$d, still to check: %2$d. You can close this page: the scan continues in the background, only slower.', 'calmora-seo' ), $totals['links'], $left ) ) . '</p></div>';
 			return;
 		}
 		if ( $state['done'] ) {
 			/* translators: 1: number of links, 2: broken links, 3: links not checked yet. */
-			echo '<p>' . esc_html( sprintf( __( 'Different links: %1$d, broken: %2$d, waiting for a check: %3$d. New and changed posts are checked within about an hour, all links every two weeks.', 'featherweight-seo' ), $totals['links'], $totals['broken'], $left ) ) . '</p>';
+			echo '<p>' . esc_html( sprintf( __( 'Different links: %1$d, broken: %2$d, waiting for a check: %3$d. New and changed posts are checked within about an hour, all links every two weeks.', 'calmora-seo' ), $totals['links'], $totals['broken'], $left ) ) . '</p>';
 		} else {
-			echo '<p>' . esc_html__( 'The site has not been scanned completely yet. The scan runs in the background every hour; start it here to get the report now.', 'featherweight-seo' ) . '</p>';
+			echo '<p>' . esc_html__( 'The site has not been scanned completely yet. The scan runs in the background every hour; start it here to get the report now.', 'calmora-seo' ) . '</p>';
 		}
-		echo '<p><a class="button button-primary" href="' . esc_url( self::action_url( 'fwseo_links_scan' ) ) . '">' . esc_html__( 'Scan now', 'featherweight-seo' ) . '</a></p>';
+		echo '<p><a class="button button-primary" href="' . esc_url( self::action_url( 'fwseo_links_scan' ) ) . '">' . esc_html__( 'Scan now', 'calmora-seo' ) . '</a></p>';
 	}
 
 	private function render_broken(): void {
 		$rows = $this->store->broken( self::LIMIT );
 		if ( ! $rows ) {
-			echo '<p>' . esc_html__( 'No broken links found.', 'featherweight-seo' ) . '</p>';
+			echo '<p>' . esc_html__( 'No broken links found.', 'calmora-seo' ) . '</p>';
 			return;
 		}
-		echo '<p>' . esc_html__( 'Addresses that answer "not found", or whose server failed twice in a row. Sites that refuse automatic checks are not listed.', 'featherweight-seo' ) . '</p>';
-		echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Broken address', 'featherweight-seo' ) . '</th><th>' . esc_html__( 'Problem', 'featherweight-seo' ) . '</th><th>' . esc_html__( 'Found in', 'featherweight-seo' ) . '</th><th></th></tr></thead><tbody>';
+		echo '<p>' . esc_html__( 'Addresses that answer "not found", or whose server failed twice in a row. Sites that refuse automatic checks are not listed.', 'calmora-seo' ) . '</p>';
+		echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Broken address', 'calmora-seo' ) . '</th><th>' . esc_html__( 'Problem', 'calmora-seo' ) . '</th><th>' . esc_html__( 'Found in', 'calmora-seo' ) . '</th><th></th></tr></thead><tbody>';
 		foreach ( $rows as $row ) {
 			$status = (int) $row['status'];
 			/* translators: %d: HTTP status code. */
-			$problem = $status ? sprintf( __( 'Error %d', 'featherweight-seo' ), $status ) : __( 'No answer', 'featherweight-seo' );
+			$problem = $status ? sprintf( __( 'Error %d', 'calmora-seo' ), $status ) : __( 'No answer', 'calmora-seo' );
 			echo '<tr><td style="overflow-wrap:anywhere"><a href="' . esc_url( $row['url'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $row['url'] ) . '</a></td><td>' . esc_html( $problem ) . '</td><td>';
 			self::post_link( (int) $row['post_id'] );
-			echo '</td><td><a href="' . esc_url( self::action_url( 'fwseo_links_recheck', '&link=' . $row['hash'] ) ) . '">' . esc_html__( 'Check again', 'featherweight-seo' ) . '</a></td></tr>';
+			echo '</td><td><a href="' . esc_url( self::action_url( 'fwseo_links_recheck', '&link=' . $row['hash'] ) ) . '">' . esc_html__( 'Check again', 'calmora-seo' ) . '</a></td></tr>';
 		}
 		echo '</tbody></table>';
 		self::limit_note( count( $rows ) );
@@ -149,22 +149,22 @@ final class LinkReportPage {
 
 	private function render_orphans(): void {
 		if ( ! $this->scanner->state()['done'] ) {
-			echo '<p>' . esc_html__( 'The list appears after the first complete scan.', 'featherweight-seo' ) . '</p>';
+			echo '<p>' . esc_html__( 'The list appears after the first complete scan.', 'calmora-seo' ) . '</p>';
 			return;
 		}
 		$ids = $this->orphans();
 		if ( ! $ids ) {
-			echo '<p>' . esc_html__( 'Every published page is linked from another page or a menu.', 'featherweight-seo' ) . '</p>';
+			echo '<p>' . esc_html__( 'Every published page is linked from another page or a menu.', 'calmora-seo' ) . '</p>';
 			return;
 		}
-		echo '<p>' . esc_html__( 'No text or menu on the site links to these pages, so visitors and search engines find them only through archives and the sitemap. Add a link from a related page, or remove pages nobody needs.', 'featherweight-seo' ) . '</p>';
-		echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Page', 'featherweight-seo' ) . '</th><th>' . esc_html__( 'Type', 'featherweight-seo' ) . '</th><th>' . esc_html__( 'Published', 'featherweight-seo' ) . '</th></tr></thead><tbody>';
+		echo '<p>' . esc_html__( 'No text or menu on the site links to these pages, so visitors and search engines find them only through archives and the sitemap. Add a link from a related page, or remove pages nobody needs.', 'calmora-seo' ) . '</p>';
+		echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Page', 'calmora-seo' ) . '</th><th>' . esc_html__( 'Type', 'calmora-seo' ) . '</th><th>' . esc_html__( 'Published', 'calmora-seo' ) . '</th></tr></thead><tbody>';
 		_prime_post_caches( $ids, false, false );
 		foreach ( $ids as $id ) {
 			$type = get_post_type_object( (string) get_post_type( $id ) );
 			echo '<tr><td>';
 			self::post_link( $id );
-			echo ' <a href="' . esc_url( (string) get_permalink( $id ) ) . '">' . esc_html__( 'View', 'featherweight-seo' ) . '</a></td><td>' . esc_html( $type ? $type->labels->singular_name : '' ) . '</td><td>' . esc_html( (string) get_the_date( '', $id ) ) . '</td></tr>';
+			echo ' <a href="' . esc_url( (string) get_permalink( $id ) ) . '">' . esc_html__( 'View', 'calmora-seo' ) . '</a></td><td>' . esc_html( $type ? $type->labels->singular_name : '' ) . '</td><td>' . esc_html( (string) get_the_date( '', $id ) ) . '</td></tr>';
 		}
 		echo '</tbody></table>';
 		self::limit_note( count( $ids ) );
@@ -199,7 +199,7 @@ final class LinkReportPage {
 	private static function limit_note( int $count ): void {
 		if ( $count >= self::LIMIT ) {
 			/* translators: %d: number of rows. */
-			echo '<p>' . esc_html( sprintf( __( 'Only the first %d are shown.', 'featherweight-seo' ), self::LIMIT ) ) . '</p>';
+			echo '<p>' . esc_html( sprintf( __( 'Only the first %d are shown.', 'calmora-seo' ), self::LIMIT ) ) . '</p>';
 		}
 	}
 }

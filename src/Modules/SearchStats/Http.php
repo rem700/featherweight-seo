@@ -2,12 +2,12 @@
 /**
  * JSON requests to the two APIs with readable errors.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\SearchStats;
+namespace Calmora\SEO\Modules\SearchStats;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -34,7 +34,7 @@ final class Http {
 				$error = $error['message'] ?? '';
 			}
 			if ( 'invalid_grant' === $error ) {
-				$error = __( 'Google ended the connection. Connect again. If this happens every week, set the publishing status of your OAuth consent screen to "In production".', 'featherweight-seo' );
+				$error = __( 'Google ended the connection. Connect again. If this happens every week, set the publishing status of your OAuth consent screen to "In production".', 'calmora-seo' );
 			}
 			throw new \RuntimeException( esc_html( trim( $error . ' (' . $status . ')' ) ) );
 		}

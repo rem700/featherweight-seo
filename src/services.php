@@ -5,32 +5,32 @@
  * Every factory runs only when its service is first asked for, so a
  * disabled module's class is never loaded.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO;
+namespace Calmora\SEO;
 
-use Featherweight\SEO\Modules\AiVisibility\AiVisibilityModule;
-use Featherweight\SEO\Modules\Analysis\AnalysisModule;
-use Featherweight\SEO\Modules\Breadcrumbs\BreadcrumbsModule;
-use Featherweight\SEO\Modules\Images\ImagesModule;
-use Featherweight\SEO\Modules\Import;
-use Featherweight\SEO\Modules\IndexNow\IndexNowModule;
-use Featherweight\SEO\Modules\Languages\LanguagesModule;
-use Featherweight\SEO\Modules\LinkReport;
-use Featherweight\SEO\Modules\Links\LinksModule;
-use Featherweight\SEO\Modules\Locations;
-use Featherweight\SEO\Modules\Meta\MetaModule;
-use Featherweight\SEO\Modules\Redirects;
-use Featherweight\SEO\Modules\Schema\SchemaModule;
-use Featherweight\SEO\Modules\SchemaBlocks\SchemaBlocksModule;
-use Featherweight\SEO\Modules\SearchStats;
-use Featherweight\SEO\Modules\ServerFiles\ServerFilesModule;
-use Featherweight\SEO\Modules\Sitemap\SitemapModule;
-use Featherweight\SEO\Support\Context;
-use Featherweight\SEO\Support\CurrentContext;
+use Calmora\SEO\Modules\AiVisibility\AiVisibilityModule;
+use Calmora\SEO\Modules\Analysis\AnalysisModule;
+use Calmora\SEO\Modules\Breadcrumbs\BreadcrumbsModule;
+use Calmora\SEO\Modules\Images\ImagesModule;
+use Calmora\SEO\Modules\Import;
+use Calmora\SEO\Modules\IndexNow\IndexNowModule;
+use Calmora\SEO\Modules\Languages\LanguagesModule;
+use Calmora\SEO\Modules\LinkReport;
+use Calmora\SEO\Modules\Links\LinksModule;
+use Calmora\SEO\Modules\Locations;
+use Calmora\SEO\Modules\Meta\MetaModule;
+use Calmora\SEO\Modules\Redirects;
+use Calmora\SEO\Modules\Schema\SchemaModule;
+use Calmora\SEO\Modules\SchemaBlocks\SchemaBlocksModule;
+use Calmora\SEO\Modules\SearchStats;
+use Calmora\SEO\Modules\ServerFiles\ServerFilesModule;
+use Calmora\SEO\Modules\Sitemap\SitemapModule;
+use Calmora\SEO\Support\Context;
+use Calmora\SEO\Support\CurrentContext;
 
 defined( 'ABSPATH' ) || exit;
 

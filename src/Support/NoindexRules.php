@@ -2,12 +2,12 @@
 /**
  * Site-wide noindex rules for whole kinds of pages. Pure, unit-tested.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Support;
+namespace Calmora\SEO\Support;
 
 defined( 'ABSPATH' ) || exit;
 

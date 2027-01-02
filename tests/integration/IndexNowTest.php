@@ -1,10 +1,10 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\Modules\IndexNow\IndexNowModule as IN;
-use Featherweight\SEO\PostMeta;
+use Calmora\SEO\Modules\IndexNow\IndexNowModule as IN;
+use Calmora\SEO\PostMeta;
 
 test( 'IndexNow collects changes and sends them once', function () {
 	$module = new IN( fwseo_service( PostMeta::class ) );

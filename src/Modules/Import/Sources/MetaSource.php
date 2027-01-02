@@ -2,14 +2,14 @@
 /**
  * Base for plugins that keep per-post data in postmeta.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Import\Sources;
+namespace Calmora\SEO\Modules\Import\Sources;
 
-use Featherweight\SEO\Modules\Import\Variables;
+use Calmora\SEO\Modules\Import\Variables;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -75,7 +75,7 @@ abstract class MetaSource implements Source {
 		$keys         = $this->all_keys();
 		$placeholders = implode( ',', array_fill( 0, count( $keys ), '%s' ) );
 		$sql          = "SELECT DISTINCT {$column} FROM {$table} WHERE meta_key IN ($placeholders) AND meta_value <> '' AND {$column} > %d ORDER BY {$column} ASC LIMIT %d";
-		$ids          = $wpdb->get_col( $wpdb->prepare( $sql, array_merge( $keys, array( $after, $limit ) ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$ids          = $wpdb->get_col( $wpdb->prepare( $sql, array_merge( $keys, array( $after, $limit ) ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Names are fixed in code, values are placeholders.
 		return array_map( 'intval', (array) $ids );
 	}
 

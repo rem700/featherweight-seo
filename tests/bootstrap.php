@@ -3,7 +3,7 @@
  * Minimal test bootstrap: just enough WordPress stand-ins to exercise the
  * pure parts of the plugin without a WordPress install.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 define( 'ABSPATH', __DIR__ . '/' );
@@ -11,7 +11,7 @@ define( 'FWSEO_DIR', dirname( __DIR__ ) . '/' );
 
 require __DIR__ . '/helpers.php';
 require FWSEO_DIR . 'src/Autoloader.php';
-\Featherweight\SEO\Autoloader::register( FWSEO_DIR . 'src/' );
+\Calmora\SEO\Autoloader::register( FWSEO_DIR . 'src/' );
 
 function __( $text, $domain = 'default' ) {
 	return $text;

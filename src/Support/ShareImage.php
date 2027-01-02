@@ -2,12 +2,12 @@
 /**
  * Picks the image for social cards and schema.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Support;
+namespace Calmora\SEO\Support;
 
 use WP_Post;
 

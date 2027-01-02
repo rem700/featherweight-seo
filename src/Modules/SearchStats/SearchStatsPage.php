@@ -2,14 +2,14 @@
 /**
  * Tools → Search performance. No JavaScript.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\SearchStats;
+namespace Calmora\SEO\Modules\SearchStats;
 
-use Featherweight\SEO\Support\Text;
+use Calmora\SEO\Support\Text;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -31,7 +31,7 @@ final class SearchStatsPage {
 	}
 
 	public function menu(): void {
-		$title = __( 'Search performance', 'featherweight-seo' );
+		$title = __( 'Search performance', 'calmora-seo' );
 		add_management_page( $title, $title, 'manage_options', self::SLUG, array( $this, 'render' ) );
 	}
 
@@ -44,7 +44,7 @@ final class SearchStatsPage {
 
 	private static function guard( string $action, string $field = '_wpnonce' ): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'featherweight-seo' ), 403 );
+			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'calmora-seo' ), 403 );
 		}
 		check_admin_referer( $action, $field );
 	}
@@ -89,7 +89,7 @@ final class SearchStatsPage {
 		self::guard( 'fwseo_google_callback', 'state' );
 		$code = isset( $_GET['code'] ) ? sanitize_text_field( wp_unslash( $_GET['code'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Checked in guard().
 		if ( '' === $code ) {
-			self::back( 'accounts', __( 'Access was not given.', 'featherweight-seo' ) );
+			self::back( 'accounts', __( 'Access was not given.', 'calmora-seo' ) );
 		}
 		try {
 			$this->google->connect( $code );
@@ -118,10 +118,10 @@ final class SearchStatsPage {
 			return;
 		}
 		$accounts = ! $this->accounts->connected() || ( isset( $_GET['view'] ) && 'accounts' === $_GET['view'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view switch.
-		echo '<div class="wrap"><h1>' . esc_html__( 'Search performance', 'featherweight-seo' ) . '</h1><nav class="nav-tab-wrapper">';
+		echo '<div class="wrap"><h1>' . esc_html__( 'Search performance', 'calmora-seo' ) . '</h1><nav class="nav-tab-wrapper">';
 		foreach ( array(
-			''         => __( 'Pages', 'featherweight-seo' ),
-			'accounts' => __( 'Accounts', 'featherweight-seo' ),
+			''         => __( 'Pages', 'calmora-seo' ),
+			'accounts' => __( 'Accounts', 'calmora-seo' ),
 		) as $view => $label ) {
 			echo '<a class="nav-tab' . ( ( 'accounts' === $view ) === $accounts ? ' nav-tab-active' : '' ) . '" href="' . esc_url( self::url( '' === $view ? array() : array( 'view' => $view ) ) ) . '">' . esc_html( $label ) . '</a>';
 		}
@@ -158,10 +158,10 @@ final class SearchStatsPage {
 			)
 		);
 		$metrics = array(
-			'clicks'      => __( 'clicks', 'featherweight-seo' ),
-			'impressions' => __( 'impressions', 'featherweight-seo' ),
-			'ctr'         => __( 'click rate', 'featherweight-seo' ),
-			'position'    => __( 'position', 'featherweight-seo' ),
+			'clicks'      => __( 'clicks', 'calmora-seo' ),
+			'impressions' => __( 'impressions', 'calmora-seo' ),
+			'ctr'         => __( 'click rate', 'calmora-seo' ),
+			'position'    => __( 'position', 'calmora-seo' ),
 		);
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only view arguments.
 		$order  = isset( $_GET['order'] ) ? sanitize_key( wp_unslash( $_GET['order'] ) ) : '';
@@ -176,22 +176,22 @@ final class SearchStatsPage {
 		echo '<p>';
 		foreach ( $engines as $engine => $name ) {
 			/* translators: 1: Google or Bing, 2: number of clicks, 3: number of impressions. */
-			echo '<strong>' . esc_html( sprintf( __( '%1$s: %2$s clicks, %3$s impressions.', 'featherweight-seo' ), $name, number_format_i18n( array_sum( array_column( $rows, $engine . '_clicks' ) ) ), number_format_i18n( array_sum( array_column( $rows, $engine . '_impressions' ) ) ) ) ) . '</strong> ';
+			echo '<strong>' . esc_html( sprintf( __( '%1$s: %2$s clicks, %3$s impressions.', 'calmora-seo' ), $name, number_format_i18n( array_sum( array_column( $rows, $engine . '_clicks' ) ) ), number_format_i18n( array_sum( array_column( $rows, $engine . '_impressions' ) ) ) ) ) . '</strong> ';
 		}
 		/* translators: %s: date and time. */
-		echo esc_html__( 'Last 28 days for which data is available.', 'featherweight-seo' ) . ' ' . esc_html( sprintf( __( 'Loaded %s, then once a day.', 'featherweight-seo' ), $report['time'] ? (string) wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $report['time'] ) : '—' ) );
-		echo ' <a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=fwseo_search_refresh' ), 'fwseo_search_refresh' ) ) . '">' . esc_html__( 'Load now', 'featherweight-seo' ) . '</a></p>';
+		echo esc_html__( 'Last 28 days for which data is available.', 'calmora-seo' ) . ' ' . esc_html( sprintf( __( 'Loaded %s, then once a day.', 'calmora-seo' ), $report['time'] ? (string) wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $report['time'] ) : '—' ) );
+		echo ' <a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=fwseo_search_refresh' ), 'fwseo_search_refresh' ) ) . '">' . esc_html__( 'Load now', 'calmora-seo' ) . '</a></p>';
 
-		echo '<form method="get"><p class="search-box"><input type="hidden" name="page" value="' . esc_attr( self::SLUG ) . '" /><label class="screen-reader-text" for="fwseo-search-page">' . esc_html__( 'Address contains', 'featherweight-seo' ) . '</label><input type="search" id="fwseo-search-page" name="s" value="' . esc_attr( $search ) . '" placeholder="' . esc_attr__( 'Address contains', 'featherweight-seo' ) . '" /> <button class="button">' . esc_html__( 'Filter', 'featherweight-seo' ) . '</button></p></form>';
+		echo '<form method="get"><p class="search-box"><input type="hidden" name="page" value="' . esc_attr( self::SLUG ) . '" /><label class="screen-reader-text" for="fwseo-search-page">' . esc_html__( 'Address contains', 'calmora-seo' ) . '</label><input type="search" id="fwseo-search-page" name="s" value="' . esc_attr( $search ) . '" placeholder="' . esc_attr__( 'Address contains', 'calmora-seo' ) . '" /> <button class="button">' . esc_html__( 'Filter', 'calmora-seo' ) . '</button></p></form>';
 		if ( '' !== $search ) {
 			$rows = array_filter( $rows, static fn( $page ): bool => false !== stripos( rawurldecode( (string) $page ), $search ), ARRAY_FILTER_USE_KEY );
 		}
 		if ( ! $rows ) {
-			echo '<p>' . esc_html__( 'No data yet.', 'featherweight-seo' ) . '</p>';
+			echo '<p>' . esc_html__( 'No data yet.', 'calmora-seo' ) . '</p>';
 			return;
 		}
 
-		echo '<table class="widefat striped"><thead><tr><th style="width:35%">' . esc_html__( 'Page', 'featherweight-seo' ) . '</th>';
+		echo '<table class="widefat striped"><thead><tr><th style="width:35%">' . esc_html__( 'Page', 'calmora-seo' ) . '</th>';
 		foreach ( $engines as $engine => $name ) {
 			foreach ( $metrics as $metric => $label ) {
 				$column = $engine . '_' . $metric;
@@ -239,29 +239,29 @@ final class SearchStatsPage {
 	}
 
 	private function render_accounts(): void {
-		echo '<p>' . esc_html__( 'The numbers come straight from your own accounts to this site. Nothing passes through the plugin author.', 'featherweight-seo' ) . '</p>';
+		echo '<p>' . esc_html__( 'The numbers come straight from your own accounts to this site. Nothing passes through the plugin author.', 'calmora-seo' ) . '</p>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="fwseo_search_save" />';
 		wp_nonce_field( 'fwseo_search_save' );
 
 		echo '<h2>Google Search Console</h2>';
 		if ( $this->accounts->google_connected() ) {
 			/* translators: %s: Search Console property. */
-			echo '<p>' . esc_html( sprintf( __( 'Connected: %s', 'featherweight-seo' ), $this->accounts->get( 'google_property' ) ) ) . ' <a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=fwseo_google_disconnect' ), 'fwseo_google_disconnect' ) ) . '">' . esc_html__( 'Disconnect', 'featherweight-seo' ) . '</a></p>';
+			echo '<p>' . esc_html( sprintf( __( 'Connected: %s', 'calmora-seo' ), $this->accounts->get( 'google_property' ) ) ) . ' <a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=fwseo_google_disconnect' ), 'fwseo_google_disconnect' ) ) . '">' . esc_html__( 'Disconnect', 'calmora-seo' ) . '</a></p>';
 		} else {
-			echo '<ol><li>' . wp_kses_post( __( 'In <a href="https://console.cloud.google.com/apis/library/searchconsole.googleapis.com">Google Cloud</a> create a free project and enable the Google Search Console API.', 'featherweight-seo' ) ) . '</li><li>' . esc_html__( 'Fill in the OAuth consent screen (type External) and set its publishing status to "In production". In "Testing" Google ends the connection after 7 days. Google will warn that the app is not verified; it is your own app, so you can continue.', 'featherweight-seo' ) . '</li><li>' . esc_html__( 'Create an OAuth client of the type "Web application" with this authorized redirect URI:', 'featherweight-seo' ) . ' <code>' . esc_html( Google::redirect_uri() ) . '</code></li><li>' . esc_html__( 'Save the client ID and secret here, then press "Connect Google".', 'featherweight-seo' ) . '</li></ol>';
+			echo '<ol><li>' . wp_kses_post( __( 'In <a href="https://console.cloud.google.com/apis/library/searchconsole.googleapis.com">Google Cloud</a> create a free project and enable the Google Search Console API.', 'calmora-seo' ) ) . '</li><li>' . esc_html__( 'Fill in the OAuth consent screen (type External) and set its publishing status to "In production". In "Testing" Google ends the connection after 7 days. Google will warn that the app is not verified; it is your own app, so you can continue.', 'calmora-seo' ) . '</li><li>' . esc_html__( 'Create an OAuth client of the type "Web application" with this authorized redirect URI:', 'calmora-seo' ) . ' <code>' . esc_html( Google::redirect_uri() ) . '</code></li><li>' . esc_html__( 'Save the client ID and secret here, then press "Connect Google".', 'calmora-seo' ) . '</li></ol>';
 		}
 		echo '<table class="form-table" role="presentation">';
-		$this->field( 'google_id', __( 'Client ID', 'featherweight-seo' ), 'text' );
-		$this->field( 'google_secret', __( 'Client secret', 'featherweight-seo' ), 'password' );
+		$this->field( 'google_id', __( 'Client ID', 'calmora-seo' ), 'text' );
+		$this->field( 'google_secret', __( 'Client secret', 'calmora-seo' ), 'password' );
 		echo '</table>';
 		if ( $this->accounts->google_ready() && ! $this->accounts->google_connected() ) {
-			echo '<p><a class="button button-primary" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=fwseo_google_connect' ), 'fwseo_google_connect' ) ) . '">' . esc_html__( 'Connect Google', 'featherweight-seo' ) . '</a></p>';
+			echo '<p><a class="button button-primary" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=fwseo_google_connect' ), 'fwseo_google_connect' ) ) . '">' . esc_html__( 'Connect Google', 'calmora-seo' ) . '</a></p>';
 		}
 
-		echo '<h2>Bing Webmaster Tools</h2><p>' . wp_kses_post( __( 'Create an API key in <a href="https://www.bing.com/webmasters">Bing Webmaster Tools</a> under Settings → API access. The site must be verified there.', 'featherweight-seo' ) ) . '</p><table class="form-table" role="presentation">';
-		$this->field( 'bing_key', __( 'API key', 'featherweight-seo' ), 'password' );
+		echo '<h2>Bing Webmaster Tools</h2><p>' . wp_kses_post( __( 'Create an API key in <a href="https://www.bing.com/webmasters">Bing Webmaster Tools</a> under Settings → API access. The site must be verified there.', 'calmora-seo' ) ) . '</p><table class="form-table" role="presentation">';
+		$this->field( 'bing_key', __( 'API key', 'calmora-seo' ), 'password' );
 		if ( '' !== $this->accounts->get( 'bing_key' ) && ! $this->accounts->is_constant( 'bing_key' ) ) {
-			echo '<tr><th></th><td><label><input type="checkbox" name="bing_remove" value="1" /> ' . esc_html__( 'Remove the saved key', 'featherweight-seo' ) . '</label></td></tr>';
+			echo '<tr><th></th><td><label><input type="checkbox" name="bing_remove" value="1" /> ' . esc_html__( 'Remove the saved key', 'calmora-seo' ) . '</label></td></tr>';
 		}
 		echo '</table>';
 		submit_button();
@@ -273,9 +273,9 @@ final class SearchStatsPage {
 		$constant = $this->accounts->is_constant( $key );
 		echo '<tr><th scope="row"><label for="fwseo-' . esc_attr( $key ) . '">' . esc_html( $label ) . '</label></th><td>';
 		if ( $constant ) {
-			echo esc_html__( 'Set in wp-config.php.', 'featherweight-seo' );
+			echo esc_html__( 'Set in wp-config.php.', 'calmora-seo' );
 		} else {
-			echo '<input class="regular-text" autocomplete="off" type="' . esc_attr( $type ) . '" id="fwseo-' . esc_attr( $key ) . '" name="' . esc_attr( $key ) . '" value="' . esc_attr( 'text' === $type ? $value : '' ) . '" placeholder="' . esc_attr( '' !== $value ? __( 'Saved. Type to replace.', 'featherweight-seo' ) : '' ) . '" />';
+			echo '<input class="regular-text" autocomplete="off" type="' . esc_attr( $type ) . '" id="fwseo-' . esc_attr( $key ) . '" name="' . esc_attr( $key ) . '" value="' . esc_attr( 'text' === $type ? $value : '' ) . '" placeholder="' . esc_attr( '' !== $value ? __( 'Saved. Type to replace.', 'calmora-seo' ) : '' ) . '" />';
 		}
 		echo '</td></tr>';
 	}

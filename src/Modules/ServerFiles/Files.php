@@ -5,12 +5,12 @@
  * .htaccess is changed only when the site can be requested before and after
  * the write; if it stops answering, the old file is put back at once.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\ServerFiles;
+namespace Calmora\SEO\Modules\ServerFiles;
 
 defined( 'ABSPATH' ) || exit;
 

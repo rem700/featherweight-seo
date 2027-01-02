@@ -3,10 +3,10 @@
  * Runs the integration tests inside a real WordPress with its database.
  *
  * Usage: WP_ROOT=/path/to/wordpress php tests/integration/run.php
- * The plugin must be in wp-content/plugins/featherweight-seo. Use a
+ * The plugin must be in wp-content/plugins/calmora-seo. Use a
  * throwaway site: the tests create content and change settings.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 $root = rtrim( (string) getenv( 'WP_ROOT' ), '/' );
@@ -28,14 +28,14 @@ require $root . '/wp-load.php';
 require_once ABSPATH . 'wp-admin/includes/plugin.php';
 set_error_handler(
 	static function ( int $level, string $message, string $file, int $line ): bool {
-		if ( str_contains( $file, 'featherweight-seo' ) || str_contains( $message, 'featherweight' ) ) {
+		if ( str_contains( $file, 'calmora-seo' ) || str_contains( $message, 'calmora' ) ) {
 			T::$failed[] = T::$current . ": $message @ $file:$line";
 		}
 		return false;
 	}
 );
 
-$plugin = 'featherweight-seo/featherweight-seo.php';
+$plugin = 'calmora-seo/calmora-seo.php';
 if ( ! is_plugin_active( $plugin ) ) {
 	$result = activate_plugin( $plugin );
 	if ( is_wp_error( $result ) ) {
@@ -49,7 +49,7 @@ if ( ! is_plugin_active( $plugin ) ) {
 
 /** @template T of object @param class-string<T> $id @return T */
 function fwseo_service( string $id ): object {
-	return \Featherweight\SEO\Plugin::instance()->container()->get( $id );
+	return \Calmora\SEO\Plugin::instance()->container()->get( $id );
 }
 
 /** Load a front-end page into the main query and return what wp_head prints. */
@@ -64,7 +64,7 @@ function fwseo_head( string $url ): string {
 	$GLOBALS['wp']->query_posts();
 	$GLOBALS['wp']->handle_404();
 	$GLOBALS['wp']->register_globals();
-	\Featherweight\SEO\Plugin::instance()->container()->forget( \Featherweight\SEO\Support\Context::class );
+	\Calmora\SEO\Plugin::instance()->container()->forget( \Calmora\SEO\Support\Context::class );
 	ob_start();
 	wp_head();
 	return '<title>' . wp_get_document_title() . '</title>' . ob_get_clean();

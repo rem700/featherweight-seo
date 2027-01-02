@@ -6,17 +6,17 @@
  * Computed once per request on first use and shared by the meta and schema
  * modules, so the two never repeat the same lookups.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Support;
+namespace Calmora\SEO\Support;
 
-use Featherweight\SEO\Fields;
-use Featherweight\SEO\Options;
-use Featherweight\SEO\PostMeta;
-use Featherweight\SEO\TermMeta;
+use Calmora\SEO\Fields;
+use Calmora\SEO\Options;
+use Calmora\SEO\PostMeta;
+use Calmora\SEO\TermMeta;
 use WP_Post;
 use WP_Term;
 
@@ -81,7 +81,7 @@ final class Context {
 			'excerpt'      => $this->post ? $this->post_excerpt( $this->post ) : '',
 			'searchphrase' => is_search() ? Text::plain( (string) get_search_query( false ) ) : '',
 			/* translators: %d: page number. */
-			'page'         => $this->paged > 1 ? sprintf( __( 'Page %d', 'featherweight-seo' ), $this->paged ) : '',
+			'page'         => $this->paged > 1 ? sprintf( __( 'Page %d', 'calmora-seo' ), $this->paged ) : '',
 		);
 
 		/**
@@ -302,7 +302,7 @@ final class Context {
 			case PageType::Date:
 				return Text::plain( (string) get_the_archive_title() );
 			case PageType::NotFound:
-				return __( 'Page not found', 'featherweight-seo' );
+				return __( 'Page not found', 'calmora-seo' );
 		}
 		return '';
 	}

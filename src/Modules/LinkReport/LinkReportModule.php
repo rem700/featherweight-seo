@@ -4,15 +4,15 @@
  *
  * Works in the background through WP-Cron; visitors' requests are not touched.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\LinkReport;
+namespace Calmora\SEO\Modules\LinkReport;
 
-use Featherweight\SEO\Modules\Module;
-use Featherweight\SEO\PostMeta;
+use Calmora\SEO\Modules\Module;
+use Calmora\SEO\PostMeta;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;

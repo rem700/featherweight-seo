@@ -1,9 +1,9 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\Modules\SchemaBlocks\Nodes;
+use Calmora\SEO\Modules\SchemaBlocks\Nodes;
 
 test( 'FAQ blocks share one FAQPage and skip unfinished questions', function () {
 	$nodes = Nodes::build(

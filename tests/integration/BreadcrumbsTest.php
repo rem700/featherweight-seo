@@ -1,6 +1,6 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 test( 'Breadcrumbs shortcode, block and template function', function () {

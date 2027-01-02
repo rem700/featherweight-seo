@@ -3,14 +3,14 @@
  * Clicks and impressions per page from Search Console and Bing Webmaster
  * Tools, through the site owner's own accounts.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\SearchStats;
+namespace Calmora\SEO\Modules\SearchStats;
 
-use Featherweight\SEO\Modules\Module;
+use Calmora\SEO\Modules\Module;
 
 defined( 'ABSPATH' ) || exit;
 

@@ -3,17 +3,17 @@
  * Local SEO for several locations: address data, a block and shortcode with
  * a map, and one LocalBusiness node per location.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Locations;
+namespace Calmora\SEO\Modules\Locations;
 
-use Featherweight\SEO\Modules\Module;
-use Featherweight\SEO\Support\Context;
-use Featherweight\SEO\Support\PageType;
-use Featherweight\SEO\Support\Text;
+use Calmora\SEO\Modules\Module;
+use Calmora\SEO\Support\Context;
+use Calmora\SEO\Support\PageType;
+use Calmora\SEO\Support\Text;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -43,14 +43,14 @@ final class LocationsModule implements Module {
 			LocationStore::POST_TYPE,
 			array(
 				'labels'          => array(
-					'name'               => __( 'Locations', 'featherweight-seo' ),
-					'singular_name'      => __( 'Location', 'featherweight-seo' ),
-					'add_new'            => __( 'Add location', 'featherweight-seo' ),
-					'add_new_item'       => __( 'Add location', 'featherweight-seo' ),
-					'edit_item'          => __( 'Edit location', 'featherweight-seo' ),
-					'search_items'       => __( 'Search locations', 'featherweight-seo' ),
-					'not_found'          => __( 'No locations yet.', 'featherweight-seo' ),
-					'not_found_in_trash' => __( 'No locations in the Trash.', 'featherweight-seo' ),
+					'name'               => __( 'Locations', 'calmora-seo' ),
+					'singular_name'      => __( 'Location', 'calmora-seo' ),
+					'add_new'            => __( 'Add location', 'calmora-seo' ),
+					'add_new_item'       => __( 'Add location', 'calmora-seo' ),
+					'edit_item'          => __( 'Edit location', 'calmora-seo' ),
+					'search_items'       => __( 'Search locations', 'calmora-seo' ),
+					'not_found'          => __( 'No locations yet.', 'calmora-seo' ),
+					'not_found_in_trash' => __( 'No locations in the Trash.', 'calmora-seo' ),
 				),
 				'public'          => false,
 				'show_ui'         => true,
@@ -63,7 +63,7 @@ final class LocationsModule implements Module {
 			)
 		);
 		wp_register_script( 'fwseo-locations-editor', plugins_url( '/', FWSEO_FILE ) . 'assets/locations-block.js', array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render' ), FWSEO_VERSION, true );
-		wp_set_script_translations( 'fwseo-locations-editor', 'featherweight-seo' );
+		wp_set_script_translations( 'fwseo-locations-editor', 'calmora-seo' );
 		register_block_type( FWSEO_DIR . 'blocks/locations', array( 'render_callback' => array( $this, 'render_block' ) ) );
 	}
 
@@ -112,8 +112,8 @@ final class LocationsModule implements Module {
 		if ( ! $id ) {
 			return $this->store->all();
 		}
-		$post = get_post( $id );
-		return $post && LocationStore::POST_TYPE === $post->post_type && 'publish' === $post->post_status ? array( $post ) : array();
+		$post = $this->store->find( $id );
+		return $post ? array( $post ) : array();
 	}
 
 	private function html( int $id, bool $map ): string {
@@ -133,7 +133,7 @@ final class LocationsModule implements Module {
 		}
 		if ( '' !== $first_map ) {
 			++$this->maps;
-			$items = '<iframe name="' . esc_attr( $frame ) . '" src="' . esc_url( $first_map ) . '" title="' . esc_attr__( 'Map', 'featherweight-seo' ) . '" loading="lazy" style="width:100%;height:350px;border:0"></iframe>' . $items;
+			$items = '<iframe name="' . esc_attr( $frame ) . '" src="' . esc_url( $first_map ) . '" title="' . esc_attr__( 'Map', 'calmora-seo' ) . '" loading="lazy" style="width:100%;height:350px;border:0"></iframe>' . $items;
 		}
 		return $items;
 	}
@@ -163,11 +163,11 @@ final class LocationsModule implements Module {
 		}
 		$links = array();
 		if ( '' !== $map_url ) {
-			$links[] = '<a href="' . esc_url( $map_url ) . '" target="' . esc_attr( $frame ) . '">' . esc_html__( 'Show on the map', 'featherweight-seo' ) . '</a>';
+			$links[] = '<a href="' . esc_url( $map_url ) . '" target="' . esc_attr( $frame ) . '">' . esc_html__( 'Show on the map', 'calmora-seo' ) . '</a>';
 		}
 		$directions = Location::directions_url( $data );
 		if ( '' !== $directions ) {
-			$links[] = '<a href="' . esc_url( $directions ) . '" target="_blank" rel="noopener">' . esc_html__( 'Get directions', 'featherweight-seo' ) . '</a>';
+			$links[] = '<a href="' . esc_url( $directions ) . '" target="_blank" rel="noopener">' . esc_html__( 'Get directions', 'calmora-seo' ) . '</a>';
 		}
 		if ( $links ) {
 			$lines[] = implode( ' · ', $links );
@@ -198,7 +198,7 @@ final class LocationsModule implements Module {
 			return $graph;
 		}
 		$locations = array();
-		foreach ( array_merge( $this->store->all( (int) $ctx->post->ID ), $this->shown( $ctx->post ) ) as $post ) {
+		foreach ( array_merge( $this->store->for_page( (int) $ctx->post->ID ), $this->shown( $ctx->post ) ) as $post ) {
 			$locations[ (int) $post->ID ] = $post;
 		}
 		$parent = '';

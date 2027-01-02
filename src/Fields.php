@@ -2,12 +2,12 @@
 /**
  * The SEO fields a post or term can have: defaults, sanitizing and REST schema.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO;
+namespace Calmora\SEO;
 
 defined( 'ABSPATH' ) || exit;
 
