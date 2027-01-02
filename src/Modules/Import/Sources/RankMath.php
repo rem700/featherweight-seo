@@ -73,10 +73,10 @@ final class RankMath extends MetaSource {
 	public function redirects(): array {
 		global $wpdb;
 		$table = $wpdb->prefix . 'rank_math_redirections';
-		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) !== $table ) {
+		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) !== $table ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- One-time import from another plugin's table.
 			return array();
 		}
-		$rows = (array) $wpdb->get_results( "SELECT sources, url_to, header_code FROM {$table} WHERE status = 'active'", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows = (array) $wpdb->get_results( "SELECT sources, url_to, header_code FROM {$table} WHERE status = 'active'", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed table name; one-time import.
 		$out  = array();
 		foreach ( $rows as $row ) {
 			foreach ( self::decode_sources( $row['sources'] ) as $src ) {

@@ -112,8 +112,8 @@ final class LocationsModule implements Module {
 		if ( ! $id ) {
 			return $this->store->all();
 		}
-		$post = get_post( $id );
-		return $post && LocationStore::POST_TYPE === $post->post_type && 'publish' === $post->post_status ? array( $post ) : array();
+		$post = $this->store->find( $id );
+		return $post ? array( $post ) : array();
 	}
 
 	private function html( int $id, bool $map ): string {
@@ -198,7 +198,7 @@ final class LocationsModule implements Module {
 			return $graph;
 		}
 		$locations = array();
-		foreach ( array_merge( $this->store->all( (int) $ctx->post->ID ), $this->shown( $ctx->post ) ) as $post ) {
+		foreach ( array_merge( $this->store->for_page( (int) $ctx->post->ID ), $this->shown( $ctx->post ) ) as $post ) {
 			$locations[ (int) $post->ID ] = $post;
 		}
 		$parent = '';

@@ -30,7 +30,7 @@ final class Aioseo implements Source {
 
 	private static function table_exists( string $table ): bool {
 		global $wpdb;
-		return $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) === $table;
+		return $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) === $table; // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- One-time import from another plugin's table.
 	}
 
 	public function detected(): bool {
