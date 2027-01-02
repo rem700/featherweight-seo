@@ -23,6 +23,10 @@ final class Seopress extends MetaSource {
 		return 'SEOPress';
 	}
 
+	public function folders(): array {
+		return array( 'wp-seopress', 'wp-seopress-pro' );
+	}
+
 	protected function keys(): array {
 		return array(
 			'title'          => '_seopress_titles_title',
@@ -87,7 +91,19 @@ final class Seopress extends MetaSource {
 		if ( ! empty( $titles['seopress_titles_home_site_desc'] ) ) {
 			$values['description_home'] = Variables::convert( (string) $titles['seopress_titles_home_site_desc'], 'seopress' );
 		}
-		$values += self::noindex( $titles );
+		$values  += self::noindex( $titles );
+		$values  += self::templates( $titles );
+		$advanced = (array) get_option( 'seopress_advanced_option_name', array() );
+		$codes    = array();
+		foreach ( array( 'google', 'bing', 'pinterest', 'yandex', 'baidu', 'facebook', 'seznam' ) as $service ) {
+			$codes[ $service ] = $advanced[ 'seopress_advanced_advanced_' . $service ] ?? '';
+		}
+		$values  += SiteLinks::verification( $codes );
+		$profiles = array();
+		foreach ( array( 'facebook', 'twitter', 'instagram', 'linkedin', 'pinterest', 'youtube', 'extra' ) as $network ) {
+			$profiles[ $network ] = $social[ 'seopress_social_accounts_' . $network ] ?? '';
+		}
+		$values += SiteLinks::profiles( $profiles );
 		$values += self::local( (array) get_option( 'seopress_pro_option_name', array() ) );
 		$type    = strtolower( (string) ( $social['seopress_social_knowledge_type'] ?? '' ) );
 		return self::knowledge(
@@ -96,6 +112,42 @@ final class Seopress extends MetaSource {
 			(string) ( $social['seopress_social_knowledge_img'] ?? '' ),
 			$values
 		);
+	}
+
+	/**
+	 * @param array<string,mixed> $titles The seopress_titles_option_name option.
+	 * @return array<string,mixed>
+	 */
+	public static function templates( array $titles ): array {
+		$p            = 'seopress_titles_';
+		$found        = array(
+			'single'  => array(),
+			'archive' => array(
+				'author' => $titles[ $p . 'archives_author_title' ] ?? '',
+				'date'   => $titles[ $p . 'archives_date_title' ] ?? '',
+			),
+		);
+		$descriptions = array(
+			'author' => $titles[ $p . 'archives_author_desc' ] ?? '',
+			'date'   => $titles[ $p . 'archives_date_desc' ] ?? '',
+		);
+		foreach ( array(
+			'single_titles'  => array( 'single', '' ),
+			'tax_titles'     => array( 'archive', '' ),
+			'archive_titles' => array( 'archive', 'archive:' ),
+		) as $group => list( $kind, $prefix ) ) {
+			foreach ( is_array( $titles[ $p . $group ] ?? null ) ? $titles[ $p . $group ] : array() as $name => $fields ) {
+				$found[ $kind ][ $prefix . $name ] = is_array( $fields ) ? ( $fields['title'] ?? '' ) : '';
+				$descriptions[ $prefix . $name ]   = is_array( $fields ) ? ( $fields['description'] ?? '' ) : '';
+			}
+		}
+		$general = array(
+			'home'   => $titles[ $p . 'home_site_title' ] ?? '',
+			'search' => $titles[ $p . 'archives_search_title' ] ?? '',
+			'404'    => $titles[ $p . 'archives_404_title' ] ?? '',
+		);
+		return Templates::separator( $titles[ $p . 'sep' ] ?? '' )
+			+ Templates::build( 'seopress', $general, $found['single'], $found['archive'], $descriptions );
 	}
 
 	/**

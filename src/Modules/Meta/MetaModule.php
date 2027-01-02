@@ -86,7 +86,15 @@ final class MetaModule implements Module {
 			'published'         => '',
 			'modified'          => '',
 			'twitter_site'      => (string) $this->options->get( 'twitter_site', '' ),
+			'verify'            => array(),
 		);
+		if ( in_array( $ctx->type, array( PageType::Home, PageType::FrontPage ), true ) ) {
+			$data['verify'] = array(
+				'google-site-verification' => (string) $this->options->get( 'verify_google', '' ),
+				'msvalidate.01'            => (string) $this->options->get( 'verify_bing', '' ),
+				'p:domain_verify'          => (string) $this->options->get( 'verify_pinterest', '' ),
+			);
+		}
 		if ( 'article' === $data['og_type'] ) {
 			$data['published'] = $ctx->published();
 			$data['modified']  = $ctx->modified();
@@ -145,6 +153,10 @@ final class MetaModule implements Module {
 		$meta( 'name', 'twitter:card', $image ? 'summary_large_image' : 'summary' );
 		$site = ltrim( (string) ( $d['twitter_site'] ?? '' ), '@' );
 		$meta( 'name', 'twitter:site', '' !== $site ? '@' . $site : '' );
+
+		foreach ( (array) ( $d['verify'] ?? array() ) as $name => $code ) {
+			$meta( 'name', (string) $name, $code );
+		}
 
 		if ( ! $lines ) {
 			return '';

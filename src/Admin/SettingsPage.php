@@ -73,7 +73,7 @@ final class SettingsPage {
 			'ai'            => array( __( 'AI visibility', 'calmora-seo' ), __( 'Serves /llms.txt and lets you block AI crawlers in robots.txt.', 'calmora-seo' ) ),
 			'redirects'     => array( __( 'Redirects', 'calmora-seo' ), __( '301, 302, 307 and 410 redirects, a 404 log and automatic redirects when a URL changes. Checked only on 404 pages.', 'calmora-seo' ) ),
 			'links'         => array( __( 'Internal links', 'calmora-seo' ), __( 'Suggests related posts to link to while you edit. Runs only in the editor.', 'calmora-seo' ) ),
-			'import'        => array( __( 'Import', 'calmora-seo' ), __( 'Import from Yoast SEO, Rank Math, All in One SEO and SEOPress (Tools → Import SEO data, or WP-CLI).', 'calmora-seo' ) ),
+			'import'        => array( __( 'Import', 'calmora-seo' ), __( 'Move from Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework or Slim SEO (Tools → Import SEO data, or WP-CLI).', 'calmora-seo' ) ),
 			'analysis'      => array( __( 'Page analysis', 'calmora-seo' ), __( 'Checks the focus keyword, headings, text length, image alt texts and links while you edit. Runs only in the editor.', 'calmora-seo' ) ),
 			'breadcrumbs'   => array( __( 'Breadcrumbs', 'calmora-seo' ), __( 'A breadcrumbs block, the [fwseo_breadcrumbs] shortcode and a template function. Loads nothing until you place one.', 'calmora-seo' ) ),
 			'schema_blocks' => array( __( 'Schema blocks', 'calmora-seo' ), __( 'Editor block for FAQ, how-to, event, person, organization and article type. Needs the Schema.org module to print the structured data.', 'calmora-seo' ) ),
@@ -104,7 +104,7 @@ final class SettingsPage {
 			$out['modules'][ $id ] = ! empty( $input['modules'][ $id ] );
 		}
 
-		foreach ( array( 'separator', 'title_home', 'title_singular', 'title_archive', 'title_search', 'title_404', 'twitter_site', 'knowledge_name', 'breadcrumbs_separator', 'breadcrumbs_home' ) as $key ) {
+		foreach ( array( 'separator', 'title_home', 'title_singular', 'title_archive', 'title_search', 'title_404', 'twitter_site', 'knowledge_name', 'verify_google', 'verify_bing', 'verify_pinterest', 'breadcrumbs_separator', 'breadcrumbs_home' ) as $key ) {
 			$out[ $key ] = sanitize_text_field( (string) ( $input[ $key ] ?? '' ) );
 		}
 		if ( '' === $out['separator'] ) {
@@ -119,6 +119,14 @@ final class SettingsPage {
 		foreach ( array( 'noindex_date', 'noindex_author', 'sitemap_users', 'llms_enabled', 'log_404', 'redirect_slugs', 'noindex_paged', 'images_alt', 'images_title', 'images_sitemap', 'breadcrumbs_current' ) as $key ) {
 			$out[ $key ] = ! empty( $input[ $key ] );
 		}
+
+		foreach ( array( 'title_types', 'description_types' ) as $key ) {
+			$out[ $key ] = self::sanitize_templates( $input[ $key ] ?? array() );
+		}
+
+		$links          = $input['same_as'] ?? array();
+		$links          = is_array( $links ) ? $links : (array) preg_split( '/\s+/', (string) $links );
+		$out['same_as'] = array_values( array_unique( array_filter( array_map( static fn ( $url ): string => esc_url_raw( trim( (string) $url ), array( 'http', 'https' ) ), $links ) ) ) );
 
 		$type                  = (string) ( $input['knowledge_type'] ?? '' );
 		$out['knowledge_type'] = in_array( $type, array( 'Organization', 'LocalBusiness', 'Person' ), true ) ? $type : 'Organization';
@@ -139,10 +147,9 @@ final class SettingsPage {
 
 		$out['noindex_types'] = array();
 		foreach ( (array) ( $input['noindex_types'] ?? array() ) as $name ) {
-			$name = (string) $name;
-			$key  = sanitize_key( (string) preg_replace( '/^archive:/', '', $name ) );
-			if ( '' !== $key ) {
-				$out['noindex_types'][] = ( str_starts_with( $name, 'archive:' ) ? 'archive:' : '' ) . $key;
+			$name = self::sanitize_section( (string) $name );
+			if ( '' !== $name ) {
+				$out['noindex_types'][] = $name;
 			}
 		}
 
@@ -150,6 +157,28 @@ final class SettingsPage {
 		$out['ai_block'] = array_values( array_intersect( $known, array_map( 'strval', (array) ( $input['ai_block'] ?? array() ) ) ) );
 
 		$this->options->flush_cache();
+		return $out;
+	}
+
+	/** A post type or taxonomy name, or "archive:{post type}"; '' when empty. */
+	private static function sanitize_section( string $name ): string {
+		$key = sanitize_key( (string) preg_replace( '/^archive:/', '', $name ) );
+		return '' === $key ? '' : ( str_starts_with( $name, 'archive:' ) ? 'archive:' : '' ) . $key;
+	}
+
+	/**
+	 * @param mixed $templates Section name => template.
+	 * @return array<string,string> Without empty templates.
+	 */
+	private static function sanitize_templates( $templates ): array {
+		$out = array();
+		foreach ( is_array( $templates ) ? $templates : array() as $name => $template ) {
+			$name     = self::sanitize_section( (string) $name );
+			$template = sanitize_text_field( (string) $template );
+			if ( '' !== $name && '' !== $template ) {
+				$out[ $name ] = $template;
+			}
+		}
 		return $out;
 	}
 
@@ -185,7 +214,7 @@ final class SettingsPage {
 				<p>
 					<?php
 					/* translators: list of template variables. */
-					printf( esc_html__( 'Variables: %s', 'calmora-seo' ), '<code>%title%</code> <code>%sitename%</code> <code>%tagline%</code> <code>%sep%</code> <code>%page%</code> <code>%excerpt%</code> <code>%searchphrase%</code>' );
+					printf( esc_html__( 'Variables: %s', 'calmora-seo' ), '<code>%title%</code> <code>%sitename%</code> <code>%tagline%</code> <code>%sep%</code> <code>%page%</code> <code>%excerpt%</code> <code>%searchphrase%</code> <code>%author%</code> <code>%published%</code> <code>%primary_category%</code> <code>%parent_title%</code> <code>%currentmonth%</code> <code>%currentyear%</code>' );
 					?>
 				</p>
 				<table class="form-table" role="presentation">
@@ -214,6 +243,7 @@ final class SettingsPage {
 						</td>
 					</tr>
 				</table>
+				<?php $this->templates( $o ); ?>
 
 				<h2><?php esc_html_e( 'Social and Schema.org', 'calmora-seo' ); ?></h2>
 				<table class="form-table" role="presentation">
@@ -234,6 +264,16 @@ final class SettingsPage {
 					<?php
 					$this->text( 'knowledge_name', __( 'Organization or person name', 'calmora-seo' ), $o, 'regular-text', 'text', (string) get_bloginfo( 'name' ) );
 					$this->text( 'knowledge_logo', __( 'Logo or photo URL', 'calmora-seo' ), $o, 'large-text', 'url' );
+					$this->textarea( 'same_as', __( 'Social profiles', 'calmora-seo' ), array( 'same_as' => implode( "\n", (array) $o['same_as'] ) ), __( 'Full addresses, one per line. They tell search engines which profiles belong to this site.', 'calmora-seo' ) );
+					?>
+				</table>
+
+				<h2><?php esc_html_e( 'Site verification', 'calmora-seo' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<?php
+					$this->text( 'verify_google', __( 'Google Search Console code', 'calmora-seo' ), $o );
+					$this->text( 'verify_bing', __( 'Bing Webmaster Tools code', 'calmora-seo' ), $o );
+					$this->text( 'verify_pinterest', __( 'Pinterest code', 'calmora-seo' ), $o );
 					?>
 				</table>
 
@@ -413,6 +453,57 @@ final class SettingsPage {
 	}
 
 	/**
+	 * Title and description templates for single post types, taxonomies and archives.
+	 *
+	 * @param array<string,mixed> $o
+	 */
+	private function templates( array $o ): void {
+		$titles       = (array) $o['title_types'];
+		$descriptions = (array) $o['description_types'];
+		$sections     = array();
+		foreach ( get_post_types( array( 'public' => true ), 'objects' ) as $type ) {
+			$sections[ $type->name ] = $type->labels->name;
+			if ( $type->has_archive ) {
+				/* translators: %s: post type name. */
+				$sections[ 'archive:' . $type->name ] = sprintf( __( 'Archive page: %s', 'calmora-seo' ), $type->labels->name );
+			}
+		}
+		foreach ( get_taxonomies( array( 'public' => true ), 'objects' ) as $taxonomy ) {
+			$sections[ $taxonomy->name ] = $taxonomy->labels->name;
+		}
+		$sections['author'] = __( 'Author archives', 'calmora-seo' );
+		$sections['date']   = __( 'Date archives', 'calmora-seo' );
+		// Keep templates of types that are not registered right now, such as those of a paused plugin.
+		foreach ( array_keys( $titles + $descriptions ) as $name ) {
+			$sections += array( $name => $name );
+		}
+		?>
+		<details <?php echo $titles || $descriptions ? 'open' : ''; ?>>
+			<summary><?php esc_html_e( 'Own templates for single content types', 'calmora-seo' ); ?></summary>
+			<p><?php esc_html_e( 'Leave a field empty to use the general template above, and a description made from the text.', 'calmora-seo' ); ?></p>
+			<table class="form-table" role="presentation">
+				<?php foreach ( $sections as $name => $label ) : ?>
+					<tr>
+						<th scope="row"><?php echo esc_html( $label ); ?></th>
+						<td>
+							<?php
+							foreach ( array(
+								'title_types'       => array( __( 'Title', 'calmora-seo' ), $titles ),
+								'description_types' => array( __( 'Description', 'calmora-seo' ), $descriptions ),
+							) as $option => $field ) :
+								?>
+								<label style="display:block"><?php echo esc_html( $field[0] ); ?><br />
+									<input type="text" class="large-text" name="<?php echo esc_attr( Options::OPTION . '[' . $option . '][' . $name . ']' ); ?>" value="<?php echo esc_attr( (string) ( $field[1][ $name ] ?? '' ) ); ?>" /></label>
+							<?php endforeach; ?>
+						</td>
+					</tr>
+				<?php endforeach; ?>
+			</table>
+		</details>
+		<?php
+	}
+
+	/**
 	 * @param array<string,mixed> $o
 	 */
 	private function text( string $key, string $label, array $o, string $css_class = 'regular-text', string $type = 'text', string $placeholder = '' ): void {
@@ -428,12 +519,16 @@ final class SettingsPage {
 	/**
 	 * @param array<string,mixed> $o
 	 */
-	private function textarea( string $key, string $label, array $o ): void {
+	private function textarea( string $key, string $label, array $o, string $help = '' ): void {
 		$id = 'fwseo-' . $key;
 		?>
 		<tr>
 			<th scope="row"><label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $label ); ?></label></th>
-			<td><textarea id="<?php echo esc_attr( $id ); ?>" class="large-text" rows="3" name="<?php echo esc_attr( Options::OPTION . '[' . $key . ']' ); ?>"><?php echo esc_textarea( (string) $o[ $key ] ); ?></textarea></td>
+			<td><textarea id="<?php echo esc_attr( $id ); ?>" class="large-text" rows="3" name="<?php echo esc_attr( Options::OPTION . '[' . $key . ']' ); ?>"><?php echo esc_textarea( (string) $o[ $key ] ); ?></textarea>
+				<?php if ( '' !== $help ) : ?>
+					<p class="description"><?php echo esc_html( $help ); ?></p>
+				<?php endif; ?>
+			</td>
 		</tr>
 		<?php
 	}

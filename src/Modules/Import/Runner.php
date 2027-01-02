@@ -20,6 +20,12 @@ defined( 'ABSPATH' ) || exit;
 
 final class Runner {
 
+	/** Name of a plugin whose data was found on activation, until the owner imports or declines. */
+	public const OFFER_OPTION = 'fwseo_import_offer';
+
+	/** Set once an import ran or was declined, so that activating again does not ask. */
+	public const DONE_OPTION = 'fwseo_import_done';
+
 	public function __construct(
 		private readonly Options $options,
 		private readonly PostMeta $post_meta,
@@ -74,6 +80,8 @@ final class Runner {
 
 	/** Call after the last batch of an import that wrote data. */
 	public function finish(): void {
+		delete_option( self::OFFER_OPTION );
+		update_option( self::DONE_OPTION, 1, false );
 		$this->rewrites->refresh();
 	}
 }

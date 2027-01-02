@@ -16,6 +16,7 @@ use Calmora\SEO\Admin\BlockEditor;
 use Calmora\SEO\Modules\Module;
 use Calmora\SEO\Options;
 use Calmora\SEO\PostMeta;
+use Calmora\SEO\Support\PostVars;
 use Calmora\SEO\Support\Template;
 use Calmora\SEO\Support\Text;
 use WP_Post;
@@ -99,12 +100,21 @@ final class AnalysisModule implements Module {
 			'title'    => Text::plain( $fields['title'] ),
 			'excerpt'  => Template::excerpt( Text::plain( $excerpt ) ),
 			'page'     => '',
-		);
+		) + PostVars::today();
+		$post    = get_post( $post_id );
+		if ( $post ) {
+			$vars += PostVars::of( $post );
+		}
 		$is_home = 'page' === get_option( 'show_on_front' ) && (int) get_option( 'page_on_front' ) === $post_id;
-		$title   = '' !== $fields['seo_title'] ? $fields['seo_title'] : $this->option( $is_home ? 'title_home' : 'title_singular' );
+		$type    = $is_home ? '' : (string) get_post_type( $post_id );
+		$own     = (string) ( ( (array) $this->options->get( 'title_types', array() ) )[ $type ] ?? '' );
+		$general = '' !== $own ? $own : $this->option( $is_home ? 'title_home' : 'title_singular' );
+		$title   = '' !== $fields['seo_title'] ? $fields['seo_title'] : $general;
 		$desc    = $fields['description'];
 		if ( '' === $desc && $is_home ) {
 			$desc = $this->option( 'description_home' );
+		} elseif ( '' === $desc ) {
+			$desc = (string) ( ( (array) $this->options->get( 'description_types', array() ) )[ $type ] ?? '' );
 		}
 
 		$preview = array(

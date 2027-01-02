@@ -17,6 +17,14 @@ interface Source {
 
 	public function label(): string;
 
+	/**
+	 * Folder names of the plugin and its add-ons in wp-content/plugins. They
+	 * are deactivated together when the site moves to us.
+	 *
+	 * @return string[]
+	 */
+	public function folders(): array;
+
 	/** True when the database holds data from this plugin (active or not). */
 	public function detected(): bool;
 
@@ -57,7 +65,8 @@ interface Source {
 	public function redirects(): array;
 
 	/**
-	 * Our settings keys mapped from the source's site settings.
+	 * Our settings keys mapped from the source's site settings, plus
+	 * "unsupported" listing what the owner has to carry over by hand.
 	 *
 	 * @return array<string,mixed>
 	 */

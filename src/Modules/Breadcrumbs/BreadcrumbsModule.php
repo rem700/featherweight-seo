@@ -33,6 +33,19 @@ final class BreadcrumbsModule implements Module {
 		add_action( 'init', array( $this, 'register_block' ) );
 		add_shortcode( 'fwseo_breadcrumbs', array( $this, 'html' ) );
 		add_filter( 'fwseo_breadcrumbs', array( $this, 'home_label' ), 5 );
+		add_action( 'init', array( $this, 'adopt_shortcodes' ), 99 );
+	}
+
+	/**
+	 * Breadcrumb shortcodes of other SEO plugins keep working after a move,
+	 * instead of showing as plain text. A plugin that is still active keeps its own.
+	 */
+	public function adopt_shortcodes(): void {
+		foreach ( array( 'wpseo_breadcrumb', 'rank_math_breadcrumb', 'aioseo_breadcrumbs', 'seopress_breadcrumbs', 'tsf_breadcrumb', 'slim_seo_breadcrumbs' ) as $tag ) {
+			if ( ! shortcode_exists( $tag ) ) {
+				add_shortcode( $tag, array( $this, 'html' ) );
+			}
+		}
 	}
 
 	public function register_block(): void {

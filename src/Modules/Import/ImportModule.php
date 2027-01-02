@@ -1,6 +1,6 @@
 <?php
 /**
- * Import SEO data from Yoast SEO, Rank Math, All in One SEO and SEOPress.
+ * Move a site from Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework or Slim SEO.
  * Admin and WP-CLI only; nothing runs on the front end.
  *
  * @package Calmora\SEO

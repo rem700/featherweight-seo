@@ -23,6 +23,10 @@ final class Aioseo implements Source {
 		return 'All in One SEO';
 	}
 
+	public function folders(): array {
+		return array( 'all-in-one-seo-pack', 'all-in-one-seo-pack-pro', 'aioseo-redirects', 'aioseo-local-business', 'aioseo-image-seo', 'aioseo-video-sitemap', 'aioseo-news-sitemap', 'aioseo-link-assistant', 'aioseo-index-now', 'aioseo-rest-api', 'aioseo-eeat' );
+	}
+
 	private static function table( string $name ): string {
 		global $wpdb;
 		return $wpdb->prefix . $name;
@@ -79,8 +83,11 @@ final class Aioseo implements Source {
 		$out   = array();
 		foreach ( $rows as $row ) {
 			$unsupported = array();
-			$keyphrases  = LocalData::decode( $row['keyphrases'] ?? '' );
-			$focus       = trim( (string) LocalData::dig( $keyphrases, 'focus.keyphrase' ) );
+			foreach ( array( 'title', 'description', 'og_title', 'og_description' ) as $field ) {
+				array_push( $unsupported, ...Variables::dropped( (string) ( $row[ $field ] ?? '' ), 'aioseo' ) );
+			}
+			$keyphrases = LocalData::decode( $row['keyphrases'] ?? '' );
+			$focus      = trim( (string) LocalData::dig( $keyphrases, 'focus.keyphrase' ) );
 			if ( '' !== $focus && 'term_id' === $column ) {
 				$unsupported[] = 'focus keyword';
 			} elseif ( ! empty( $keyphrases['additional'] ) ) {
@@ -98,7 +105,7 @@ final class Aioseo implements Source {
 				'og_description' => Variables::convert( (string) ( $row['og_description'] ?? '' ), 'aioseo' ),
 				'og_image'       => 'custom' === ( $row['og_image_type'] ?? '' ) ? trim( (string) ( $row['og_image_custom_url'] ?? '' ) ) : '',
 				'focus_keyword'  => $focus,
-				'unsupported'    => $unsupported,
+				'unsupported'    => array_values( array_unique( $unsupported ) ),
 			);
 		}
 		return $out;
@@ -139,7 +146,11 @@ final class Aioseo implements Source {
 		if ( '' !== $image ) {
 			$values['og_default_image'] = $image;
 		}
-		$values += self::noindex( $options, LocalData::decode( get_option( 'aioseo_options_dynamic', '' ) ) );
+		$dynamic = LocalData::decode( get_option( 'aioseo_options_dynamic', '' ) );
+		$values += self::noindex( $options, $dynamic );
+		$values += self::templates( $options, $dynamic );
+		$values += SiteLinks::verification( array_intersect_key( (array) LocalData::dig( $options, 'webmasterTools', array() ), array_flip( array( 'google', 'bing', 'pinterest', 'yandex', 'baidu' ) ) ) );
+		$values += SiteLinks::profiles( self::profiles( (array) LocalData::dig( $options, 'social.profiles', array() ) ) );
 		$values += self::local( LocalData::decode( get_option( 'aioseo_options_localbusiness', '' ) ) );
 
 		$type = strtolower( (string) ( $schema['siteRepresents'] ?? '' ) );
@@ -161,6 +172,75 @@ final class Aioseo implements Source {
 			$values['knowledge_logo'] = $logo;
 		}
 		return $values;
+	}
+
+	/**
+	 * Profile addresses, including those built from one shared user name.
+	 *
+	 * @param array<string,mixed> $profiles
+	 * @return string[]
+	 */
+	private static function profiles( array $profiles ): array {
+		$urls = array_filter( (array) ( $profiles['urls'] ?? array() ), 'is_string' );
+		$urls = array_values( $urls );
+		$same = (array) ( $profiles['sameUsername'] ?? array() );
+		$name = trim( (string) ( $same['username'] ?? '' ) );
+		if ( ! empty( $same['enable'] ) && '' !== $name ) {
+			$sites = array(
+				'facebookPageUrl' => 'https://facebook.com/',
+				'twitterUrl'      => 'https://x.com/',
+				'tiktokUrl'       => 'https://tiktok.com/@',
+				'pinterestUrl'    => 'https://pinterest.com/',
+				'instagramUrl'    => 'https://instagram.com/',
+				'youtubeUrl'      => 'https://youtube.com/',
+				'linkedinUrl'     => 'https://linkedin.com/in/',
+			);
+			foreach ( array_intersect_key( $sites, array_flip( array_filter( (array) ( $same['included'] ?? array() ), 'is_string' ) ) ) as $site ) {
+				$urls[] = $site . $name;
+			}
+		}
+		if ( ! empty( $profiles['additionalUrls'] ) && is_string( $profiles['additionalUrls'] ) ) {
+			$urls[] = $profiles['additionalUrls'];
+		}
+		return $urls;
+	}
+
+	/**
+	 * @param array<string,mixed> $options The aioseo_options option.
+	 * @param array<string,mixed> $dynamic The aioseo_options_dynamic option.
+	 * @return array<string,mixed>
+	 */
+	public static function templates( array $options, array $dynamic ): array {
+		$paged        = static function ( mixed $title ): string {
+			$title = is_scalar( $title ) ? trim( (string) $title ) : '';
+			// The page number is not part of its templates: it is added to every title.
+			return '' === $title || str_contains( $title, '#page_number' ) ? $title : $title . ' #separator_sa #page_number';
+		};
+		$singular     = array();
+		$archives     = array();
+		$descriptions = array();
+		foreach ( array( 'author', 'date' ) as $name ) {
+			$archives[ $name ]     = $paged( LocalData::dig( $options, "searchAppearance.archives.{$name}.title" ) );
+			$descriptions[ $name ] = LocalData::dig( $options, "searchAppearance.archives.{$name}.metaDescription" );
+		}
+		foreach ( array( 'postTypes', 'taxonomies', 'archives' ) as $group ) {
+			foreach ( (array) LocalData::dig( $dynamic, 'searchAppearance.' . $group, array() ) as $name => $fields ) {
+				$name  = ( 'archives' === $group ? 'archive:' : '' ) . $name;
+				$title = $paged( is_array( $fields ) ? ( $fields['title'] ?? '' ) : '' );
+				if ( 'postTypes' === $group ) {
+					$singular[ $name ] = $title;
+				} else {
+					$archives[ $name ] = $title;
+				}
+				$descriptions[ $name ] = is_array( $fields ) ? ( $fields['metaDescription'] ?? '' ) : '';
+			}
+		}
+		$general = array(
+			'home'   => LocalData::dig( $options, 'searchAppearance.global.siteTitle' ),
+			'search' => LocalData::dig( $options, 'searchAppearance.archives.search.title' ),
+		);
+		return Templates::separator( LocalData::dig( $options, 'searchAppearance.global.separator' ) )
+			+ Templates::build( 'aioseo', Templates::static_front( $general, $singular['page'] ?? '' ), $singular, $archives, $descriptions );
 	}
 
 	/**
