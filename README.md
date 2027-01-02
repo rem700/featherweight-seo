@@ -41,13 +41,14 @@ Modules added from outside through `fwseo_modules` can register a service on `fw
 | `analysis` | Live page analysis in the editor: focus keyword (title, description, address, intro, subheadings, alt, density), title and description length, text length, heading structure, image alts, links, and a search result preview. REST route `fwseo/v1/analyze` |
 | `breadcrumbs` | Breadcrumbs block `fwseo/breadcrumbs`, `[fwseo_breadcrumbs]` shortcode and `fwseo_breadcrumbs()` template function; same trail as the BreadcrumbList schema |
 | `schema_blocks` | Block `fwseo/schema` with variations for FAQ, how-to, event, person, organization and article type. Visible content is saved as HTML in the post; the nodes join the page graph of the `schema` module |
+| `images` | Missing `alt` (and optionally `title`) filled at render time from the Media Library alt, a readable title or file name, or the post title; decorative images are skipped. Image sitemap at `/image-sitemap.xml` |
 | `links` | Internal link suggestions in the post editor (rule-based, editor only) |
 
 Settings: **Settings → Featherweight SEO**. Per-post fields: the **SEO** panel in the editor sidebar (a box below the editor in the classic editor). Category, tag and custom taxonomy fields: the **SEO** section on the term edit screen.
 
 ## Extending
 
-Hooks: `fwseo_container`, `fwseo_modules`, `fwseo_loaded`, `fwseo_template_vars`, `fwseo_head_data`, `fwseo_breadcrumbs`, `fwseo_schema_data`, `fwseo_schema_graph`, `fwseo_ai_crawlers`, `fwseo_llms_sections`, `fwseo_link_suggestions`, `fwseo_import_sources`, `fwseo_hreflangs`, `fwseo_analysis_checks`. In the editor, the JavaScript filter `fwseo.panel` adds elements to the SEO panel.
+Hooks: `fwseo_container`, `fwseo_modules`, `fwseo_loaded`, `fwseo_template_vars`, `fwseo_head_data`, `fwseo_breadcrumbs`, `fwseo_schema_data`, `fwseo_schema_graph`, `fwseo_ai_crawlers`, `fwseo_llms_sections`, `fwseo_link_suggestions`, `fwseo_import_sources`, `fwseo_hreflangs`, `fwseo_analysis_checks`, `fwseo_image_text`, `fwseo_sitemap_images`. In the editor, the JavaScript filter `fwseo.panel` adds elements to the SEO panel.
 
 ## Development
 

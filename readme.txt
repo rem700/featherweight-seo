@@ -28,6 +28,7 @@ Every module can be switched off on the settings screen. A disabled module loads
 * **Page analysis**: a live checklist in the editor for the focus keyword, headings, text length, image alt texts and links, with a search result preview. It is rule-based and tolerates word endings, so it works for inflected languages too.
 * **Breadcrumbs**: a block, a shortcode and a template function that show the same trail as the BreadcrumbList structured data. No stylesheet or script is added.
 * **Schema blocks**: an editor block for FAQ, how-to, event, person, organization and article type that adds matching structured data. Google no longer shows FAQ and how-to rich results; other search engines and AI assistants can still read the markup.
+* **Image SEO**: fills in missing alt texts from the Media Library, the file name or the post title, and adds an image sitemap at `/image-sitemap.xml`. Your stored content is not changed.
 * **Internal links**: rule-based link suggestions in the post editor.
 
 = Built to stay light =
@@ -42,7 +43,7 @@ Featherweight SEO does not connect to any external service and does not send dat
 
 = For developers =
 
-Filters and actions: `fwseo_container`, `fwseo_modules`, `fwseo_loaded`, `fwseo_template_vars`, `fwseo_head_data`, `fwseo_breadcrumbs`, `fwseo_schema_data`, `fwseo_schema_graph`, `fwseo_ai_crawlers`, `fwseo_llms_sections`, `fwseo_link_suggestions`, `fwseo_import_sources`, `fwseo_hreflangs`, `fwseo_analysis_checks`.
+Filters and actions: `fwseo_container`, `fwseo_modules`, `fwseo_loaded`, `fwseo_template_vars`, `fwseo_head_data`, `fwseo_breadcrumbs`, `fwseo_schema_data`, `fwseo_schema_graph`, `fwseo_ai_crawlers`, `fwseo_llms_sections`, `fwseo_link_suggestions`, `fwseo_import_sources`, `fwseo_hreflangs`, `fwseo_analysis_checks`, `fwseo_image_text`, `fwseo_sitemap_images`.
 
 == Installation ==
 
