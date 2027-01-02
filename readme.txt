@@ -27,6 +27,7 @@ Every module can be switched off on the settings screen. A disabled module loads
 * **Multilingual**: works with Polylang and WPML. Cleans up hreflang links, adds `og:locale:alternate` and makes the settings translatable.
 * **Page analysis**: a live checklist in the editor for the focus keyword, headings, text length, image alt texts and links, with a search result preview. It is rule-based and tolerates word endings, so it works for inflected languages too.
 * **Breadcrumbs**: a block, a shortcode and a template function that show the same trail as the BreadcrumbList structured data. No stylesheet or script is added.
+* **Schema blocks**: an editor block for FAQ, how-to, event, person, organization and article type that adds matching structured data. Google no longer shows FAQ and how-to rich results; other search engines and AI assistants can still read the markup.
 * **Internal links**: rule-based link suggestions in the post editor.
 
 = Built to stay light =
