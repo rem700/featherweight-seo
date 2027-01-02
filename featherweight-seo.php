@@ -36,7 +36,6 @@ define( 'FWSEO_DIR', __DIR__ . '/' );
 require_once FWSEO_DIR . 'src/Autoloader.php';
 \Featherweight\SEO\Autoloader::register( FWSEO_DIR . 'src/' );
 
-register_activation_hook( __FILE__, array( \Featherweight\SEO\Plugin::class, 'activate' ) );
-register_deactivation_hook( __FILE__, array( \Featherweight\SEO\Plugin::class, 'deactivate' ) );
-
-add_action( 'plugins_loaded', array( \Featherweight\SEO\Plugin::class, 'boot' ) );
+register_activation_hook( __FILE__, static fn () => \Featherweight\SEO\Plugin::instance()->activate() );
+register_deactivation_hook( __FILE__, static fn () => \Featherweight\SEO\Plugin::instance()->deactivate() );
+add_action( 'plugins_loaded', static fn () => \Featherweight\SEO\Plugin::instance()->boot() );

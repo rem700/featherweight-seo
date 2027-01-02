@@ -22,6 +22,10 @@
 	PHPStan-style docblocks (array shapes) that PHPStan checks for correctness.
 	-->
 	<rule ref="PHPCompatibilityWP"/>
+	<!-- PHPCompatibility 9 does not know enums and takes their methods for plain functions. -->
+	<rule ref="PHPCompatibility.Variables.ForbiddenThisUseContexts.OutsideObjectContext">
+		<exclude-pattern>src/Support/PageType.php</exclude-pattern>
+	</rule>
 
 	<rule ref="WordPress.WP.I18n">
 		<properties>

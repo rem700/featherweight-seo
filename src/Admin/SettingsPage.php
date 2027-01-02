@@ -19,6 +19,9 @@ final class SettingsPage {
 
 	public const SLUG = 'featherweight-seo';
 
+	public function __construct( private readonly Options $options ) {
+	}
+
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'menu' ) );
 		add_action( 'admin_init', array( $this, 'register_setting' ) );
@@ -41,7 +44,7 @@ final class SettingsPage {
 			Options::OPTION,
 			array(
 				'type'              => 'array',
-				'sanitize_callback' => array( self::class, 'sanitize' ),
+				'sanitize_callback' => array( $this, 'sanitize' ),
 				'default'           => Options::defaults(),
 			)
 		);
@@ -82,7 +85,7 @@ final class SettingsPage {
 	 * @param mixed $input
 	 * @return array<string,mixed>
 	 */
-	public static function sanitize( $input ): array {
+	public function sanitize( $input ): array {
 		$input    = is_array( $input ) ? wp_unslash( $input ) : array();
 		$defaults = Options::defaults();
 		$out      = array();
@@ -128,7 +131,7 @@ final class SettingsPage {
 		$known           = array_keys( Crawlers::all() );
 		$out['ai_block'] = array_values( array_intersect( $known, array_map( 'strval', (array) ( $input['ai_block'] ?? array() ) ) ) );
 
-		Options::flush_cache();
+		$this->options->flush_cache();
 		return $out;
 	}
 
@@ -136,7 +139,7 @@ final class SettingsPage {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		$o    = Options::all();
+		$o    = $this->options->all();
 		$name = Options::OPTION;
 		?>
 		<div class="wrap">

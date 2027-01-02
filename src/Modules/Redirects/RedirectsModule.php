@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Featherweight\SEO\Modules\Redirects;
 
+use Featherweight\SEO\Admin\RedirectsPage;
 use Featherweight\SEO\Modules\Module;
 use Featherweight\SEO\Options;
 use WP_Post;
@@ -22,19 +23,22 @@ final class RedirectsModule implements Module {
 
 	public const CRON_HOOK = 'fwseo_prune_404';
 
+	public function __construct( private readonly Options $options, private readonly Store $store ) {
+	}
+
 	public function register(): void {
 		add_action( 'template_redirect', array( $this, 'handle_404' ), 1 );
 		add_action( 'post_updated', array( $this, 'on_post_updated' ), 10, 3 );
-		add_action( self::CRON_HOOK, array( Store::class, 'prune_log' ) );
+		add_action( self::CRON_HOOK, array( $this->store, 'prune_log' ) );
 
 		if ( is_admin() ) {
 			add_action( 'admin_init', array( $this, 'admin_init' ) );
-			( new \Featherweight\SEO\Admin\RedirectsPage() )->register();
+			( new RedirectsPage( $this->store ) )->register();
 		}
 	}
 
 	public function admin_init(): void {
-		Store::maybe_install();
+		$this->store->maybe_install();
 		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::CRON_HOOK );
 		}
@@ -45,15 +49,15 @@ final class RedirectsModule implements Module {
 	}
 
 	public function handle_404(): void {
-		if ( ! is_404() || get_option( Store::DB_VERSION_OPTION ) !== Store::DB_VERSION ) {
+		if ( ! is_404() || ! $this->store->installed() ) {
 			return;
 		}
 		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Normalised to a path and bound as a query parameter.
 		$path = Path::normalize( $uri, self::home_path() );
 
-		$redirect = Store::find( $path );
+		$redirect = $this->store->find( $path );
 		if ( $redirect ) {
-			Store::hit( $redirect['id'] );
+			$this->store->hit( $redirect['id'] );
 			if ( 410 === $redirect['code'] ) {
 				status_header( 410 );
 				nocache_headers();
@@ -76,9 +80,9 @@ final class RedirectsModule implements Module {
 		 * @param bool   $log  True unless the path is an asset, hidden file or scanner probe.
 		 * @param string $path Normalized path.
 		 */
-		if ( Options::get( 'log_404' ) && apply_filters( 'fwseo_log_404', Path::loggable( $path ), $path ) ) {
+		if ( $this->options->get( 'log_404' ) && apply_filters( 'fwseo_log_404', Path::loggable( $path ), $path ) ) {
 			$referrer = isset( $_SERVER['HTTP_REFERER'] ) ? esc_url_raw( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-			Store::log_404( $path, $referrer );
+			$this->store->log_404( $path, $referrer );
 		}
 	}
 
@@ -86,7 +90,7 @@ final class RedirectsModule implements Module {
 	 * Add a 301 when a published post's URL changes (slug, parent or date).
 	 */
 	public function on_post_updated( int $post_id, WP_Post $after, WP_Post $before ): void {
-		if ( ! Options::get( 'redirect_slugs' ) ) {
+		if ( ! $this->options->get( 'redirect_slugs' ) ) {
 			return;
 		}
 		if ( 'publish' !== $before->post_status || 'publish' !== $after->post_status ) {
@@ -96,7 +100,7 @@ final class RedirectsModule implements Module {
 		if ( ! $type || ! $type->public || wp_is_post_revision( $after ) ) {
 			return;
 		}
-		Store::maybe_install();
+		$this->store->maybe_install();
 
 		$old = (string) get_permalink( $before );
 		$new = (string) get_permalink( $after );
@@ -109,9 +113,9 @@ final class RedirectsModule implements Module {
 			return;
 		}
 		// The new URL must not itself redirect, or visitors would loop.
-		Store::delete_source( Path::normalize( $new, $home ) );
+		$this->store->delete_source( Path::normalize( $new, $home ) );
 		// Older redirects to the previous URL now go straight to the new one.
-		Store::retarget( $old, $new );
-		Store::save( $source, $new, 301 );
+		$this->store->retarget( $old, $new );
+		$this->store->save( $source, $new, 301 );
 	}
 }

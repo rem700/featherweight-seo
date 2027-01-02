@@ -10,23 +10,17 @@ declare(strict_types=1);
 namespace Featherweight\SEO\Modules\Schema;
 
 use Featherweight\SEO\Support\Text;
-use Featherweight\SEO\Container;
 use Featherweight\SEO\Modules\Module;
 use Featherweight\SEO\Options;
 use Featherweight\SEO\Support\Context;
+use Featherweight\SEO\Support\CurrentContext;
+use Featherweight\SEO\Support\PageType;
 
 defined( 'ABSPATH' ) || exit;
 
 final class SchemaModule implements Module {
 
-	private Container $container;
-
-	public function __construct( Container $container ) {
-		$this->container = $container;
-	}
-
-	private function context(): Context {
-		return $this->container->get( Context::class );
+	public function __construct( private readonly Options $options, private readonly CurrentContext $current ) {
 	}
 
 	public function register(): void {
@@ -40,7 +34,7 @@ final class SchemaModule implements Module {
 		if ( is_404() ) {
 			return;
 		}
-		$graph = GraphBuilder::build( self::collect( $this->context() ) );
+		$graph = GraphBuilder::build( $this->collect( $this->current->get() ) );
 
 		/**
 		 * Filters the Schema.org graph before it is printed.
@@ -48,7 +42,7 @@ final class SchemaModule implements Module {
 		 * @param array<string,mixed> $graph
 		 * @param Context             $ctx
 		 */
-		$graph = (array) apply_filters( 'fwseo_schema_graph', $graph, $this->context() );
+		$graph = (array) apply_filters( 'fwseo_schema_graph', $graph, $this->current->get() );
 		$json  = GraphBuilder::encode( $graph );
 		if ( '' !== $json ) {
 			echo '<script type="application/ld+json" class="fwseo-schema">' . $json . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON encoded with JSON_HEX_TAG.
@@ -58,8 +52,8 @@ final class SchemaModule implements Module {
 	/**
 	 * @return array<string,mixed>
 	 */
-	public static function collect( Context $ctx ): array {
-		$name = (string) Options::get( 'knowledge_name', '' );
+	public function collect( Context $ctx ): array {
+		$name = (string) $this->options->get( 'knowledge_name', '' );
 
 		$data = array(
 			'home_url'         => home_url( '/' ),
@@ -68,9 +62,9 @@ final class SchemaModule implements Module {
 			'search_url'       => home_url( '/?s={search_term_string}' ),
 			'language'         => str_replace( '_', '-', (string) get_locale() ),
 			'knowledge'        => array(
-				'type' => (string) Options::get( 'knowledge_type', 'Organization' ),
+				'type' => (string) $this->options->get( 'knowledge_type', 'Organization' ),
 				'name' => '' !== $name ? $name : $ctx->site_name(),
-				'logo' => (string) Options::get( 'knowledge_logo', '' ),
+				'logo' => (string) $this->options->get( 'knowledge_logo', '' ),
 			),
 			'page'             => array(
 				'url'         => $ctx->url(),
@@ -81,12 +75,12 @@ final class SchemaModule implements Module {
 				'modified'    => $ctx->is_singular_like() ? $ctx->modified() : '',
 				'image'       => $ctx->image(),
 			),
-			'local'            => (array) Options::get( 'local', array() ),
+			'local'            => (array) $this->options->get( 'local', array() ),
 			'breadcrumbs'      => $ctx->breadcrumbs(),
 			'article'          => null,
 		);
 
-		if ( 'singular' === $ctx->type && $ctx->post && 'post' === $ctx->post->post_type ) {
+		if ( PageType::Singular === $ctx->type && $ctx->post && 'post' === $ctx->post->post_type ) {
 			$data['article'] = array(
 				'type'        => 'BlogPosting',
 				'headline'    => Text::plain( (string) get_the_title( $ctx->post ) ),
@@ -105,18 +99,11 @@ final class SchemaModule implements Module {
 	}
 
 	private static function page_type( Context $ctx ): string {
-		switch ( $ctx->type ) {
-			case 'search':
-				return 'SearchResultsPage';
-			case 'author':
-				return 'ProfilePage';
-			case 'home':
-			case 'posts_page':
-			case 'term':
-			case 'post_type_archive':
-			case 'date':
-				return 'CollectionPage';
-		}
-		return 'WebPage';
+		return match ( $ctx->type ) {
+			PageType::Search => 'SearchResultsPage',
+			PageType::Author => 'ProfilePage',
+			PageType::Home, PageType::PostsPage, PageType::Term, PageType::PostTypeArchive, PageType::Date => 'CollectionPage',
+			default => 'WebPage',
+		};
 	}
 }

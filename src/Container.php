@@ -16,11 +16,14 @@ defined( 'ABSPATH' ) || exit;
 
 final class Container {
 
-	/** @var array<string,callable(Container):mixed> */
-	private array $factories = array();
-
 	/** @var array<string,mixed> */
 	private array $instances = array();
+
+	/**
+	 * @param array<string,callable(Container):mixed> $factories Service id => factory.
+	 */
+	public function __construct( private array $factories = array() ) {
+	}
 
 	/**
 	 * @param callable(Container):mixed $factory
@@ -35,7 +38,9 @@ final class Container {
 	}
 
 	/**
-	 * @return mixed
+	 * @template T of object
+	 * @param string|class-string<T> $id
+	 * @return ($id is class-string<T> ? T : mixed)
 	 * @throws \OutOfBoundsException When the service is unknown.
 	 */
 	public function get( string $id ) {

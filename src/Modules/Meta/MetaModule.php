@@ -9,23 +9,17 @@ declare(strict_types=1);
 
 namespace Featherweight\SEO\Modules\Meta;
 
-use Featherweight\SEO\Container;
 use Featherweight\SEO\Modules\Module;
 use Featherweight\SEO\Options;
 use Featherweight\SEO\Support\Context;
+use Featherweight\SEO\Support\CurrentContext;
+use Featherweight\SEO\Support\PageType;
 
 defined( 'ABSPATH' ) || exit;
 
 final class MetaModule implements Module {
 
-	private Container $container;
-
-	public function __construct( Container $container ) {
-		$this->container = $container;
-	}
-
-	private function context(): Context {
-		return $this->container->get( Context::class );
+	public function __construct( private readonly Options $options, private readonly CurrentContext $current ) {
 	}
 
 	public function register(): void {
@@ -46,7 +40,7 @@ final class MetaModule implements Module {
 	 * @return mixed
 	 */
 	public function document_title( $title ) {
-		$ours = $this->context()->title();
+		$ours = $this->current->get()->title();
 		return '' !== $ours ? $ours : $title;
 	}
 
@@ -55,7 +49,7 @@ final class MetaModule implements Module {
 	 * @return array<string,mixed>
 	 */
 	public function robots( array $robots ): array {
-		$ours = $this->context()->robots();
+		$ours = $this->current->get()->robots();
 		if ( $ours['noindex'] ) {
 			$robots['noindex'] = true;
 			unset( $robots['index'] );
@@ -68,8 +62,8 @@ final class MetaModule implements Module {
 	}
 
 	public function print_head(): void {
-		$ctx = $this->context();
-		echo self::render( self::collect( $ctx ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in render().
+		$ctx = $this->current->get();
+		echo self::render( $this->collect( $ctx ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in render().
 	}
 
 	/**
@@ -77,11 +71,11 @@ final class MetaModule implements Module {
 	 *
 	 * @return array<string,mixed>
 	 */
-	public static function collect( Context $ctx ): array {
+	public function collect( Context $ctx ): array {
 		$data = array(
 			'description'       => $ctx->description(),
 			'canonical'         => $ctx->canonical(),
-			'og_type'           => 'singular' === $ctx->type && $ctx->post && 'page' !== $ctx->post->post_type ? 'article' : 'website',
+			'og_type'           => PageType::Singular === $ctx->type && $ctx->post && 'page' !== $ctx->post->post_type ? 'article' : 'website',
 			'og_title'          => $ctx->og_title(),
 			'og_description'    => $ctx->og_description(),
 			'og_url'            => $ctx->url(),
@@ -91,7 +85,7 @@ final class MetaModule implements Module {
 			'image'             => $ctx->image(),
 			'published'         => '',
 			'modified'          => '',
-			'twitter_site'      => (string) Options::get( 'twitter_site', '' ),
+			'twitter_site'      => (string) $this->options->get( 'twitter_site', '' ),
 		);
 		if ( 'article' === $data['og_type'] ) {
 			$data['published'] = $ctx->published();

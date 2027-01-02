@@ -12,10 +12,20 @@ A lightweight, modular SEO plugin for WordPress. Completely free: no Pro version
 
 ## Architecture
 
-- `Plugin` boots once on `plugins_loaded`, builds a small lazy service `Container` and instantiates only enabled modules (`Modules\Module` interface, constructor injection of the container).
-- `Support\Context` holds everything about the current request (built lazily from the main query, shared by the meta and schema modules).
-- Pure builders (`Support\Template`, `Support\Text`, `Schema\GraphBuilder`, `Schema\LocalBusiness`, `Redirects\Path`, `Links\Keywords`, `AiVisibility\LlmsTxt`) contain the logic and are unit-tested without WordPress; module classes only wire them to hooks.
-- `fwseo_container` action lets extensions replace or add services; `fwseo_modules` adds modules.
+- `Plugin` boots once on `plugins_loaded`, builds the service `Container` and starts only the enabled modules (`Modules\Module` interface).
+- **Dependency injection**: classes receive what they need in the constructor (`Options`, `PostMeta`, `TermMeta`, `Redirects\Store`…). `src/services.php` is the only place that says how each one is built. Factories run on first use, so a disabled module's class is never loaded.
+- `Support\Context` describes the current page (`PageType` enum, title, description, robots). It is immutable, built lazily from the main query and reached through `Support\CurrentContext`. `PageUrl`, `ShareImage` and `Breadcrumbs` hold the details.
+- `Fields` declares the per-post and per-term SEO fields once: defaults, sanitizing and the REST schema. `PostMeta` and `TermMeta` store them.
+- Pure builders (`Support\Template`, `Support\Text`, `Schema\GraphBuilder`, `Schema\LocalBusiness`, `Redirects\Path`, `Links\Keywords`, `AiVisibility\LlmsTxt`) contain the logic and are unit-tested without WordPress.
+- **Editor**: in the block editor the fields are native sidebar panels (`assets/*.js`, plain scripts that use the packages WordPress ships, no build step) and save through the REST API. The classic editor, and post types without `custom-fields` support, get meta boxes.
+
+### Adding a module
+
+1. Create `src/Modules/<Name>/<Name>Module.php` implementing `Modules\Module`, with its services as constructor parameters.
+2. Add it to `src/modules.php`, `src/services.php` and `Options::defaults()['modules']`.
+3. Add its label in `Admin\SettingsPage::module_labels()`.
+
+Modules added from outside through `fwseo_modules` can register a service on `fwseo_container`, or take the `Container` in their constructor.
 
 ## Modules
 
@@ -30,16 +40,19 @@ A lightweight, modular SEO plugin for WordPress. Completely free: no Pro version
 | `languages` | Polylang and WPML: cleans their hreflang links (no noindex pages, adds x-default), adds `og:locale:alternate`, makes settings translatable through `wpml-config.xml` |
 | `links` | Internal link suggestions in the post editor (rule-based, editor only) |
 
-Settings: **Settings → Featherweight SEO**. Per-post fields: the **SEO** box below the editor. Category, tag and custom taxonomy fields: the **SEO** section on the term edit screen.
+Settings: **Settings → Featherweight SEO**. Per-post fields: the **SEO** panel in the editor sidebar (a box below the editor in the classic editor). Category, tag and custom taxonomy fields: the **SEO** section on the term edit screen.
 
 ## Extending
 
-Hooks: `fwseo_container`, `fwseo_modules`, `fwseo_loaded`, `fwseo_template_vars`, `fwseo_head_data`, `fwseo_breadcrumbs`, `fwseo_schema_data`, `fwseo_schema_graph`, `fwseo_ai_crawlers`, `fwseo_llms_sections`, `fwseo_link_suggestions`, `fwseo_import_sources`, `fwseo_hreflangs`.
+Hooks: `fwseo_container`, `fwseo_modules`, `fwseo_loaded`, `fwseo_template_vars`, `fwseo_head_data`, `fwseo_breadcrumbs`, `fwseo_schema_data`, `fwseo_schema_graph`, `fwseo_ai_crawlers`, `fwseo_llms_sections`, `fwseo_link_suggestions`, `fwseo_import_sources`, `fwseo_hreflangs`. In the editor, the JavaScript filter `fwseo.panel` adds elements to the SEO panel.
 
 ## Development
 
 ```sh
 php tests/run.php   # unit tests, no WordPress install needed
+
+# integration tests in a throwaway WordPress site with the plugin in wp-content/plugins
+WP_ROOT=/path/to/wordpress php tests/integration/run.php
 
 composer install    # dev tools only; nothing is added to the plugin itself
 composer phpcs      # WordPress Coding Standards (phpcs.xml.dist); composer phpcbf fixes formatting
@@ -47,7 +60,7 @@ composer phpstan    # PHPStan level 8 with WordPress stubs (phpstan.neon.dist)
 composer check      # all of the above
 ```
 
-CI runs the unit tests on PHP 8.1–8.4 and the coding standards and PHPStan checks on every push.
+CI runs the unit tests on PHP 8.1–8.4, the integration tests on WordPress 6.2 and the latest version, and the coding standards and PHPStan checks on every push.
 
 ## Release
 

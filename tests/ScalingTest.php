@@ -47,16 +47,15 @@ test( '404s from assets, hidden files and scanners are not logged', function () 
 } );
 
 /** Just enough of wpdb to watch which queries the 404 log runs. */
-final class Fwseo_Fake_Wpdb {
-	public $prefix  = 'wp_';
+final class Fwseo_Fake_Wpdb extends wpdb {
 	public $rows    = array();
 	public $queries = array();
 
 	public function prepare( $sql, ...$args ) {
-		return array( $sql, $args );
+		return json_encode( array( $sql, $args ) );
 	}
 	public function query( $q ) {
-		list( $sql, $args ) = is_array( $q ) ? $q : array( $q, array() );
+		list( $sql, $args ) = json_decode( $q, true );
 		$this->queries[]    = strtok( ltrim( $sql ), ' ' );
 		if ( 0 === strpos( $sql, 'UPDATE' ) ) {
 			$path = end( $args );
@@ -79,29 +78,27 @@ final class Fwseo_Fake_Wpdb {
 }
 
 test( '404 log stops adding new paths at the row limit', function () {
-	$GLOBALS['wpdb']                  = new Fwseo_Fake_Wpdb();
 	$GLOBALS['fwseo_test_transients'] = array();
-	$db                               = $GLOBALS['wpdb'];
+	$db                               = new Fwseo_Fake_Wpdb();
+	$store                            = new Store( $db );
 
-	Store::log_404( '/a', '' );
+	$store->log_404( '/a', '' );
 	T::eq( array( 'UPDATE', 'COUNT', 'INSERT' ), $db->queries, 'new path' );
 	$db->queries = array();
-	Store::log_404( '/a', '' );
+	$store->log_404( '/a', '' );
 	T::eq( array( 'UPDATE' ), $db->queries, 'known path is one query' );
 	T::eq( 2, $db->rows['/a'] );
 
 	$db->queries = array();
-	Store::log_404( '/b', '' );
+	$store->log_404( '/b', '' );
 	T::eq( array( 'UPDATE', 'INSERT' ), $db->queries, 'count comes from the cache' );
-	T::eq( 2, Store::log_count() );
+	T::eq( 2, $store->log_count() );
 
 	set_transient( Store::LOG_COUNT_CACHE, Store::LOG_MAX_ROWS );
 	$db->queries = array();
-	Store::log_404( '/c', '' );
+	$store->log_404( '/c', '' );
 	T::eq( array( 'UPDATE' ), $db->queries, 'full log takes no new rows' );
 	T::eq( false, isset( $db->rows['/c'] ) );
-	Store::log_404( '/a', '' );
+	$store->log_404( '/a', '' );
 	T::eq( 3, $db->rows['/a'], 'known paths still counted when full' );
-
-	unset( $GLOBALS['wpdb'] );
 } );

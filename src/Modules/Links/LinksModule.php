@@ -2,7 +2,8 @@
 /**
  * Internal link suggestions in the post editor.
  *
- * Runs only on the edit screen: nothing is loaded on the front end.
+ * A sidebar panel in the block editor (assets/links.js), a meta box in the
+ * classic editor. Nothing is loaded on the front end.
  *
  * @package Featherweight\SEO
  */
@@ -11,9 +12,10 @@ declare(strict_types=1);
 
 namespace Featherweight\SEO\Modules\Links;
 
-use Featherweight\SEO\Support\Text;
+use Featherweight\SEO\Admin\BlockEditor;
 use Featherweight\SEO\Modules\Module;
 use Featherweight\SEO\PostMeta;
+use Featherweight\SEO\Support\Text;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -31,16 +33,47 @@ final class LinksModule implements Module {
 
 	public const CACHE_TTL = 21600; // Six hours.
 
+	public function __construct( private readonly PostMeta $post_meta ) {
+	}
+
 	public function register(): void {
+		add_action( 'rest_api_init', array( $this, 'register_route' ) );
 		if ( is_admin() ) {
+			BlockEditor::add_panel( 'links', array( 'wp-api-fetch' ) );
 			add_action( 'add_meta_boxes', array( $this, 'add_box' ), 20 );
 		}
+	}
+
+	public function register_route(): void {
+		register_rest_route(
+			'fwseo/v1',
+			'/link-suggestions/(?P<id>\d+)',
+			array(
+				'methods'             => \WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'rest_suggestions' ),
+				'permission_callback' => static fn ( \WP_REST_Request $request ): bool => current_user_can( 'edit_post', (int) $request['id'] ),
+				'args'                => array(
+					'id' => array(
+						'type'    => 'integer',
+						'minimum' => 1,
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * @param \WP_REST_Request<array{id:int}> $request
+	 */
+	public function rest_suggestions( \WP_REST_Request $request ): \WP_REST_Response {
+		$post = get_post( (int) $request['id'] );
+		return new \WP_REST_Response( $post ? array_values( $this->cached_suggestions( $post ) ) : array() );
 	}
 
 	public function add_box(): void {
 		foreach ( get_post_types( array( 'public' => true ) ) as $post_type ) {
 			if ( 'attachment' !== $post_type ) {
-				add_meta_box( 'fwseo-links', __( 'Internal link suggestions', 'featherweight-seo' ), array( $this, 'render' ), $post_type, 'side', 'low' );
+				add_meta_box( 'fwseo-links', __( 'Internal link suggestions', 'featherweight-seo' ), array( $this, 'render' ), $post_type, 'side', 'low', BlockEditor::meta_box_args( $post_type ) );
 			}
 		}
 	}
@@ -50,7 +83,7 @@ final class LinksModule implements Module {
 			echo '<p class="description">' . esc_html__( 'Save a draft with some text to get suggestions.', 'featherweight-seo' ) . '</p>';
 			return;
 		}
-		$suggestions = self::cached_suggestions( $post );
+		$suggestions = $this->cached_suggestions( $post );
 		if ( ! $suggestions ) {
 			echo '<p class="description">' . esc_html__( 'No related posts found yet.', 'featherweight-seo' ) . '</p>';
 			return;
@@ -74,14 +107,14 @@ final class LinksModule implements Module {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 */
-	public static function cached_suggestions( WP_Post $post ): array {
+	public function cached_suggestions( WP_Post $post ): array {
 		$key     = self::CACHE_PREFIX . (int) $post->ID;
 		$version = (string) $post->post_modified_gmt;
 		$cached  = get_transient( $key );
 		if ( is_array( $cached ) && ( $cached['v'] ?? null ) === $version && is_array( $cached['s'] ?? null ) ) {
 			return $cached['s'];
 		}
-		$suggestions = self::suggest( $post );
+		$suggestions = $this->suggest( $post );
 		set_transient(
 			$key,
 			array(
@@ -96,14 +129,14 @@ final class LinksModule implements Module {
 	/**
 	 * @return array<int,array<string,mixed>> Each with id, title, url, score and matched; filterable.
 	 */
-	public static function suggest( WP_Post $post ): array {
+	public function suggest( WP_Post $post ): array {
 		$content  = Text::plain( strip_shortcodes( (string) $post->post_content ) );
 		$keywords = Keywords::extract( (string) $post->post_title, $content );
 		if ( ! $keywords ) {
 			return array();
 		}
 
-		$exclude = array_merge( array( (int) $post->ID ), PostMeta::noindex_ids() );
+		$exclude = array_merge( array( (int) $post->ID ), $this->post_meta->noindex_ids() );
 		$base    = array(
 			'post_type'              => array_values( array_diff( get_post_types( array( 'public' => true ) ), array( 'attachment' ) ) ),
 			'post_status'            => 'publish',

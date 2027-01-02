@@ -14,6 +14,7 @@ use Featherweight\SEO\Modules\Import\Sources\Source;
 use Featherweight\SEO\Modules\Redirects\Path;
 use Featherweight\SEO\Modules\Redirects\RedirectsModule;
 use Featherweight\SEO\Modules\Redirects\Store;
+use Featherweight\SEO\ObjectMeta;
 use Featherweight\SEO\Options;
 use Featherweight\SEO\PostMeta;
 use Featherweight\SEO\TermMeta;
@@ -24,36 +25,15 @@ final class Importer {
 
 	public const FIELDS = array( 'title', 'description', 'canonical', 'noindex', 'nofollow', 'og_title', 'og_description', 'og_image' );
 
-	private Source $source;
-
-	private bool $dry_run;
-
-	private bool $overwrite;
-
-	public function __construct( Source $source, bool $dry_run, bool $overwrite ) {
-		$this->source    = $source;
-		$this->dry_run   = $dry_run;
-		$this->overwrite = $overwrite;
-	}
-
-	/**
-	 * @return array<string,mixed>
-	 */
-	public static function empty_report(): array {
-		return array(
-			'posts_scanned'      => 0,
-			'posts_changed'      => 0,
-			'posts_kept'         => 0,
-			'terms_scanned'      => 0,
-			'terms_changed'      => 0,
-			'terms_kept'         => 0,
-			'fields'             => array_fill_keys( self::FIELDS, 0 ),
-			'unsupported'        => array(),
-			'redirects_found'    => 0,
-			'redirects_imported' => 0,
-			'redirects_skipped'  => 0,
-			'settings'           => array(),
-		);
+	public function __construct(
+		private readonly Source $source,
+		private readonly bool $dry_run,
+		private readonly bool $overwrite,
+		private readonly Options $options,
+		private readonly PostMeta $post_meta,
+		private readonly TermMeta $term_meta,
+		private readonly Store $redirects
+	) {
 	}
 
 	/**
@@ -87,15 +67,16 @@ final class Importer {
 		}
 		$rows = $is_term ? $this->source->terms( $ids ) : $this->source->posts( $ids );
 
-		// Write the noindex list once per batch, not once per object.
-		$noindex = $is_term ? TermMeta::noindex() : PostMeta::noindex();
-		$noindex->begin();
-		try {
-			$this->import_rows( $kind, $rows, $report );
-		} finally {
-			$noindex->commit();
-		}
+		$this->meta( $kind )->batch(
+			function () use ( $kind, $rows, &$report ): void {
+				$this->import_rows( $kind, $rows, $report );
+			}
+		);
 		return (int) end( $ids );
+	}
+
+	private function meta( string $kind ): ObjectMeta {
+		return 'terms' === $kind ? $this->term_meta : $this->post_meta;
 	}
 
 	/**
@@ -103,17 +84,17 @@ final class Importer {
 	 * @param array<string,mixed>            $report
 	 */
 	private function import_rows( string $kind, array $rows, array &$report ): void {
-		$is_term = 'terms' === $kind;
+		$meta = $this->meta( $kind );
 		foreach ( $rows as $id => $incoming ) {
 			++$report[ $kind . '_scanned' ];
 			foreach ( (array) ( $incoming['unsupported'] ?? array() ) as $label ) {
 				$report['unsupported'][ $label ] = ( $report['unsupported'][ $label ] ?? 0 ) + 1;
 			}
-			$exists = $is_term ? get_term( $id ) instanceof \WP_Term : null !== get_post( $id );
+			$exists = 'terms' === $kind ? get_term( $id ) instanceof \WP_Term : null !== get_post( $id );
 			if ( ! $exists ) {
 				continue;
 			}
-			$current                  = $is_term ? TermMeta::get( $id ) : PostMeta::get( $id );
+			$current                  = $meta->get( $id );
 			$incoming                 = array_intersect_key( $incoming, $current ); // Only fields this object type stores.
 			list( $merged, $changed ) = self::merge( $current, $incoming, $this->overwrite );
 			if ( ! $changed ) {
@@ -125,11 +106,7 @@ final class Importer {
 				$report['fields'][ $field ] = ( $report['fields'][ $field ] ?? 0 ) + 1;
 			}
 			if ( ! $this->dry_run ) {
-				if ( $is_term ) {
-					TermMeta::save( $id, $merged );
-				} else {
-					PostMeta::save( $id, $merged );
-				}
+				$meta->save( $id, $merged );
 			}
 		}
 	}
@@ -168,7 +145,7 @@ final class Importer {
 	public function redirects( array &$report ): void {
 		$home = RedirectsModule::home_path();
 		if ( ! $this->dry_run ) {
-			Store::maybe_install();
+			$this->redirects->maybe_install();
 		}
 		foreach ( $this->source->redirects() as $r ) {
 			++$report['redirects_found'];
@@ -180,13 +157,13 @@ final class Importer {
 			}
 			++$report['redirects_imported'];
 			if ( ! $this->dry_run ) {
-				Store::save( $source, 410 === $code ? '' : $r['target'], $code );
+				$this->redirects->save( $source, 410 === $code ? '' : $r['target'], $code );
 			}
 		}
 	}
 
 	private function redirect_exists( string $source ): bool {
-		return get_option( Store::DB_VERSION_OPTION ) === Store::DB_VERSION && null !== Store::find( $source );
+		return $this->redirects->installed() && null !== $this->redirects->find( $source );
 	}
 
 	/**
@@ -196,7 +173,7 @@ final class Importer {
 	 * @param array<string,mixed> $report
 	 */
 	public function settings( array &$report ): void {
-		$current  = Options::all();
+		$current  = $this->options->all();
 		$defaults = Options::defaults();
 		$update   = array();
 		foreach ( $this->source->settings() as $key => $value ) {
@@ -210,7 +187,7 @@ final class Importer {
 		$report['settings'] = array_keys( $update );
 		if ( $update && ! $this->dry_run ) {
 			update_option( Options::OPTION, array_merge( $current, $update ) );
-			Options::flush_cache();
+			$this->options->flush_cache();
 		}
 	}
 }

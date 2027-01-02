@@ -19,6 +19,9 @@ final class RedirectsPage {
 
 	public const SLUG = 'fwseo-redirects';
 
+	public function __construct( private readonly Store $store ) {
+	}
+
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'menu' ) );
 		add_action( 'admin_post_fwseo_redirect_save', array( $this, 'handle_save' ) );
@@ -43,15 +46,15 @@ final class RedirectsPage {
 		return add_query_arg( array_merge( array( 'page' => self::SLUG ), $args ), admin_url( 'tools.php' ) );
 	}
 
-	private static function guard(): void {
+	private function guard(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'featherweight-seo' ), 403 );
 		}
-		Store::maybe_install();
+		$this->store->maybe_install();
 	}
 
 	public function handle_save(): void {
-		self::guard();
+		$this->guard();
 		check_admin_referer( 'fwseo_redirect_save' );
 		$source = isset( $_POST['source'] ) ? sanitize_text_field( wp_unslash( $_POST['source'] ) ) : '';
 		$target = isset( $_POST['target'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['target'] ) ) ) : '';
@@ -71,24 +74,24 @@ final class RedirectsPage {
 			$error = 'loop';
 		}
 		if ( '' === $error ) {
-			Store::save( $source, 410 === $code ? '' : $target, $code );
+			$this->store->save( $source, 410 === $code ? '' : $target, $code );
 		}
 		wp_safe_redirect( self::page_url( array( 'fwseo_msg' => '' === $error ? 'saved' : $error ) ) );
 		exit;
 	}
 
 	public function handle_delete(): void {
-		self::guard();
+		$this->guard();
 		check_admin_referer( 'fwseo_redirect_delete' );
-		Store::delete( isset( $_GET['id'] ) ? (int) $_GET['id'] : 0 );
+		$this->store->delete( isset( $_GET['id'] ) ? (int) $_GET['id'] : 0 );
 		wp_safe_redirect( self::page_url( array( 'fwseo_msg' => 'deleted' ) ) );
 		exit;
 	}
 
 	public function handle_clear(): void {
-		self::guard();
+		$this->guard();
 		check_admin_referer( 'fwseo_404_clear' );
-		Store::clear_log();
+		$this->store->clear_log();
 		wp_safe_redirect(
 			self::page_url(
 				array(
@@ -104,7 +107,7 @@ final class RedirectsPage {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		Store::maybe_install();
+		$this->store->maybe_install();
 		$tab      = isset( $_GET['tab'] ) && 'log' === $_GET['tab'] ? 'log' : 'redirects'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$msg      = isset( $_GET['fwseo_msg'] ) ? sanitize_key( $_GET['fwseo_msg'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$prefill  = isset( $_GET['source'] ) ? sanitize_text_field( wp_unslash( $_GET['source'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -180,7 +183,7 @@ final class RedirectsPage {
 			</tr></thead>
 			<tbody>
 			<?php
-			$rows = Store::list_redirects();
+			$rows = $this->store->list_redirects();
 			if ( ! $rows ) :
 				?>
 				<tr><td colspan="6"><?php esc_html_e( 'No redirects yet.', 'featherweight-seo' ); ?></td></tr>
@@ -213,7 +216,7 @@ final class RedirectsPage {
 	}
 
 	private function render_log(): void {
-		$rows = Store::list_log();
+		$rows = $this->store->list_log();
 		?>
 		<p class="description">
 			<?php

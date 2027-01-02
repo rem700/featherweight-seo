@@ -14,26 +14,28 @@ declare(strict_types=1);
 
 namespace Featherweight\SEO\Modules\Languages;
 
-use Featherweight\SEO\Container;
 use Featherweight\SEO\Modules\Module;
 use Featherweight\SEO\Options;
 use Featherweight\SEO\PostMeta;
 use Featherweight\SEO\Support\Context;
+use Featherweight\SEO\Support\CurrentContext;
+use Featherweight\SEO\Support\PageType;
 
 defined( 'ABSPATH' ) || exit;
 
 final class LanguagesModule implements Module {
 
-	private Container $container;
-
-	public function __construct( Container $container ) {
-		$this->container = $container;
+	public function __construct(
+		private readonly Options $options,
+		private readonly PostMeta $post_meta,
+		private readonly CurrentContext $current
+	) {
 	}
 
 	public function register(): void {
 		// Settings may have been read before the language was known.
-		add_action( 'pll_language_defined', array( Options::class, 'flush_cache' ) );
-		add_action( 'wpml_language_has_switched', array( Options::class, 'flush_cache' ) );
+		add_action( 'pll_language_defined', array( $this->options, 'flush_cache' ) );
+		add_action( 'wpml_language_has_switched', array( $this->options, 'flush_cache' ) );
 
 		if ( is_admin() ) {
 			return;
@@ -73,13 +75,13 @@ final class LanguagesModule implements Module {
 	 * @return array<string,string>
 	 */
 	private function clean( array $hreflangs, string $x_default ): array {
-		if ( ! empty( $this->ctx()->robots()['noindex'] ) ) {
+		if ( ! empty( $this->current->get()->robots()['noindex'] ) ) {
 			return array(); // Never point other languages at a page hidden from search.
 		}
 		$blocked = array();
-		$post    = $this->ctx()->post;
+		$post    = $this->current->get()->post;
 		if ( $post && function_exists( 'pll_get_post_translations' ) ) {
-			$hidden = array_intersect( array_map( 'intval', (array) pll_get_post_translations( (int) $post->ID ) ), PostMeta::noindex_ids() );
+			$hidden = array_intersect( array_map( 'intval', (array) pll_get_post_translations( (int) $post->ID ) ), $this->post_meta->noindex_ids() );
 			foreach ( $hidden as $id ) {
 				$blocked[] = (string) get_permalink( $id );
 			}
@@ -115,7 +117,7 @@ final class LanguagesModule implements Module {
 				$have = array_keys( (array) pll_get_post_translations( (int) $ctx->post->ID ) );
 			} elseif ( $ctx->term && function_exists( 'pll_get_term_translations' ) ) {
 				$have = array_keys( (array) pll_get_term_translations( (int) $ctx->term->term_id ) );
-			} elseif ( 'home' === $ctx->type ) {
+			} elseif ( PageType::Home === $ctx->type ) {
 				$have = $slugs;
 			} else {
 				return array();
@@ -132,9 +134,5 @@ final class LanguagesModule implements Module {
 			return $out;
 		}
 		return array();
-	}
-
-	private function ctx(): Context {
-		return $this->container->get( Context::class );
 	}
 }

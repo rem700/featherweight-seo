@@ -1,0 +1,55 @@
+<?php
+/**
+ * Service definitions: how each class gets what it needs.
+ *
+ * Every factory runs only when its service is first asked for, so a
+ * disabled module's class is never loaded.
+ *
+ * @package Featherweight\SEO
+ */
+
+declare(strict_types=1);
+
+namespace Featherweight\SEO;
+
+use Featherweight\SEO\Modules\AiVisibility\AiVisibilityModule;
+use Featherweight\SEO\Modules\Import;
+use Featherweight\SEO\Modules\Languages\LanguagesModule;
+use Featherweight\SEO\Modules\Links\LinksModule;
+use Featherweight\SEO\Modules\Meta\MetaModule;
+use Featherweight\SEO\Modules\Redirects;
+use Featherweight\SEO\Modules\Schema\SchemaModule;
+use Featherweight\SEO\Modules\Sitemap\SitemapModule;
+use Featherweight\SEO\Support\Context;
+use Featherweight\SEO\Support\CurrentContext;
+
+defined( 'ABSPATH' ) || exit;
+
+return array(
+	// Shared services.
+	Options::class                   => static fn (): Options => new Options(),
+	PostMeta::class                  => static fn (): PostMeta => new PostMeta(),
+	TermMeta::class                  => static fn (): TermMeta => new TermMeta(),
+	Rewrites::class                  => static fn (): Rewrites => new Rewrites(),
+	Context::class                   => static fn ( Container $c ): Context => Context::from_query( $c->get( Options::class ), $c->get( PostMeta::class ), $c->get( TermMeta::class ) ),
+	CurrentContext::class            => static fn ( Container $c ): CurrentContext => new CurrentContext( $c ),
+	Redirects\Store::class           => static fn (): Redirects\Store => new Redirects\Store( $GLOBALS['wpdb'] ),
+	Import\Sources\Registry::class   => static fn (): Import\Sources\Registry => new Import\Sources\Registry(),
+	Import\Runner::class             => static fn ( Container $c ): Import\Runner => new Import\Runner( $c->get( Options::class ), $c->get( PostMeta::class ), $c->get( TermMeta::class ), $c->get( Redirects\Store::class ), $c->get( Rewrites::class ) ),
+
+	// Modules.
+	MetaModule::class                => static fn ( Container $c ): MetaModule => new MetaModule( $c->get( Options::class ), $c->get( CurrentContext::class ) ),
+	SitemapModule::class             => static fn ( Container $c ): SitemapModule => new SitemapModule( $c->get( Options::class ), $c->get( PostMeta::class ), $c->get( TermMeta::class ) ),
+	SchemaModule::class              => static fn ( Container $c ): SchemaModule => new SchemaModule( $c->get( Options::class ), $c->get( CurrentContext::class ) ),
+	AiVisibilityModule::class        => static fn ( Container $c ): AiVisibilityModule => new AiVisibilityModule( $c->get( Options::class ), $c->get( PostMeta::class ) ),
+	Redirects\RedirectsModule::class => static fn ( Container $c ): Redirects\RedirectsModule => new Redirects\RedirectsModule( $c->get( Options::class ), $c->get( Redirects\Store::class ) ),
+	LinksModule::class               => static fn ( Container $c ): LinksModule => new LinksModule( $c->get( PostMeta::class ) ),
+	Import\ImportModule::class       => static fn ( Container $c ): Import\ImportModule => new Import\ImportModule( $c->get( Import\Sources\Registry::class ), $c->get( Import\Runner::class ) ),
+	LanguagesModule::class           => static fn ( Container $c ): LanguagesModule => new LanguagesModule( $c->get( Options::class ), $c->get( PostMeta::class ), $c->get( CurrentContext::class ) ),
+
+	// Admin screens.
+	Admin\SettingsPage::class        => static fn ( Container $c ): Admin\SettingsPage => new Admin\SettingsPage( $c->get( Options::class ) ),
+	Admin\PostMetabox::class         => static fn ( Container $c ): Admin\PostMetabox => new Admin\PostMetabox( $c->get( PostMeta::class ) ),
+	Admin\TermFields::class          => static fn ( Container $c ): Admin\TermFields => new Admin\TermFields( $c->get( TermMeta::class ) ),
+	Admin\Notices::class             => static fn ( Container $c ): Admin\Notices => new Admin\Notices( $c->get( Options::class ) ),
+);

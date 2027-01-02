@@ -90,3 +90,26 @@ test( 'Container builds services lazily and shares them', function () {
 	}
 	T::true( $threw, 'unknown service throws' );
 } );
+
+test( 'Every module and service can be built by the container, without loading the others', function () {
+	$services = require FWSEO_DIR . 'src/services.php';
+	$manifest = require FWSEO_DIR . 'src/modules.php';
+	foreach ( $manifest as $id => $class ) {
+		T::true( isset( $services[ $class ] ), "module $id has a service definition" );
+	}
+	$GLOBALS['wpdb'] = new wpdb();
+	$c               = new Container( $services );
+	foreach ( array_keys( $services ) as $id ) {
+		if ( \Featherweight\SEO\Support\Context::class !== $id ) { // Needs the main query.
+			T::true( $c->get( $id ) instanceof $id, $id );
+		}
+	}
+	unset( $GLOBALS['wpdb'] );
+} );
+
+test( 'The REST schema covers every SEO field', function () {
+	$schema = \Featherweight\SEO\Fields::rest_schema();
+	T::eq( array_keys( \Featherweight\SEO\Fields::defaults() ), array_keys( $schema['properties'] ) );
+	T::eq( 'boolean', $schema['properties']['noindex']['type'] );
+	T::eq( 'string', $schema['properties']['title']['type'] );
+} );
