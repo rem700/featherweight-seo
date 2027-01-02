@@ -43,6 +43,17 @@ final class LocalData {
 	}
 
 	/**
+	 * Setting with the post types, taxonomies and "archive:{post type}" names hidden from search.
+	 *
+	 * @param string[] $types
+	 * @return array<string,string[]>
+	 */
+	public static function noindex_types( array $types ): array {
+		$types = array_values( array_unique( array_diff( $types, array( '', 'archive:' ) ) ) );
+		return $types ? array( 'noindex_types' => $types ) : array();
+	}
+
+	/**
 	 * Match a type name case-insensitively against the types we support.
 	 */
 	public static function subtype( string $type ): string {

@@ -31,6 +31,7 @@ final class RankMath extends MetaSource {
 			'og_title'       => 'rank_math_facebook_title',
 			'og_description' => 'rank_math_facebook_description',
 			'og_image'       => 'rank_math_facebook_image',
+			'focus_keyword'  => 'rank_math_focus_keyword',
 		);
 	}
 
@@ -39,9 +40,7 @@ final class RankMath extends MetaSource {
 	}
 
 	protected function unsupported_keys(): array {
-		return array(
-			'focus keyword' => 'rank_math_focus_keyword',
-		);
+		return array();
 	}
 
 	protected function robots( array $meta ): array {
@@ -116,6 +115,7 @@ final class RankMath extends MetaSource {
 		if ( ! empty( $titles['homepage_description'] ) ) {
 			$values['description_home'] = Variables::convert( (string) $titles['homepage_description'], 'rankmath' );
 		}
+		$values += self::noindex( $titles );
 		$values += self::local( $titles );
 		return self::knowledge(
 			(string) ( $titles['knowledgegraph_type'] ?? '' ),
@@ -123,6 +123,37 @@ final class RankMath extends MetaSource {
 			(string) ( $titles['knowledgegraph_logo'] ?? '' ),
 			$values
 		);
+	}
+
+	/**
+	 * Whole kinds of pages hidden from search. A post type's rule also covers its archive there.
+	 *
+	 * @param array<string,mixed> $titles The rank-math-options-titles option.
+	 * @return array<string,mixed>
+	 */
+	public static function noindex( array $titles ): array {
+		$hidden = static fn( string $key ): bool => in_array( 'noindex', (array) ( $titles[ $key ] ?? array() ), true );
+		$on     = static fn( string $key ): bool => in_array( $titles[ $key ] ?? '', array( 'on', '1', 1, true ), true );
+		$out    = array();
+		$types  = array();
+		if ( isset( $titles['author_custom_robots'] ) ) {
+			$out['noindex_author'] = $on( 'author_custom_robots' ) && $hidden( 'author_robots' );
+		}
+		if ( isset( $titles['date_archive_robots'] ) || isset( $titles['disable_date_archives'] ) ) {
+			$out['noindex_date'] = $on( 'disable_date_archives' ) || $hidden( 'date_archive_robots' );
+		}
+		if ( $on( 'noindex_archive_subpages' ) ) {
+			$out['noindex_paged'] = true;
+		}
+		foreach ( array_keys( $titles ) as $key ) {
+			if ( preg_match( '/^(pt|tax)_(.+)_custom_robots$/', (string) $key, $m ) && $on( (string) $key ) && $hidden( $m[1] . '_' . $m[2] . '_robots' ) ) {
+				$types[] = sanitize_key( $m[2] );
+				if ( 'pt' === $m[1] && ! in_array( $m[2], array( 'post', 'page', 'attachment' ), true ) ) {
+					$types[] = 'archive:' . sanitize_key( $m[2] );
+				}
+			}
+		}
+		return $out + LocalData::noindex_types( $types );
 	}
 
 	/**

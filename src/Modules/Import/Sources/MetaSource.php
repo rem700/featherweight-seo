@@ -17,7 +17,7 @@ abstract class MetaSource implements Source {
 
 	/**
 	 * Meta keys: title, description, canonical, and optionally og_title,
-	 * og_description and og_image (an image URL).
+	 * og_description, og_image (an image URL) and focus_keyword.
 	 *
 	 * @return array<string,string>
 	 */
@@ -96,13 +96,19 @@ abstract class MetaSource implements Source {
 			$robots      = $this->robots( $meta );
 			$unsupported = array();
 			foreach ( $this->unsupported_keys() as $label => $key ) {
-				if ( ! empty( $meta[ $key ] ) ) {
+				if ( ! empty( $meta[ $key ] ) && '[]' !== $meta[ $key ] ) {
 					$unsupported[] = $label;
 				}
 			}
-			$value      = static function ( string $field ) use ( $keys, $meta ): string {
+			$value    = static function ( string $field ) use ( $keys, $meta ): string {
 				return isset( $keys[ $field ] ) && is_scalar( $meta[ $keys[ $field ] ] ) ? trim( (string) $meta[ $keys[ $field ] ] ) : '';
 			};
+			$keywords = self::keywords( $value( 'focus_keyword' ) );
+			if ( 'term' === $type && $keywords ) {
+				$unsupported[] = 'focus keyword';
+			} elseif ( count( $keywords ) > 1 ) {
+				$unsupported[] = 'additional focus keywords';
+			}
 			$out[ $id ] = array(
 				'title'          => Variables::convert( $value( 'title' ), $this->id() ),
 				'description'    => Variables::convert( $value( 'description' ), $this->id() ),
@@ -112,10 +118,20 @@ abstract class MetaSource implements Source {
 				'og_title'       => Variables::convert( $value( 'og_title' ), $this->id() ),
 				'og_description' => Variables::convert( $value( 'og_description' ), $this->id() ),
 				'og_image'       => $value( 'og_image' ),
+				'focus_keyword'  => $keywords[0] ?? '',
 				'unsupported'    => $unsupported,
 			);
 		}
 		return $out;
+	}
+
+	/**
+	 * Rank Math and SEOPress keep several keywords in one field; the first is the main one.
+	 *
+	 * @return string[]
+	 */
+	public static function keywords( string $value ): array {
+		return array_values( array_filter( array_map( 'trim', explode( ',', $value ) ), static fn( string $v ): bool => '' !== $v ) );
 	}
 
 	public function redirects(): array {

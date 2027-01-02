@@ -31,6 +31,7 @@ final class Yoast extends MetaSource {
 			'og_title'       => '_yoast_wpseo_opengraph-title',
 			'og_description' => '_yoast_wpseo_opengraph-description',
 			'og_image'       => '_yoast_wpseo_opengraph-image',
+			'focus_keyword'  => '_yoast_wpseo_focuskw',
 		);
 	}
 
@@ -40,7 +41,7 @@ final class Yoast extends MetaSource {
 
 	protected function unsupported_keys(): array {
 		return array(
-			'focus keyword' => '_yoast_wpseo_focuskw',
+			'additional focus keywords' => '_yoast_wpseo_focuskeywords',
 		);
 	}
 
@@ -125,6 +126,7 @@ final class Yoast extends MetaSource {
 		if ( ! empty( $titles['metadesc-home-wpseo'] ) ) {
 			$values['description_home'] = Variables::convert( (string) $titles['metadesc-home-wpseo'], 'yoast' );
 		}
+		$values += self::noindex( $titles );
 		$values += self::local( (array) get_option( 'wpseo_local', array() ) );
 		return self::knowledge(
 			(string) ( $titles['company_or_person'] ?? '' ),
@@ -132,6 +134,27 @@ final class Yoast extends MetaSource {
 			(string) ( $titles['company_logo'] ?? '' ),
 			$values
 		);
+	}
+
+	/**
+	 * Whole kinds of pages hidden from search.
+	 *
+	 * @param array<string,mixed> $titles The wpseo_titles option.
+	 * @return array<string,mixed>
+	 */
+	public static function noindex( array $titles ): array {
+		$out   = array();
+		$types = array();
+		foreach ( $titles as $key => $value ) {
+			if ( 'noindex-author-wpseo' === $key ) {
+				$out['noindex_author'] = (bool) $value;
+			} elseif ( 'noindex-archive-wpseo' === $key ) {
+				$out['noindex_date'] = (bool) $value;
+			} elseif ( $value && ! str_ends_with( (string) $key, '-wpseo' ) && preg_match( '/^noindex-(tax-|ptarchive-)?(.+)$/', (string) $key, $m ) ) {
+				$types[] = ( 'ptarchive-' === $m[1] ? 'archive:' : '' ) . sanitize_key( $m[2] );
+			}
+		}
+		return $out + LocalData::noindex_types( $types );
 	}
 
 	/**

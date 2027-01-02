@@ -31,6 +31,7 @@ final class Seopress extends MetaSource {
 			'og_title'       => '_seopress_social_fb_title',
 			'og_description' => '_seopress_social_fb_desc',
 			'og_image'       => '_seopress_social_fb_img',
+			'focus_keyword'  => '_seopress_analysis_target_kw',
 		);
 	}
 
@@ -39,9 +40,7 @@ final class Seopress extends MetaSource {
 	}
 
 	protected function unsupported_keys(): array {
-		return array(
-			'focus keyword' => '_seopress_analysis_target_kw',
-		);
+		return array();
 	}
 
 	protected function robots( array $meta ): array {
@@ -88,6 +87,7 @@ final class Seopress extends MetaSource {
 		if ( ! empty( $titles['seopress_titles_home_site_desc'] ) ) {
 			$values['description_home'] = Variables::convert( (string) $titles['seopress_titles_home_site_desc'], 'seopress' );
 		}
+		$values += self::noindex( $titles );
 		$values += self::local( (array) get_option( 'seopress_pro_option_name', array() ) );
 		$type    = strtolower( (string) ( $social['seopress_social_knowledge_type'] ?? '' ) );
 		return self::knowledge(
@@ -96,6 +96,36 @@ final class Seopress extends MetaSource {
 			(string) ( $social['seopress_social_knowledge_img'] ?? '' ),
 			$values
 		);
+	}
+
+	/**
+	 * Whole kinds of pages hidden from search. SEOPress stores a key only while a switch is on.
+	 *
+	 * @param array<string,mixed> $titles The seopress_titles_option_name option.
+	 * @return array<string,mixed>
+	 */
+	public static function noindex( array $titles ): array {
+		if ( ! $titles ) {
+			return array();
+		}
+		$out   = array(
+			'noindex_author' => ! empty( $titles['seopress_titles_archives_author_noindex'] ),
+			'noindex_date'   => ! empty( $titles['seopress_titles_archives_date_noindex'] ),
+			'noindex_paged'  => ! empty( $titles['seopress_titles_paged_noindex'] ),
+		);
+		$types = ! empty( $titles['seopress_titles_attachments_noindex'] ) ? array( 'attachment' ) : array();
+		foreach ( array(
+			'seopress_titles_single_titles'  => '',
+			'seopress_titles_tax_titles'     => '',
+			'seopress_titles_archive_titles' => 'archive:',
+		) as $group => $prefix ) {
+			foreach ( is_array( $titles[ $group ] ?? null ) ? $titles[ $group ] : array() as $name => $fields ) {
+				if ( is_array( $fields ) && ! empty( $fields['noindex'] ) ) {
+					$types[] = $prefix . sanitize_key( (string) $name );
+				}
+			}
+		}
+		return $out + LocalData::noindex_types( $types );
 	}
 
 	/**
