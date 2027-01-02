@@ -3,11 +3,6 @@
  * @package Featherweight\SEO
  */
 
-function fwseo_graph( string $html ): array {
-	preg_match( '#class="fwseo-schema">(.*?)</script>#s', $html, $m );
-	return json_decode( $m[1] ?? '{}', true )['@graph'] ?? array();
-}
-
 test( 'Schema blocks join the page graph, also from synced patterns', function () {
 	$faq     = '<!-- wp:fwseo/schema {"items":[{"title":"Why?","text":"Because"}]} --><div></div><!-- /wp:fwseo/schema -->';
 	$pattern = fwseo_post( array( 'post_type' => 'wp_block', 'post_content' => $faq ) );

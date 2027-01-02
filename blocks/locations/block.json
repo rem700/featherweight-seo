@@ -1,0 +1,23 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "fwseo/locations",
+	"title": "SEO Locations",
+	"category": "widgets",
+	"icon": "location-alt",
+	"description": "Addresses, opening hours and a map of your business locations.",
+	"keywords": [ "map", "address", "contact", "opening hours" ],
+	"textdomain": "featherweight-seo",
+	"attributes": {
+		"location": { "type": "integer", "default": 0 },
+		"map": { "type": "boolean", "default": true }
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ],
+		"color": { "link": true },
+		"spacing": { "margin": true, "padding": true },
+		"typography": { "fontSize": true, "lineHeight": true }
+	},
+	"editorScript": "fwseo-locations-editor"
+}

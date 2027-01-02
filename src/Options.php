@@ -40,6 +40,7 @@ final class Options {
 				'files'         => true,
 				'indexnow'      => false,
 				'link_report'   => false,
+				'locations'     => true,
 				'languages'     => true,
 			),
 			'separator'             => '–',

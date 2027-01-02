@@ -81,6 +81,7 @@ final class SettingsPage {
 			'files'         => array( __( 'robots.txt and .htaccess', 'featherweight-seo' ), __( 'Edit both files under Tools. A change to .htaccess that breaks the site is undone automatically.', 'featherweight-seo' ) ),
 			'indexnow'      => array( __( 'IndexNow', 'featherweight-seo' ), __( 'Tells Bing, Yandex, Seznam, Naver and others about new, changed and removed pages right away. Sends page addresses to api.indexnow.org.', 'featherweight-seo' ) ),
 			'link_report'   => array( __( 'Link report', 'featherweight-seo' ), __( 'Finds broken links and pages nothing links to (Tools → Link report). Checks links in the background by opening them, including links to other sites.', 'featherweight-seo' ) ),
+			'locations'     => array( __( 'Locations', 'featherweight-seo' ), __( 'Several business locations (Settings → Locations) with a block and shortcode for addresses, opening hours and a map, and LocalBusiness data for each.', 'featherweight-seo' ) ),
 			'languages'     => array( __( 'Multilingual', 'featherweight-seo' ), __( 'Works with Polylang and WPML: clean hreflang links, og:locale:alternate and translatable settings. Does nothing on single-language sites.', 'featherweight-seo' ) ),
 		);
 	}
@@ -236,7 +237,7 @@ final class SettingsPage {
 				</table>
 
 				<h2><?php esc_html_e( 'Local business', 'featherweight-seo' ); ?></h2>
-				<p><?php esc_html_e( 'Used when "Site represents" is set to a local business.', 'featherweight-seo' ); ?></p>
+				<p><?php esc_html_e( 'Used when "Site represents" is set to a local business. Add further branches under Settings → Locations.', 'featherweight-seo' ); ?></p>
 				<table class="form-table" role="presentation">
 					<tr>
 						<th scope="row"><label for="fwseo-local-subtype"><?php esc_html_e( 'Business type', 'featherweight-seo' ); ?></label></th>

@@ -29,5 +29,6 @@ return array(
 	'files'         => \Featherweight\SEO\Modules\ServerFiles\ServerFilesModule::class,
 	'indexnow'      => \Featherweight\SEO\Modules\IndexNow\IndexNowModule::class,
 	'link_report'   => \Featherweight\SEO\Modules\LinkReport\LinkReportModule::class,
+	'locations'     => \Featherweight\SEO\Modules\Locations\LocationsModule::class,
 	'languages'     => \Featherweight\SEO\Modules\Languages\LanguagesModule::class,
 );

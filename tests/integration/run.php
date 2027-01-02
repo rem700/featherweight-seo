@@ -70,6 +70,11 @@ function fwseo_head( string $url ): string {
 	return '<title>' . wp_get_document_title() . '</title>' . ob_get_clean();
 }
 
+function fwseo_graph( string $html ): array {
+	preg_match( '#class="fwseo-schema">(.*?)</script>#s', $html, $m );
+	return json_decode( $m[1] ?? '{}', true )['@graph'] ?? array();
+}
+
 function fwseo_post( array $args = array() ): int {
 	return (int) wp_insert_post(
 		array_merge(

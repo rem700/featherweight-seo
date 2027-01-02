@@ -32,6 +32,7 @@ Every module can be switched off on the settings screen. A disabled module loads
 * **robots.txt and .htaccess**: edit both files from the dashboard. If a change to .htaccess breaks the site, the previous file is restored at once.
 * **IndexNow**: optional. Tells Bing, Yandex, Seznam, Naver and other search engines about new, changed and removed pages right away.
 * **Link report**: optional. A report of broken links and of pages that no other page links to. Checks run in the background.
+* **Locations**: manage several business locations and show their addresses, opening hours and a map with a block or shortcode. Each location gets its own LocalBusiness data.
 * **Internal links**: rule-based link suggestions in the post editor.
 
 = Built to stay light =
@@ -51,6 +52,8 @@ Filters and actions: `fwseo_container`, `fwseo_modules`, `fwseo_loaded`, `fwseo_
 == External services ==
 
 **IndexNow** (off by default). When you turn on the IndexNow module, the addresses of published, changed and removed pages, your domain and a random key are sent to api.indexnow.org about a minute after each change. The service passes them on to participating search engines such as Bing, Yandex, Seznam and Naver. No visitor data is sent. [About IndexNow](https://www.indexnow.org/), [terms](https://www.indexnow.org/terms), [Microsoft privacy statement](https://privacy.microsoft.com/privacystatement).
+
+**OpenStreetMap**. A page where you place the locations block or shortcode with a map loads that map from openstreetmap.org, so the visitor's browser sends its IP address and the page address there. Turn the map off in the block, or with `map="no"` in the shortcode, to avoid this. The "Get directions" link opens Google Maps only when it is clicked. [Terms](https://osmfoundation.org/wiki/Terms_of_Use), [privacy policy](https://osmfoundation.org/wiki/Privacy_Policy).
 
 **Link report** (off by default). When you turn on the Link report module, your server opens the links found in your content to see if they work. The sites you link to see a normal request from your server; no other data is sent.
 
