@@ -43,13 +43,14 @@ Modules added from outside through `fwseo_modules` can register a service on `fw
 | `schema_blocks` | Block `fwseo/schema` with variations for FAQ, how-to, event, person, organization and article type. Visible content is saved as HTML in the post; the nodes join the page graph of the `schema` module |
 | `images` | Missing `alt` (and optionally `title`) filled at render time from the Media Library alt, a readable title or file name, or the post title; decorative images are skipped. Image sitemap at `/image-sitemap.xml` |
 | `files` | Tools → robots.txt and .htaccess. The virtual robots.txt (or the physical file, if there is one) and `.htaccess`; the site is requested before and after an `.htaccess` change and the old file is restored if it stops working |
+| `indexnow` | Off by default. New, changed, moved and removed addresses are queued and sent once by WP-Cron to `api.indexnow.org`, which shares them with Bing, Yandex, Seznam, Naver and others. Key file served at `/{key}.txt`, log of the last submissions on the settings screen |
 | `links` | Internal link suggestions in the post editor (rule-based, editor only) |
 
 Settings: **Settings → Featherweight SEO**. Per-post fields: the **SEO** panel in the editor sidebar (a box below the editor in the classic editor). Category, tag and custom taxonomy fields: the **SEO** section on the term edit screen.
 
 ## Extending
 
-Hooks: `fwseo_container`, `fwseo_modules`, `fwseo_loaded`, `fwseo_template_vars`, `fwseo_head_data`, `fwseo_breadcrumbs`, `fwseo_schema_data`, `fwseo_schema_graph`, `fwseo_ai_crawlers`, `fwseo_llms_sections`, `fwseo_link_suggestions`, `fwseo_import_sources`, `fwseo_hreflangs`, `fwseo_analysis_checks`, `fwseo_image_text`, `fwseo_sitemap_images`. In the editor, the JavaScript filter `fwseo.panel` adds elements to the SEO panel.
+Hooks: `fwseo_container`, `fwseo_modules`, `fwseo_loaded`, `fwseo_template_vars`, `fwseo_head_data`, `fwseo_breadcrumbs`, `fwseo_schema_data`, `fwseo_schema_graph`, `fwseo_ai_crawlers`, `fwseo_llms_sections`, `fwseo_link_suggestions`, `fwseo_import_sources`, `fwseo_hreflangs`, `fwseo_analysis_checks`, `fwseo_indexnow_allowed`, `fwseo_indexnow_urls`, `fwseo_image_text`, `fwseo_sitemap_images`. In the editor, the JavaScript filter `fwseo.panel` adds elements to the SEO panel.
 
 ## Development
 
