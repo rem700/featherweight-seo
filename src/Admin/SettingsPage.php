@@ -82,6 +82,7 @@ final class SettingsPage {
 			'indexnow'      => array( __( 'IndexNow', 'featherweight-seo' ), __( 'Tells Bing, Yandex, Seznam, Naver and others about new, changed and removed pages right away. Sends page addresses to api.indexnow.org.', 'featherweight-seo' ) ),
 			'link_report'   => array( __( 'Link report', 'featherweight-seo' ), __( 'Finds broken links and pages nothing links to (Tools → Link report). Checks links in the background by opening them, including links to other sites.', 'featherweight-seo' ) ),
 			'locations'     => array( __( 'Locations', 'featherweight-seo' ), __( 'Several business locations (Settings → Locations) with a block and shortcode for addresses, opening hours and a map, and LocalBusiness data for each.', 'featherweight-seo' ) ),
+			'search_stats'  => array( __( 'Search performance', 'featherweight-seo' ), __( 'Clicks and impressions per page from Google Search Console and Bing Webmaster Tools through your own accounts (Tools → Search performance). Asks Google and Bing once a day.', 'featherweight-seo' ) ),
 			'languages'     => array( __( 'Multilingual', 'featherweight-seo' ), __( 'Works with Polylang and WPML: clean hreflang links, og:locale:alternate and translatable settings. Does nothing on single-language sites.', 'featherweight-seo' ) ),
 		);
 	}

@@ -33,6 +33,7 @@ Every module can be switched off on the settings screen. A disabled module loads
 * **IndexNow**: optional. Tells Bing, Yandex, Seznam, Naver and other search engines about new, changed and removed pages right away.
 * **Link report**: optional. A report of broken links and of pages that no other page links to. Checks run in the background.
 * **Locations**: manage several business locations and show their addresses, opening hours and a map with a block or shortcode. Each location gets its own LocalBusiness data.
+* **Search performance**: see clicks, impressions and position per page from Google Search Console and Bing Webmaster Tools, loaded straight from your own accounts. Off by default.
 * **Internal links**: rule-based link suggestions in the post editor.
 
 = Built to stay light =
@@ -52,6 +53,10 @@ Filters and actions: `fwseo_container`, `fwseo_modules`, `fwseo_loaded`, `fwseo_
 == External services ==
 
 **IndexNow** (off by default). When you turn on the IndexNow module, the addresses of published, changed and removed pages, your domain and a random key are sent to api.indexnow.org about a minute after each change. The service passes them on to participating search engines such as Bing, Yandex, Seznam and Naver. No visitor data is sent. [About IndexNow](https://www.indexnow.org/), [terms](https://www.indexnow.org/terms), [Microsoft privacy statement](https://privacy.microsoft.com/privacystatement).
+
+**Google Search Console** (off by default). When you connect your own Google OAuth client, the site asks accounts.google.com, oauth2.googleapis.com and www.googleapis.com once a day for the clicks and impressions of your pages. It sends your client ID and secret, the access you gave, the address of your Search Console property and a date range. No visitor data is sent. [Terms](https://developers.google.com/terms), [privacy policy](https://policies.google.com/privacy).
+
+**Bing Webmaster Tools** (off by default). When you save your own API key, the site asks ssl.bing.com once a day for the same numbers and sends the key and the site address. No visitor data is sent. [Terms](https://www.microsoft.com/legal/terms-of-use), [privacy policy](https://privacy.microsoft.com/privacystatement).
 
 **OpenStreetMap**. A page where you place the locations block or shortcode with a map loads that map from openstreetmap.org, so the visitor's browser sends its IP address and the page address there. Turn the map off in the block, or with `map="no"` in the shortcode, to avoid this. The "Get directions" link opens Google Maps only when it is clicked. [Terms](https://osmfoundation.org/wiki/Terms_of_Use), [privacy policy](https://osmfoundation.org/wiki/Privacy_Policy).
 

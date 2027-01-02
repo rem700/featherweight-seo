@@ -30,5 +30,6 @@ return array(
 	'indexnow'      => \Featherweight\SEO\Modules\IndexNow\IndexNowModule::class,
 	'link_report'   => \Featherweight\SEO\Modules\LinkReport\LinkReportModule::class,
 	'locations'     => \Featherweight\SEO\Modules\Locations\LocationsModule::class,
+	'search_stats'  => \Featherweight\SEO\Modules\SearchStats\SearchStatsModule::class,
 	'languages'     => \Featherweight\SEO\Modules\Languages\LanguagesModule::class,
 );
