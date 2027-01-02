@@ -155,7 +155,7 @@ final class AnalysisModule implements Module {
 		if ( '' === $main ) {
 			return 0;
 		}
-		$rows = (array) $wpdb->get_col(
+		$rows = (array) $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Must see the current state while editing.
 			$wpdb->prepare(
 				"SELECT m.post_id FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id AND p.post_status = 'publish' WHERE m.meta_key = %s AND m.post_id <> %d AND m.meta_value LIKE %s LIMIT 5",
 				PostMeta::KEY,

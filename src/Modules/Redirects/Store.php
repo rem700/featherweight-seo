@@ -14,6 +14,8 @@ namespace Calmora\SEO\Modules\Redirects;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery -- This class is the only access to the plugin's own tables, which have no WordPress API. Rows are read only on 404s and in the admin.
+
 final class Store {
 
 	public const DB_VERSION        = '1';

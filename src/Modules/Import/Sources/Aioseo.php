@@ -61,7 +61,7 @@ final class Aioseo implements Source {
 		global $wpdb;
 		$table = self::table( $name );
 		$sql   = "SELECT {$column} FROM {$table} WHERE {$column} > %d AND ( COALESCE(title,'') <> '' OR COALESCE(description,'') <> '' OR COALESCE(canonical_url,'') <> '' OR COALESCE(og_title,'') <> '' OR COALESCE(og_description,'') <> '' OR ( keyphrases LIKE %s AND keyphrases NOT LIKE %s ) OR robots_noindex = 1 OR robots_nofollow = 1 ) ORDER BY {$column} ASC LIMIT %d";
-		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( $sql, $after, '%"focus":{"keyphrase":"%', '%"focus":{"keyphrase":""%', $limit ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( $sql, $after, '%"focus":{"keyphrase":"%', '%"focus":{"keyphrase":""%', $limit ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table and column names are fixed in code; one-time import.
 	}
 
 	/**
@@ -75,7 +75,7 @@ final class Aioseo implements Source {
 		}
 		$table = self::table( $name );
 		$in    = implode( ',', array_map( 'intval', $ids ) );
-		$rows  = (array) $wpdb->get_results( "SELECT * FROM {$table} WHERE {$column} IN ($in)", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows  = (array) $wpdb->get_results( "SELECT * FROM {$table} WHERE {$column} IN ($in)", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table and column names are fixed in code; one-time import.
 		$out   = array();
 		foreach ( $rows as $row ) {
 			$unsupported = array();
@@ -110,7 +110,7 @@ final class Aioseo implements Source {
 		if ( ! self::table_exists( $table ) ) {
 			return array();
 		}
-		$rows = (array) $wpdb->get_results( "SELECT source_url, target_url, type, regex FROM {$table} WHERE enabled = 1", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows = (array) $wpdb->get_results( "SELECT source_url, target_url, type, regex FROM {$table} WHERE enabled = 1", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table and column names are fixed in code; one-time import.
 		$out  = array();
 		foreach ( $rows as $row ) {
 			$out[] = array(
