@@ -26,6 +26,7 @@ final class Fields {
 			'og_title'       => '',
 			'og_description' => '',
 			'og_image'       => '',
+			'focus_keyword'  => '',
 		);
 	}
 
@@ -44,6 +45,7 @@ final class Fields {
 			'og_title'       => sanitize_text_field( (string) ( $values['og_title'] ?? '' ) ),
 			'og_description' => sanitize_textarea_field( (string) ( $values['og_description'] ?? '' ) ),
 			'og_image'       => esc_url_raw( (string) ( $values['og_image'] ?? '' ) ),
+			'focus_keyword'  => sanitize_text_field( (string) ( $values['focus_keyword'] ?? '' ) ),
 		);
 	}
 

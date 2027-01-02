@@ -68,6 +68,19 @@ function fwseo_head( string $url ): string {
 	return '<title>' . wp_get_document_title() . '</title>' . ob_get_clean();
 }
 
+function fwseo_post( array $args = array() ): int {
+	return (int) wp_insert_post(
+		array_merge(
+			array(
+				'post_title'   => 'Rose care ' . wp_generate_password( 6, false ),
+				'post_content' => 'How to water roses.',
+				'post_status'  => 'publish',
+			),
+			$args
+		)
+	);
+}
+
 wp_set_current_user( (int) get_users( array( 'role' => 'administrator', 'fields' => 'ID', 'number' => 1 ) )[0] );
 $GLOBALS['wp_rewrite']->set_permalink_structure( '/%postname%/' );
 create_initial_taxonomies(); // Adds the category and tag rules for the new structure.

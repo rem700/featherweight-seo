@@ -42,6 +42,11 @@ final class PostMetabox {
 		wp_nonce_field( self::NONCE, self::NONCE );
 		?>
 		<p>
+			<label for="fwseo-focus-keyword"><strong><?php esc_html_e( 'Focus keyword', 'featherweight-seo' ); ?></strong></label><br />
+			<input type="text" id="fwseo-focus-keyword" name="fwseo[focus_keyword]" class="widefat" value="<?php echo esc_attr( (string) $m['focus_keyword'] ); ?>" />
+			<span class="description"><?php esc_html_e( 'The search phrase this page should be found for. Used only for the page analysis; separate additional keywords with commas.', 'featherweight-seo' ); ?></span>
+		</p>
+		<p>
 			<label for="fwseo-seo-title"><strong><?php esc_html_e( 'SEO title', 'featherweight-seo' ); ?></strong></label><br />
 			<input type="text" id="fwseo-seo-title" name="fwseo[title]" class="widefat" value="<?php echo esc_attr( (string) $m['title'] ); ?>" placeholder="<?php esc_attr_e( 'Leave empty to use the template from settings', 'featherweight-seo' ); ?>" />
 		</p>

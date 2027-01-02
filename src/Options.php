@@ -33,6 +33,7 @@ final class Options {
 				'redirects' => true,
 				'links'     => true,
 				'import'    => true,
+				'analysis'  => true,
 				'languages' => true,
 			),
 			'separator'        => '–',

@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Featherweight\SEO;
 
 use Featherweight\SEO\Modules\AiVisibility\AiVisibilityModule;
+use Featherweight\SEO\Modules\Analysis\AnalysisModule;
 use Featherweight\SEO\Modules\Import;
 use Featherweight\SEO\Modules\Languages\LanguagesModule;
 use Featherweight\SEO\Modules\Links\LinksModule;
@@ -45,6 +46,7 @@ return array(
 	Redirects\RedirectsModule::class => static fn ( Container $c ): Redirects\RedirectsModule => new Redirects\RedirectsModule( $c->get( Options::class ), $c->get( Redirects\Store::class ) ),
 	LinksModule::class               => static fn ( Container $c ): LinksModule => new LinksModule( $c->get( PostMeta::class ) ),
 	Import\ImportModule::class       => static fn ( Container $c ): Import\ImportModule => new Import\ImportModule( $c->get( Import\Sources\Registry::class ), $c->get( Import\Runner::class ) ),
+	AnalysisModule::class            => static fn ( Container $c ): AnalysisModule => new AnalysisModule( $c->get( Options::class ), $c->get( PostMeta::class ) ),
 	LanguagesModule::class           => static fn ( Container $c ): LanguagesModule => new LanguagesModule( $c->get( Options::class ), $c->get( PostMeta::class ), $c->get( CurrentContext::class ) ),
 
 	// Admin screens.

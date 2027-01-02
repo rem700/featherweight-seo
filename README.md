@@ -38,13 +38,14 @@ Modules added from outside through `fwseo_modules` can register a service on `fw
 | `redirects` | 301/302/307/410, 404 log (30 days), automatic 301 when a post URL changes. Checked only on 404s, so normal pages are not slowed down |
 | `import` | Import from Yoast SEO, Rank Math, All in One SEO and SEOPress: post and term titles, descriptions, canonical, noindex/nofollow, Open Graph title, description and image, redirects, sitemap exclusions (Rank Math), organization settings. Dry run with a report, batches of 200 in the admin, `wp fwseo import <source> [--dry-run] [--overwrite] [--only=posts,terms,redirects,settings] [--batch=500]` |
 | `languages` | Polylang and WPML: cleans their hreflang links (no noindex pages, adds x-default), adds `og:locale:alternate`, makes settings translatable through `wpml-config.xml` |
+| `analysis` | Live page analysis in the editor: focus keyword (title, description, address, intro, subheadings, alt, density), title and description length, text length, heading structure, image alts, links, and a search result preview. REST route `fwseo/v1/analyze` |
 | `links` | Internal link suggestions in the post editor (rule-based, editor only) |
 
 Settings: **Settings → Featherweight SEO**. Per-post fields: the **SEO** panel in the editor sidebar (a box below the editor in the classic editor). Category, tag and custom taxonomy fields: the **SEO** section on the term edit screen.
 
 ## Extending
 
-Hooks: `fwseo_container`, `fwseo_modules`, `fwseo_loaded`, `fwseo_template_vars`, `fwseo_head_data`, `fwseo_breadcrumbs`, `fwseo_schema_data`, `fwseo_schema_graph`, `fwseo_ai_crawlers`, `fwseo_llms_sections`, `fwseo_link_suggestions`, `fwseo_import_sources`, `fwseo_hreflangs`. In the editor, the JavaScript filter `fwseo.panel` adds elements to the SEO panel.
+Hooks: `fwseo_container`, `fwseo_modules`, `fwseo_loaded`, `fwseo_template_vars`, `fwseo_head_data`, `fwseo_breadcrumbs`, `fwseo_schema_data`, `fwseo_schema_graph`, `fwseo_ai_crawlers`, `fwseo_llms_sections`, `fwseo_link_suggestions`, `fwseo_import_sources`, `fwseo_hreflangs`, `fwseo_analysis_checks`. In the editor, the JavaScript filter `fwseo.panel` adds elements to the SEO panel.
 
 ## Development
 

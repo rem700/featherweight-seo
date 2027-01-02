@@ -53,6 +53,9 @@ function wp_strip_all_tags( $text, $remove_breaks = false ) {
 	$text = preg_replace( '@<(script|style)[^>]*?>.*?</\\1>@si', '', (string) $text );
 	return trim( strip_tags( $text ) );
 }
+function remove_accents( $text ) {
+	return strtr( $text, array( 'é' => 'e', 'á' => 'a', 'ő' => 'o', 'ö' => 'o', 'ü' => 'u' ) );
+}
 function esc_attr( $text ) {
 	return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' );
 }
