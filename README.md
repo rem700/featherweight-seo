@@ -45,6 +45,7 @@ Modules added from outside through `fwseo_modules` can register a service on `fw
 | `files` | Tools → robots.txt and .htaccess. The virtual robots.txt (or the physical file, if there is one) and `.htaccess`; the site is requested before and after an `.htaccess` change and the old file is restored if it stops working |
 | `indexnow` | Off by default. New, changed, moved and removed addresses are queued and sent once by WP-Cron to `api.indexnow.org`, which shares them with Bing, Yandex, Seznam, Naver and others. Key file served at `/{key}.txt`, log of the last submissions on the settings screen |
 | `link_report` | Off by default. Tools → Link report: broken links (404, 410, or a server failing twice) and orphaned pages (no link from content or menus). Links are collected on save and checked by WP-Cron in small batches; own table `fwseo_links` |
+| `locations` | Several locations under Settings → Locations. Block `fwseo/locations` and `[fwseo_locations id="" map=""]` show address, hours, directions and an OpenStreetMap map; LocalBusiness node per location with `parentOrganization` |
 | `links` | Internal link suggestions in the post editor (rule-based, editor only) |
 
 Settings: **Settings → Featherweight SEO**. Per-post fields: the **SEO** panel in the editor sidebar (a box below the editor in the classic editor). Category, tag and custom taxonomy fields: the **SEO** section on the term edit screen.

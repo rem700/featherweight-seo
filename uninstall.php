@@ -17,6 +17,9 @@ function fwseo_uninstall_site(): void {
 	foreach ( array( 'fwseo_settings', 'fwseo_noindex_ids', 'fwseo_noindex_terms', 'fwseo_redirects_db', 'fwseo_flush_rewrites', 'fwseo_robots_txt', 'fwseo_htaccess_backup', 'fwseo_links_db', 'fwseo_links_state', 'fwseo_indexnow_key', 'fwseo_indexnow_queue', 'fwseo_indexnow_log' ) as $option ) {
 		delete_option( $option );
 	}
+	foreach ( $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'fwseo_location'" ) as $location ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The post type is not registered here.
+		wp_delete_post( (int) $location, true );
+	}
 	delete_post_meta_by_key( '_fwseo' );
 	delete_metadata( 'term', 0, '_fwseo', '', true );
 	wp_clear_scheduled_hook( 'fwseo_prune_404' );

@@ -21,6 +21,7 @@ use Featherweight\SEO\Modules\IndexNow\IndexNowModule;
 use Featherweight\SEO\Modules\Languages\LanguagesModule;
 use Featherweight\SEO\Modules\LinkReport;
 use Featherweight\SEO\Modules\Links\LinksModule;
+use Featherweight\SEO\Modules\Locations;
 use Featherweight\SEO\Modules\Meta\MetaModule;
 use Featherweight\SEO\Modules\Redirects;
 use Featherweight\SEO\Modules\Schema\SchemaModule;
@@ -43,6 +44,7 @@ return array(
 	Redirects\Store::class             => static fn (): Redirects\Store => new Redirects\Store( $GLOBALS['wpdb'] ),
 	LinkReport\LinkStore::class        => static fn (): LinkReport\LinkStore => new LinkReport\LinkStore( $GLOBALS['wpdb'] ),
 	LinkReport\Scanner::class          => static fn ( Container $c ): LinkReport\Scanner => new LinkReport\Scanner( $c->get( LinkReport\LinkStore::class ) ),
+	Locations\LocationStore::class     => static fn (): Locations\LocationStore => new Locations\LocationStore(),
 	Import\Sources\Registry::class     => static fn (): Import\Sources\Registry => new Import\Sources\Registry(),
 	Import\Runner::class               => static fn ( Container $c ): Import\Runner => new Import\Runner( $c->get( Options::class ), $c->get( PostMeta::class ), $c->get( TermMeta::class ), $c->get( Redirects\Store::class ), $c->get( Rewrites::class ) ),
 
@@ -61,6 +63,7 @@ return array(
 	ServerFilesModule::class           => static fn (): ServerFilesModule => new ServerFilesModule(),
 	IndexNowModule::class              => static fn ( Container $c ): IndexNowModule => new IndexNowModule( $c->get( PostMeta::class ) ),
 	LinkReport\LinkReportModule::class => static fn ( Container $c ): LinkReport\LinkReportModule => new LinkReport\LinkReportModule( $c->get( LinkReport\LinkStore::class ), $c->get( LinkReport\Scanner::class ), $c->get( PostMeta::class ) ),
+	Locations\LocationsModule::class   => static fn ( Container $c ): Locations\LocationsModule => new Locations\LocationsModule( $c->get( Locations\LocationStore::class ) ),
 	LanguagesModule::class             => static fn ( Container $c ): LanguagesModule => new LanguagesModule( $c->get( Options::class ), $c->get( PostMeta::class ), $c->get( CurrentContext::class ) ),
 
 	// Admin screens.
