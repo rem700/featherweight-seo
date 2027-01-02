@@ -39,6 +39,7 @@ final class Options {
 				'images'        => true,
 				'files'         => true,
 				'indexnow'      => false,
+				'link_report'   => false,
 				'languages'     => true,
 			),
 			'separator'             => '–',
