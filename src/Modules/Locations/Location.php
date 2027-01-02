@@ -2,14 +2,14 @@
 /**
  * One business location: cleaning, map links and markup. Unit-tested.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Locations;
+namespace Calmora\SEO\Modules\Locations;
 
-use Featherweight\SEO\Modules\Schema\LocalBusiness;
+use Calmora\SEO\Modules\Schema\LocalBusiness;
 
 defined( 'ABSPATH' ) || exit;
 

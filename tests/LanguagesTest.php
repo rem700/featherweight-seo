@@ -1,12 +1,12 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\Modules\Import\Importer;
-use Featherweight\SEO\Modules\Languages\Alternates;
-use Featherweight\SEO\Modules\Meta\MetaModule;
-use Featherweight\SEO\Modules\Sitemap\SitemapModule;
+use Calmora\SEO\Modules\Import\Importer;
+use Calmora\SEO\Modules\Languages\Alternates;
+use Calmora\SEO\Modules\Meta\MetaModule;
+use Calmora\SEO\Modules\Sitemap\SitemapModule;
 
 if ( ! function_exists( 'untrailingslashit' ) ) {
 	function untrailingslashit( $value ) {

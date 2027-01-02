@@ -5,18 +5,18 @@
  * Classes are loaded only when first used, so a disabled module never
  * touches the filesystem.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO;
+namespace Calmora\SEO;
 
 defined( 'ABSPATH' ) || exit;
 
 final class Autoloader {
 
-	public const PREFIX = 'Featherweight\\SEO\\';
+	public const PREFIX = 'Calmora\\SEO\\';
 
 	private static string $base_dir = '';
 

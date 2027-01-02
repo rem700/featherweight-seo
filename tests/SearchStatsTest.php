@@ -1,9 +1,9 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\Modules\SearchStats\Rows;
+use Calmora\SEO\Modules\SearchStats\Rows;
 
 test( 'Search stats page keys', function () {
 	T::eq( '/a/', Rows::key( 'http://www.e.com/a/#top', 'https://e.com/' ) );

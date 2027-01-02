@@ -2,14 +2,14 @@
 /**
  * robots.txt and .htaccess editor (Tools → robots.txt and .htaccess).
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\ServerFiles;
+namespace Calmora\SEO\Modules\ServerFiles;
 
-use Featherweight\SEO\Modules\Module;
+use Calmora\SEO\Modules\Module;
 
 defined( 'ABSPATH' ) || exit;
 

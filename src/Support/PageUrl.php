@@ -2,12 +2,12 @@
 /**
  * Works out the address of the current page from what WordPress queried.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Support;
+namespace Calmora\SEO\Support;
 
 use WP_Post;
 use WP_Term;

@@ -2,15 +2,15 @@
 /**
  * Shared helper that turns another plugin's local business settings into ours.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Import\Sources;
+namespace Calmora\SEO\Modules\Import\Sources;
 
-use Featherweight\SEO\Modules\Schema\LocalBusiness;
-use Featherweight\SEO\Options;
+use Calmora\SEO\Modules\Schema\LocalBusiness;
+use Calmora\SEO\Options;
 
 defined( 'ABSPATH' ) || exit;
 

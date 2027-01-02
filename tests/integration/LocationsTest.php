@@ -1,9 +1,9 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\Modules\Locations\LocationStore;
+use Calmora\SEO\Modules\Locations\LocationStore;
 
 test( 'Locations on their own page and on a page that lists them', function () {
 	$store = fwseo_service( LocationStore::class );
@@ -47,7 +47,7 @@ test( 'Location form saves with a valid nonce', function () {
 	$user  = get_current_user_id();
 	$admin = get_users( array( 'role' => 'administrator', 'number' => 1 ) )[0];
 	wp_set_current_user( $admin->ID );
-	$editor = new Featherweight\SEO\Modules\Locations\LocationEditor( $store );
+	$editor = new Calmora\SEO\Modules\Locations\LocationEditor( $store );
 	ob_start();
 	$editor->render( get_post( $id ) );
 	preg_match( '/name="(\w+)" value="(\w+)"/', ob_get_clean(), $m );

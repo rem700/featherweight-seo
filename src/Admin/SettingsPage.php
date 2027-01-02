@@ -1,23 +1,23 @@
 <?php
 /**
- * Settings screen (Settings → Featherweight SEO). Plain HTML form, no JavaScript.
+ * Settings screen (Settings → Calmora SEO). Plain HTML form, no JavaScript.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Admin;
+namespace Calmora\SEO\Admin;
 
-use Featherweight\SEO\Modules\AiVisibility\Crawlers;
-use Featherweight\SEO\Modules\Schema\LocalBusiness;
-use Featherweight\SEO\Options;
+use Calmora\SEO\Modules\AiVisibility\Crawlers;
+use Calmora\SEO\Modules\Schema\LocalBusiness;
+use Calmora\SEO\Options;
 
 defined( 'ABSPATH' ) || exit;
 
 final class SettingsPage {
 
-	public const SLUG = 'featherweight-seo';
+	public const SLUG = 'calmora-seo';
 
 	public function __construct( private readonly Options $options ) {
 	}
@@ -30,8 +30,8 @@ final class SettingsPage {
 
 	public function menu(): void {
 		add_options_page(
-			__( 'Featherweight SEO', 'featherweight-seo' ),
-			__( 'Featherweight SEO', 'featherweight-seo' ),
+			__( 'Calmora SEO', 'calmora-seo' ),
+			__( 'Calmora SEO', 'calmora-seo' ),
 			'manage_options',
 			self::SLUG,
 			array( $this, 'render' )
@@ -56,7 +56,7 @@ final class SettingsPage {
 	 */
 	public function action_links( array $links ): array {
 		$url = admin_url( 'options-general.php?page=' . self::SLUG );
-		array_unshift( $links, '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'featherweight-seo' ) . '</a>' );
+		array_unshift( $links, '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'calmora-seo' ) . '</a>' );
 		return $links;
 	}
 
@@ -67,23 +67,23 @@ final class SettingsPage {
 	 */
 	public static function module_labels(): array {
 		return array(
-			'meta'          => array( __( 'Meta tags', 'featherweight-seo' ), __( 'Titles, meta descriptions, canonical URLs, robots directives, Open Graph and Twitter cards.', 'featherweight-seo' ) ),
-			'sitemap'       => array( __( 'XML sitemaps', 'featherweight-seo' ), __( 'Improves the built-in WordPress sitemap: lastmod dates, noindex exclusions, fewer useless URLs.', 'featherweight-seo' ) ),
-			'schema'        => array( __( 'Schema.org', 'featherweight-seo' ), __( 'One JSON-LD graph per page: WebSite, Organization, LocalBusiness or Person, WebPage, Article and breadcrumbs.', 'featherweight-seo' ) ),
-			'ai'            => array( __( 'AI visibility', 'featherweight-seo' ), __( 'Serves /llms.txt and lets you block AI crawlers in robots.txt.', 'featherweight-seo' ) ),
-			'redirects'     => array( __( 'Redirects', 'featherweight-seo' ), __( '301, 302, 307 and 410 redirects, a 404 log and automatic redirects when a URL changes. Checked only on 404 pages.', 'featherweight-seo' ) ),
-			'links'         => array( __( 'Internal links', 'featherweight-seo' ), __( 'Suggests related posts to link to while you edit. Runs only in the editor.', 'featherweight-seo' ) ),
-			'import'        => array( __( 'Import', 'featherweight-seo' ), __( 'Import from Yoast SEO, Rank Math, All in One SEO and SEOPress (Tools → Import SEO data, or WP-CLI).', 'featherweight-seo' ) ),
-			'analysis'      => array( __( 'Page analysis', 'featherweight-seo' ), __( 'Checks the focus keyword, headings, text length, image alt texts and links while you edit. Runs only in the editor.', 'featherweight-seo' ) ),
-			'breadcrumbs'   => array( __( 'Breadcrumbs', 'featherweight-seo' ), __( 'A breadcrumbs block, the [fwseo_breadcrumbs] shortcode and a template function. Loads nothing until you place one.', 'featherweight-seo' ) ),
-			'schema_blocks' => array( __( 'Schema blocks', 'featherweight-seo' ), __( 'Editor block for FAQ, how-to, event, person, organization and article type. Needs the Schema.org module to print the structured data.', 'featherweight-seo' ) ),
-			'images'        => array( __( 'Image SEO', 'featherweight-seo' ), __( 'Fills in missing image alt and title texts while the page is shown and adds an image sitemap. Stored content is not changed.', 'featherweight-seo' ) ),
-			'files'         => array( __( 'robots.txt and .htaccess', 'featherweight-seo' ), __( 'Edit both files under Tools. A change to .htaccess that breaks the site is undone automatically.', 'featherweight-seo' ) ),
-			'indexnow'      => array( __( 'IndexNow', 'featherweight-seo' ), __( 'Tells Bing, Yandex, Seznam, Naver and others about new, changed and removed pages right away. Sends page addresses to api.indexnow.org.', 'featherweight-seo' ) ),
-			'link_report'   => array( __( 'Link report', 'featherweight-seo' ), __( 'Finds broken links and pages nothing links to (Tools → Link report). Checks links in the background by opening them, including links to other sites.', 'featherweight-seo' ) ),
-			'locations'     => array( __( 'Locations', 'featherweight-seo' ), __( 'Several business locations (Settings → Locations) with a block and shortcode for addresses, opening hours and a map, and LocalBusiness data for each.', 'featherweight-seo' ) ),
-			'search_stats'  => array( __( 'Search performance', 'featherweight-seo' ), __( 'Clicks and impressions per page from Google Search Console and Bing Webmaster Tools through your own accounts (Tools → Search performance). Asks Google and Bing once a day.', 'featherweight-seo' ) ),
-			'languages'     => array( __( 'Multilingual', 'featherweight-seo' ), __( 'Works with Polylang and WPML: clean hreflang links, og:locale:alternate and translatable settings. Does nothing on single-language sites.', 'featherweight-seo' ) ),
+			'meta'          => array( __( 'Meta tags', 'calmora-seo' ), __( 'Titles, meta descriptions, canonical URLs, robots directives, Open Graph and Twitter cards.', 'calmora-seo' ) ),
+			'sitemap'       => array( __( 'XML sitemaps', 'calmora-seo' ), __( 'Improves the built-in WordPress sitemap: lastmod dates, noindex exclusions, fewer useless URLs.', 'calmora-seo' ) ),
+			'schema'        => array( __( 'Schema.org', 'calmora-seo' ), __( 'One JSON-LD graph per page: WebSite, Organization, LocalBusiness or Person, WebPage, Article and breadcrumbs.', 'calmora-seo' ) ),
+			'ai'            => array( __( 'AI visibility', 'calmora-seo' ), __( 'Serves /llms.txt and lets you block AI crawlers in robots.txt.', 'calmora-seo' ) ),
+			'redirects'     => array( __( 'Redirects', 'calmora-seo' ), __( '301, 302, 307 and 410 redirects, a 404 log and automatic redirects when a URL changes. Checked only on 404 pages.', 'calmora-seo' ) ),
+			'links'         => array( __( 'Internal links', 'calmora-seo' ), __( 'Suggests related posts to link to while you edit. Runs only in the editor.', 'calmora-seo' ) ),
+			'import'        => array( __( 'Import', 'calmora-seo' ), __( 'Import from Yoast SEO, Rank Math, All in One SEO and SEOPress (Tools → Import SEO data, or WP-CLI).', 'calmora-seo' ) ),
+			'analysis'      => array( __( 'Page analysis', 'calmora-seo' ), __( 'Checks the focus keyword, headings, text length, image alt texts and links while you edit. Runs only in the editor.', 'calmora-seo' ) ),
+			'breadcrumbs'   => array( __( 'Breadcrumbs', 'calmora-seo' ), __( 'A breadcrumbs block, the [fwseo_breadcrumbs] shortcode and a template function. Loads nothing until you place one.', 'calmora-seo' ) ),
+			'schema_blocks' => array( __( 'Schema blocks', 'calmora-seo' ), __( 'Editor block for FAQ, how-to, event, person, organization and article type. Needs the Schema.org module to print the structured data.', 'calmora-seo' ) ),
+			'images'        => array( __( 'Image SEO', 'calmora-seo' ), __( 'Fills in missing image alt and title texts while the page is shown and adds an image sitemap. Stored content is not changed.', 'calmora-seo' ) ),
+			'files'         => array( __( 'robots.txt and .htaccess', 'calmora-seo' ), __( 'Edit both files under Tools. A change to .htaccess that breaks the site is undone automatically.', 'calmora-seo' ) ),
+			'indexnow'      => array( __( 'IndexNow', 'calmora-seo' ), __( 'Tells Bing, Yandex, Seznam, Naver and others about new, changed and removed pages right away. Sends page addresses to api.indexnow.org.', 'calmora-seo' ) ),
+			'link_report'   => array( __( 'Link report', 'calmora-seo' ), __( 'Finds broken links and pages nothing links to (Tools → Link report). Checks links in the background by opening them, including links to other sites.', 'calmora-seo' ) ),
+			'locations'     => array( __( 'Locations', 'calmora-seo' ), __( 'Several business locations (Settings → Locations) with a block and shortcode for addresses, opening hours and a map, and LocalBusiness data for each.', 'calmora-seo' ) ),
+			'search_stats'  => array( __( 'Search performance', 'calmora-seo' ), __( 'Clicks and impressions per page from Google Search Console and Bing Webmaster Tools through your own accounts (Tools → Search performance). Asks Google and Bing once a day.', 'calmora-seo' ) ),
+			'languages'     => array( __( 'Multilingual', 'calmora-seo' ), __( 'Works with Polylang and WPML: clean hreflang links, og:locale:alternate and translatable settings. Does nothing on single-language sites.', 'calmora-seo' ) ),
 		);
 	}
 
@@ -161,12 +161,12 @@ final class SettingsPage {
 		$name = Options::OPTION;
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Featherweight SEO', 'featherweight-seo' ); ?></h1>
+			<h1><?php esc_html_e( 'Calmora SEO', 'calmora-seo' ); ?></h1>
 			<form method="post" action="options.php">
 				<?php settings_fields( self::SLUG ); ?>
 
-				<h2><?php esc_html_e( 'Modules', 'featherweight-seo' ); ?></h2>
-				<p><?php esc_html_e( 'A disabled module loads no code at all.', 'featherweight-seo' ); ?></p>
+				<h2><?php esc_html_e( 'Modules', 'calmora-seo' ); ?></h2>
+				<p><?php esc_html_e( 'A disabled module loads no code at all.', 'calmora-seo' ); ?></p>
 				<table class="form-table" role="presentation">
 					<?php foreach ( self::module_labels() as $id => $label ) : ?>
 						<tr>
@@ -181,28 +181,28 @@ final class SettingsPage {
 					<?php endforeach; ?>
 				</table>
 
-				<h2><?php esc_html_e( 'Titles and descriptions', 'featherweight-seo' ); ?></h2>
+				<h2><?php esc_html_e( 'Titles and descriptions', 'calmora-seo' ); ?></h2>
 				<p>
 					<?php
 					/* translators: list of template variables. */
-					printf( esc_html__( 'Variables: %s', 'featherweight-seo' ), '<code>%title%</code> <code>%sitename%</code> <code>%tagline%</code> <code>%sep%</code> <code>%page%</code> <code>%excerpt%</code> <code>%searchphrase%</code>' );
+					printf( esc_html__( 'Variables: %s', 'calmora-seo' ), '<code>%title%</code> <code>%sitename%</code> <code>%tagline%</code> <code>%sep%</code> <code>%page%</code> <code>%excerpt%</code> <code>%searchphrase%</code>' );
 					?>
 				</p>
 				<table class="form-table" role="presentation">
 					<?php
-					$this->text( 'separator', __( 'Separator', 'featherweight-seo' ), $o, 'small-text' );
-					$this->text( 'title_home', __( 'Home page title', 'featherweight-seo' ), $o );
-					$this->textarea( 'description_home', __( 'Home page description', 'featherweight-seo' ), $o );
-					$this->text( 'title_singular', __( 'Posts and pages', 'featherweight-seo' ), $o );
-					$this->text( 'title_archive', __( 'Archives', 'featherweight-seo' ), $o );
-					$this->text( 'title_search', __( 'Search results', 'featherweight-seo' ), $o );
-					$this->text( 'title_404', __( 'Page not found', 'featherweight-seo' ), $o );
-					$this->checkbox( 'noindex_date', __( 'Date archives', 'featherweight-seo' ), __( 'Hide date archives from search engines (noindex)', 'featherweight-seo' ), $o );
-					$this->checkbox( 'noindex_author', __( 'Author archives', 'featherweight-seo' ), __( 'Hide author archives from search engines (noindex)', 'featherweight-seo' ), $o );
-					$this->checkbox( 'noindex_paged', __( 'Page 2 and further', 'featherweight-seo' ), __( 'Hide further pages of archives and the blog from search engines (noindex)', 'featherweight-seo' ), $o );
+					$this->text( 'separator', __( 'Separator', 'calmora-seo' ), $o, 'small-text' );
+					$this->text( 'title_home', __( 'Home page title', 'calmora-seo' ), $o );
+					$this->textarea( 'description_home', __( 'Home page description', 'calmora-seo' ), $o );
+					$this->text( 'title_singular', __( 'Posts and pages', 'calmora-seo' ), $o );
+					$this->text( 'title_archive', __( 'Archives', 'calmora-seo' ), $o );
+					$this->text( 'title_search', __( 'Search results', 'calmora-seo' ), $o );
+					$this->text( 'title_404', __( 'Page not found', 'calmora-seo' ), $o );
+					$this->checkbox( 'noindex_date', __( 'Date archives', 'calmora-seo' ), __( 'Hide date archives from search engines (noindex)', 'calmora-seo' ), $o );
+					$this->checkbox( 'noindex_author', __( 'Author archives', 'calmora-seo' ), __( 'Hide author archives from search engines (noindex)', 'calmora-seo' ), $o );
+					$this->checkbox( 'noindex_paged', __( 'Page 2 and further', 'calmora-seo' ), __( 'Hide further pages of archives and the blog from search engines (noindex)', 'calmora-seo' ), $o );
 					?>
 					<tr>
-						<th scope="row"><?php esc_html_e( 'Hide whole sections', 'featherweight-seo' ); ?></th>
+						<th scope="row"><?php esc_html_e( 'Hide whole sections', 'calmora-seo' ); ?></th>
 						<td>
 							<?php foreach ( self::noindex_choices() as $value => $label ) : ?>
 								<label style="display:block">
@@ -210,38 +210,38 @@ final class SettingsPage {
 									<?php echo esc_html( $label ); ?>
 								</label>
 							<?php endforeach; ?>
-							<p class="description"><?php esc_html_e( 'Checked sections get noindex on every page and leave the sitemaps.', 'featherweight-seo' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Checked sections get noindex on every page and leave the sitemaps.', 'calmora-seo' ); ?></p>
 						</td>
 					</tr>
 				</table>
 
-				<h2><?php esc_html_e( 'Social and Schema.org', 'featherweight-seo' ); ?></h2>
+				<h2><?php esc_html_e( 'Social and Schema.org', 'calmora-seo' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<?php
-					$this->text( 'og_default_image', __( 'Default share image URL', 'featherweight-seo' ), $o, 'large-text', 'url' );
-					$this->text( 'twitter_site', __( 'X (Twitter) username', 'featherweight-seo' ), $o, 'regular-text', 'text', '@example' );
+					$this->text( 'og_default_image', __( 'Default share image URL', 'calmora-seo' ), $o, 'large-text', 'url' );
+					$this->text( 'twitter_site', __( 'X (Twitter) username', 'calmora-seo' ), $o, 'regular-text', 'text', '@example' );
 					?>
 					<tr>
-						<th scope="row"><?php esc_html_e( 'Site represents', 'featherweight-seo' ); ?></th>
+						<th scope="row"><?php esc_html_e( 'Site represents', 'calmora-seo' ); ?></th>
 						<td>
 							<select name="<?php echo esc_attr( $name . '[knowledge_type]' ); ?>">
-								<option value="Organization" <?php selected( $o['knowledge_type'], 'Organization' ); ?>><?php esc_html_e( 'Organization', 'featherweight-seo' ); ?></option>
-								<option value="LocalBusiness" <?php selected( $o['knowledge_type'], 'LocalBusiness' ); ?>><?php esc_html_e( 'Local business (shop, cafe, salon…)', 'featherweight-seo' ); ?></option>
-								<option value="Person" <?php selected( $o['knowledge_type'], 'Person' ); ?>><?php esc_html_e( 'Person', 'featherweight-seo' ); ?></option>
+								<option value="Organization" <?php selected( $o['knowledge_type'], 'Organization' ); ?>><?php esc_html_e( 'Organization', 'calmora-seo' ); ?></option>
+								<option value="LocalBusiness" <?php selected( $o['knowledge_type'], 'LocalBusiness' ); ?>><?php esc_html_e( 'Local business (shop, cafe, salon…)', 'calmora-seo' ); ?></option>
+								<option value="Person" <?php selected( $o['knowledge_type'], 'Person' ); ?>><?php esc_html_e( 'Person', 'calmora-seo' ); ?></option>
 							</select>
 						</td>
 					</tr>
 					<?php
-					$this->text( 'knowledge_name', __( 'Organization or person name', 'featherweight-seo' ), $o, 'regular-text', 'text', (string) get_bloginfo( 'name' ) );
-					$this->text( 'knowledge_logo', __( 'Logo or photo URL', 'featherweight-seo' ), $o, 'large-text', 'url' );
+					$this->text( 'knowledge_name', __( 'Organization or person name', 'calmora-seo' ), $o, 'regular-text', 'text', (string) get_bloginfo( 'name' ) );
+					$this->text( 'knowledge_logo', __( 'Logo or photo URL', 'calmora-seo' ), $o, 'large-text', 'url' );
 					?>
 				</table>
 
-				<h2><?php esc_html_e( 'Local business', 'featherweight-seo' ); ?></h2>
-				<p><?php esc_html_e( 'Used when "Site represents" is set to a local business. Add further branches under Settings → Locations.', 'featherweight-seo' ); ?></p>
+				<h2><?php esc_html_e( 'Local business', 'calmora-seo' ); ?></h2>
+				<p><?php esc_html_e( 'Used when "Site represents" is set to a local business. Add further branches under Settings → Locations.', 'calmora-seo' ); ?></p>
 				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><label for="fwseo-local-subtype"><?php esc_html_e( 'Business type', 'featherweight-seo' ); ?></label></th>
+						<th scope="row"><label for="fwseo-local-subtype"><?php esc_html_e( 'Business type', 'calmora-seo' ); ?></label></th>
 						<td>
 							<select id="fwseo-local-subtype" name="<?php echo esc_attr( $name . '[local][subtype]' ); ?>">
 								<?php foreach ( LocalBusiness::SUBTYPES as $subtype ) : ?>
@@ -252,16 +252,16 @@ final class SettingsPage {
 					</tr>
 					<?php
 					$fields = array(
-						'street'      => __( 'Street address', 'featherweight-seo' ),
-						'city'        => __( 'City', 'featherweight-seo' ),
-						'region'      => __( 'Region or state', 'featherweight-seo' ),
-						'postal'      => __( 'Postal code', 'featherweight-seo' ),
-						'country'     => __( 'Country code (e.g. UA, US, DE)', 'featherweight-seo' ),
-						'phone'       => __( 'Phone', 'featherweight-seo' ),
-						'email'       => __( 'Email', 'featherweight-seo' ),
-						'price_range' => __( 'Price range (e.g. $$)', 'featherweight-seo' ),
-						'lat'         => __( 'Latitude', 'featherweight-seo' ),
-						'lng'         => __( 'Longitude', 'featherweight-seo' ),
+						'street'      => __( 'Street address', 'calmora-seo' ),
+						'city'        => __( 'City', 'calmora-seo' ),
+						'region'      => __( 'Region or state', 'calmora-seo' ),
+						'postal'      => __( 'Postal code', 'calmora-seo' ),
+						'country'     => __( 'Country code (e.g. UA, US, DE)', 'calmora-seo' ),
+						'phone'       => __( 'Phone', 'calmora-seo' ),
+						'email'       => __( 'Email', 'calmora-seo' ),
+						'price_range' => __( 'Price range (e.g. $$)', 'calmora-seo' ),
+						'lat'         => __( 'Latitude', 'calmora-seo' ),
+						'lng'         => __( 'Longitude', 'calmora-seo' ),
 					);
 					foreach ( $fields as $key => $label ) :
 						?>
@@ -271,41 +271,41 @@ final class SettingsPage {
 						</tr>
 					<?php endforeach; ?>
 					<tr>
-						<th scope="row"><label for="fwseo-local-hours"><?php esc_html_e( 'Opening hours', 'featherweight-seo' ); ?></label></th>
+						<th scope="row"><label for="fwseo-local-hours"><?php esc_html_e( 'Opening hours', 'calmora-seo' ); ?></label></th>
 						<td>
 							<textarea id="fwseo-local-hours" class="large-text code" rows="4" name="<?php echo esc_attr( $name . '[local][hours]' ); ?>" placeholder="Mo-Fr 09:00-18:00&#10;Sa 10:00-16:00"><?php echo esc_textarea( (string) $o['local']['hours'] ); ?></textarea>
-							<p class="description"><?php esc_html_e( 'One rule per line: days (Mo Tu We Th Fr Sa Su, ranges like Mo-Fr or lists like Mo,We) and hours. Days not listed are treated as closed.', 'featherweight-seo' ); ?></p>
+							<p class="description"><?php esc_html_e( 'One rule per line: days (Mo Tu We Th Fr Sa Su, ranges like Mo-Fr or lists like Mo,We) and hours. Days not listed are treated as closed.', 'calmora-seo' ); ?></p>
 						</td>
 					</tr>
 				</table>
 
-				<h2><?php esc_html_e( 'Breadcrumbs', 'featherweight-seo' ); ?></h2>
+				<h2><?php esc_html_e( 'Breadcrumbs', 'calmora-seo' ); ?></h2>
 				<p>
 					<?php
 					/* translators: 1: shortcode, 2: PHP code. */
-					printf( esc_html__( 'Add the "SEO Breadcrumbs" block to a template or page, use the shortcode %1$s, or call %2$s in a classic theme.', 'featherweight-seo' ), '<code>[fwseo_breadcrumbs]</code>', '<code>fwseo_breadcrumbs();</code>' );
+					printf( esc_html__( 'Add the "SEO Breadcrumbs" block to a template or page, use the shortcode %1$s, or call %2$s in a classic theme.', 'calmora-seo' ), '<code>[fwseo_breadcrumbs]</code>', '<code>fwseo_breadcrumbs();</code>' );
 					?>
 				</p>
 				<table class="form-table" role="presentation">
 					<?php
-					$this->text( 'breadcrumbs_separator', __( 'Separator', 'featherweight-seo' ), $o, 'small-text' );
-					$this->text( 'breadcrumbs_home', __( 'Name of the home page', 'featherweight-seo' ), $o, 'regular-text', 'text', __( 'Home', 'featherweight-seo' ) );
-					$this->checkbox( 'breadcrumbs_current', __( 'Current page', 'featherweight-seo' ), __( 'Show the current page at the end', 'featherweight-seo' ), $o );
+					$this->text( 'breadcrumbs_separator', __( 'Separator', 'calmora-seo' ), $o, 'small-text' );
+					$this->text( 'breadcrumbs_home', __( 'Name of the home page', 'calmora-seo' ), $o, 'regular-text', 'text', __( 'Home', 'calmora-seo' ) );
+					$this->checkbox( 'breadcrumbs_current', __( 'Current page', 'calmora-seo' ), __( 'Show the current page at the end', 'calmora-seo' ), $o );
 					?>
 				</table>
 
-				<h2><?php esc_html_e( 'Sitemaps', 'featherweight-seo' ); ?></h2>
+				<h2><?php esc_html_e( 'Sitemaps', 'calmora-seo' ); ?></h2>
 				<p>
 					<?php
 					$sitemap = home_url( '/wp-sitemap.xml' );
 					/* translators: %s: sitemap URL. */
-					printf( esc_html__( 'Sitemap index: %s', 'featherweight-seo' ), '<a href="' . esc_url( $sitemap ) . '">' . esc_html( $sitemap ) . '</a>' );
+					printf( esc_html__( 'Sitemap index: %s', 'calmora-seo' ), '<a href="' . esc_url( $sitemap ) . '">' . esc_html( $sitemap ) . '</a>' );
 					?>
 				</p>
 				<table class="form-table" role="presentation">
-					<?php $this->checkbox( 'sitemap_users', __( 'Author sitemap', 'featherweight-seo' ), __( 'Include author archives', 'featherweight-seo' ), $o ); ?>
+					<?php $this->checkbox( 'sitemap_users', __( 'Author sitemap', 'calmora-seo' ), __( 'Include author archives', 'calmora-seo' ), $o ); ?>
 					<tr>
-						<th scope="row"><?php esc_html_e( 'Leave out', 'featherweight-seo' ); ?></th>
+						<th scope="row"><?php esc_html_e( 'Leave out', 'calmora-seo' ); ?></th>
 						<td>
 							<?php
 							$objects = array_merge(
@@ -326,17 +326,17 @@ final class SettingsPage {
 					</tr>
 				</table>
 
-				<h2><?php esc_html_e( 'AI visibility', 'featherweight-seo' ); ?></h2>
+				<h2><?php esc_html_e( 'AI visibility', 'calmora-seo' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<?php
 					$llms = home_url( '/llms.txt' );
-					$this->checkbox( 'llms_enabled', __( 'llms.txt', 'featherweight-seo' ), sprintf( /* translators: %s: URL. */ __( 'Serve a summary of the site at %s', 'featherweight-seo' ), $llms ), $o );
-					$this->textarea( 'llms_intro', __( 'llms.txt introduction', 'featherweight-seo' ), $o );
+					$this->checkbox( 'llms_enabled', __( 'llms.txt', 'calmora-seo' ), sprintf( /* translators: %s: URL. */ __( 'Serve a summary of the site at %s', 'calmora-seo' ), $llms ), $o );
+					$this->textarea( 'llms_intro', __( 'llms.txt introduction', 'calmora-seo' ), $o );
 					?>
 					<tr>
-						<th scope="row"><?php esc_html_e( 'Block AI crawlers', 'featherweight-seo' ); ?></th>
+						<th scope="row"><?php esc_html_e( 'Block AI crawlers', 'calmora-seo' ); ?></th>
 						<td>
-							<p class="description"><?php esc_html_e( 'Checked crawlers get "Disallow: /" in the virtual robots.txt. Training bots collect data for models; search and user bots fetch pages to answer people, so blocking them removes the site from those answers. A physical robots.txt file overrides these rules.', 'featherweight-seo' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Checked crawlers get "Disallow: /" in the virtual robots.txt. Training bots collect data for models; search and user bots fetch pages to answer people, so blocking them removes the site from those answers. A physical robots.txt file overrides these rules.', 'calmora-seo' ); ?></p>
 							<?php foreach ( Crawlers::all() as $agent => $info ) : ?>
 								<label style="display:block">
 									<input type="checkbox" name="<?php echo esc_attr( $name . '[ai_block][]' ); ?>" value="<?php echo esc_attr( $agent ); ?>" <?php checked( in_array( $agent, (array) $o['ai_block'], true ) ); ?> />
@@ -347,26 +347,26 @@ final class SettingsPage {
 					</tr>
 				</table>
 
-				<h2><?php esc_html_e( 'Images', 'featherweight-seo' ); ?></h2>
+				<h2><?php esc_html_e( 'Images', 'calmora-seo' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<?php
-					$this->checkbox( 'images_alt', __( 'Alt text', 'featherweight-seo' ), __( 'Fill in missing alt texts from the Media Library, a readable file name or the page title. Images marked as decorative (role="presentation") are skipped.', 'featherweight-seo' ), $o );
-					$this->checkbox( 'images_title', __( 'Title text', 'featherweight-seo' ), __( 'Fill in missing title attributes too (shown as a tooltip)', 'featherweight-seo' ), $o );
-					$this->checkbox( 'images_sitemap', __( 'Image sitemap', 'featherweight-seo' ), sprintf( /* translators: %s: URL. */ __( 'List images of posts and pages at %s and in robots.txt', 'featherweight-seo' ), home_url( '/image-sitemap.xml' ) ), $o );
+					$this->checkbox( 'images_alt', __( 'Alt text', 'calmora-seo' ), __( 'Fill in missing alt texts from the Media Library, a readable file name or the page title. Images marked as decorative (role="presentation") are skipped.', 'calmora-seo' ), $o );
+					$this->checkbox( 'images_title', __( 'Title text', 'calmora-seo' ), __( 'Fill in missing title attributes too (shown as a tooltip)', 'calmora-seo' ), $o );
+					$this->checkbox( 'images_sitemap', __( 'Image sitemap', 'calmora-seo' ), sprintf( /* translators: %s: URL. */ __( 'List images of posts and pages at %s and in robots.txt', 'calmora-seo' ), home_url( '/image-sitemap.xml' ) ), $o );
 					?>
 				</table>
 
 				<?php if ( has_action( 'fwseo_settings_indexnow' ) ) : ?>
-					<h2 id="fwseo-indexnow"><?php esc_html_e( 'IndexNow', 'featherweight-seo' ); ?></h2>
-					<p><?php esc_html_e( 'Changed addresses are sent about a minute after saving. Google does not take part in IndexNow.', 'featherweight-seo' ); ?></p>
+					<h2 id="fwseo-indexnow"><?php esc_html_e( 'IndexNow', 'calmora-seo' ); ?></h2>
+					<p><?php esc_html_e( 'Changed addresses are sent about a minute after saving. Google does not take part in IndexNow.', 'calmora-seo' ); ?></p>
 					<?php do_action( 'fwseo_settings_indexnow' ); ?>
 				<?php endif; ?>
 
-				<h2><?php esc_html_e( 'Redirects', 'featherweight-seo' ); ?></h2>
+				<h2><?php esc_html_e( 'Redirects', 'calmora-seo' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<?php
-					$this->checkbox( 'log_404', __( '404 log', 'featherweight-seo' ), __( 'Record URLs that return 404 (kept for 30 days)', 'featherweight-seo' ), $o );
-					$this->checkbox( 'redirect_slugs', __( 'Changed URLs', 'featherweight-seo' ), __( 'Add a 301 redirect automatically when a published URL changes', 'featherweight-seo' ), $o );
+					$this->checkbox( 'log_404', __( '404 log', 'calmora-seo' ), __( 'Record URLs that return 404 (kept for 30 days)', 'calmora-seo' ), $o );
+					$this->checkbox( 'redirect_slugs', __( 'Changed URLs', 'calmora-seo' ), __( 'Add a 301 redirect automatically when a published URL changes', 'calmora-seo' ), $o );
 					?>
 				</table>
 
@@ -391,10 +391,10 @@ final class SettingsPage {
 			if ( in_array( $type->name, array( 'post', 'page' ), true ) ) {
 				continue;
 			}
-			$out[ $type->name ] = 'attachment' === $type->name ? __( 'Attachment pages of media files', 'featherweight-seo' ) : $type->labels->name . ' (' . $type->name . ')';
+			$out[ $type->name ] = 'attachment' === $type->name ? __( 'Attachment pages of media files', 'calmora-seo' ) : $type->labels->name . ' (' . $type->name . ')';
 			if ( $type->has_archive ) {
 				/* translators: %s: post type name. */
-				$out[ 'archive:' . $type->name ] = sprintf( __( 'Archive page: %s', 'featherweight-seo' ), $type->labels->name );
+				$out[ 'archive:' . $type->name ] = sprintf( __( 'Archive page: %s', 'calmora-seo' ), $type->labels->name );
 			}
 		}
 		return $out;
@@ -403,11 +403,11 @@ final class SettingsPage {
 	private static function purpose_label( string $purpose ): string {
 		switch ( $purpose ) {
 			case 'training':
-				return __( 'training', 'featherweight-seo' );
+				return __( 'training', 'calmora-seo' );
 			case 'search':
-				return __( 'search', 'featherweight-seo' );
+				return __( 'search', 'calmora-seo' );
 			case 'user':
-				return __( 'fetches for a user', 'featherweight-seo' );
+				return __( 'fetches for a user', 'calmora-seo' );
 		}
 		return $purpose;
 	}

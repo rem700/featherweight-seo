@@ -5,14 +5,14 @@
  * WordPress primes post meta for every post in the main query, so reading
  * this on the front end costs no extra SQL.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO;
+namespace Calmora\SEO;
 
-use Featherweight\SEO\Support\IdList;
+use Calmora\SEO\Support\IdList;
 
 defined( 'ABSPATH' ) || exit;
 

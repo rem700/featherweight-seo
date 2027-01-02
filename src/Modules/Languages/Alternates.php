@@ -2,12 +2,12 @@
 /**
  * Pure helpers for language alternates (hreflang and og:locale:alternate).
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Languages;
+namespace Calmora\SEO\Modules\Languages;
 
 defined( 'ABSPATH' ) || exit;
 

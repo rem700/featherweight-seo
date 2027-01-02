@@ -2,12 +2,12 @@
 /**
  * Plugin settings, stored as one small autoloaded option.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO;
+namespace Calmora\SEO;
 
 defined( 'ABSPATH' ) || exit;
 

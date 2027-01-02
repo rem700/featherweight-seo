@@ -4,12 +4,12 @@
  *
  * phpcs:disable WordPress.DB.DirectDatabaseQuery -- Own table, used only by WP-Cron and the report page.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\LinkReport;
+namespace Calmora\SEO\Modules\LinkReport;
 
 use wpdb;
 

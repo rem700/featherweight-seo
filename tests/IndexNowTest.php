@@ -1,9 +1,9 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\Modules\IndexNow\Submission;
+use Calmora\SEO\Modules\IndexNow\Submission;
 
 test( 'IndexNow request body keeps only own addresses', function () {
 	$key  = str_repeat( 'a1', 16 );

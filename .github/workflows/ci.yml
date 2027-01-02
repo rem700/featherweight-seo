@@ -49,7 +49,7 @@ jobs:
           wp core download --path="$WP_ROOT" --version="${{ matrix.wp }}"
           wp config create --path="$WP_ROOT" --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1
           wp core install --path="$WP_ROOT" --url=http://example.org --title=Test --admin_user=admin --admin_password=admin --admin_email=admin@example.org --skip-email
-          ln -s "$GITHUB_WORKSPACE" "$WP_ROOT/wp-content/plugins/featherweight-seo"
+          ln -s "$GITHUB_WORKSPACE" "$WP_ROOT/wp-content/plugins/calmora-seo"
       - name: Integration tests
         run: php tests/integration/run.php
 
@@ -78,7 +78,7 @@ jobs:
       - name: Build release folder
         run: |
           mkdir -p build
-          git archive --format=tar --prefix=featherweight-seo/ HEAD | tar -x -C build
+          git archive --format=tar --prefix=calmora-seo/ HEAD | tar -x -C build
       - uses: wordpress/plugin-check-action@v1
         with:
-          build-dir: build/featherweight-seo
+          build-dir: build/calmora-seo

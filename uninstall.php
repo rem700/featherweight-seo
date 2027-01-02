@@ -3,7 +3,7 @@
  * Removes all plugin data when the plugin is deleted from the Plugins screen.
  * On multisite every site of the network is cleaned, not only the current one.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;

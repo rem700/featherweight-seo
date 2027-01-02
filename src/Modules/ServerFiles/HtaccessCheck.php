@@ -2,12 +2,12 @@
 /**
  * Decides whether a site still works after .htaccess was changed. Pure, unit-tested.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\ServerFiles;
+namespace Calmora\SEO\Modules\ServerFiles;
 
 defined( 'ABSPATH' ) || exit;
 

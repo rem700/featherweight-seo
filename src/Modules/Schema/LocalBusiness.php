@@ -3,12 +3,12 @@
  * LocalBusiness node: address, phone, geo and opening hours.
  * Pure functions, unit-tested.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Schema;
+namespace Calmora\SEO\Modules\Schema;
 
 defined( 'ABSPATH' ) || exit;
 

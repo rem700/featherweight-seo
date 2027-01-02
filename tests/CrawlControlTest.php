@@ -1,11 +1,11 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\Modules\ServerFiles\HtaccessCheck;
-use Featherweight\SEO\Support\NoindexRules;
-use Featherweight\SEO\Support\PageType;
+use Calmora\SEO\Modules\ServerFiles\HtaccessCheck;
+use Calmora\SEO\Support\NoindexRules;
+use Calmora\SEO\Support\PageType;
 
 test( 'Noindex rules for sections and further pages', function () {
 	$rules = array( 'post_tag', 'attachment', 'archive:book' );

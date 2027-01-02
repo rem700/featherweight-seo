@@ -49,9 +49,9 @@
 
 	function render( box, result ) {
 		var marks = {
-			good: [ '✓', '#007017', __( 'Good', 'featherweight-seo' ) ],
-			warn: [ '!', '#8a5a00', __( 'Could be better', 'featherweight-seo' ) ],
-			bad: [ '✕', '#b32d2e', __( 'Needs work', 'featherweight-seo' ) ]
+			good: [ '✓', '#007017', __( 'Good', 'calmora-seo' ) ],
+			warn: [ '!', '#8a5a00', __( 'Could be better', 'calmora-seo' ) ],
+			bad: [ '✕', '#b32d2e', __( 'Needs work', 'calmora-seo' ) ]
 		};
 		var preview = element( 'div', 'max-width:600px;margin:0 0 12px;padding:10px 12px;border:1px solid #dcdcde;border-radius:4px;background:#fff' );
 		var summary = document.createElement( 'p' );
@@ -62,7 +62,7 @@
 		preview.appendChild( element( 'div', 'color:#4d5156', result.preview.description ) );
 
 		/* translators: 1: passed checks, 2: all checks. */
-		summary.appendChild( element( 'strong', '', sprintf( __( 'Checks passed: %1$d of %2$d', 'featherweight-seo' ), result.summary.good, result.summary.total ) ) );
+		summary.appendChild( element( 'strong', '', sprintf( __( 'Checks passed: %1$d of %2$d', 'calmora-seo' ), result.summary.good, result.summary.total ) ) );
 
 		result.checks.forEach( function ( check ) {
 			var mark = marks[ check.status ] || marks.warn;

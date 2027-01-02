@@ -2,12 +2,12 @@
 /**
  * Fills missing alt and title attributes of images. Pure functions, unit-tested.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Images;
+namespace Calmora\SEO\Modules\Images;
 
 defined( 'ABSPATH' ) || exit;
 

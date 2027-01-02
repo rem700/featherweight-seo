@@ -2,12 +2,12 @@
 /**
  * Known AI crawlers and robots.txt rules for them.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\AiVisibility;
+namespace Calmora\SEO\Modules\AiVisibility;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -99,7 +99,7 @@ final class Crawlers {
 		if ( ! $agents ) {
 			return '';
 		}
-		$out = "# Featherweight SEO: AI crawlers\n";
+		$out = "# Calmora SEO: AI crawlers\n";
 		foreach ( $agents as $agent ) {
 			$out .= 'User-agent: ' . $agent . "\n";
 		}

@@ -6,17 +6,17 @@
  * loaded on normal page views: every hook here runs only while a sitemap
  * is being rendered.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Sitemap;
+namespace Calmora\SEO\Modules\Sitemap;
 
-use Featherweight\SEO\Modules\Module;
-use Featherweight\SEO\Options;
-use Featherweight\SEO\PostMeta;
-use Featherweight\SEO\TermMeta;
+use Calmora\SEO\Modules\Module;
+use Calmora\SEO\Options;
+use Calmora\SEO\PostMeta;
+use Calmora\SEO\TermMeta;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -53,7 +53,7 @@ final class SitemapModule implements Module {
 		}
 		$path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '', PHP_URL_PATH );
 		if ( self::is_legacy_sitemap( $path ) ) {
-			wp_safe_redirect( home_url( self::legacy_target( $path, array( $this, 'provider_for' ) ) ), 301, 'Featherweight SEO' );
+			wp_safe_redirect( home_url( self::legacy_target( $path, array( $this, 'provider_for' ) ) ), 301, 'Calmora SEO' );
 			exit;
 		}
 	}

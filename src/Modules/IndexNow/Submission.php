@@ -4,12 +4,12 @@
  *
  * @see https://www.indexnow.org/documentation
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\IndexNow;
+namespace Calmora\SEO\Modules\IndexNow;
 
 defined( 'ABSPATH' ) || exit;
 

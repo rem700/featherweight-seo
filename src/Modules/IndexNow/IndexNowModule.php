@@ -5,16 +5,16 @@
  * Addresses are collected while editing and sent together a minute later by
  * WP-Cron, so saving a post never waits for another server.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\IndexNow;
+namespace Calmora\SEO\Modules\IndexNow;
 
-use Featherweight\SEO\Admin\SettingsPage;
-use Featherweight\SEO\Modules\Module;
-use Featherweight\SEO\PostMeta;
+use Calmora\SEO\Admin\SettingsPage;
+use Calmora\SEO\Modules\Module;
+use Calmora\SEO\PostMeta;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -191,7 +191,7 @@ final class IndexNowModule implements Module {
 	/** Queue every published page once, for a site that has just turned IndexNow on. */
 	public function submit_all(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'featherweight-seo' ), 403 );
+			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'calmora-seo' ), 403 );
 		}
 		check_admin_referer( 'fwseo_indexnow_all' );
 		$posts = get_posts(
@@ -218,17 +218,17 @@ final class IndexNowModule implements Module {
 		$queue   = count( (array) get_option( self::QUEUE_OPTION, array() ) );
 		$log     = (array) get_option( self::LOG_OPTION, array() );
 		/* translators: %s: URL of the key file. */
-		echo '<p>' . wp_kses_post( sprintf( __( 'Key file, created automatically: %s', 'featherweight-seo' ), '<a href="' . esc_url( $key_url ) . '"><code>' . esc_html( $key_url ) . '</code></a>' ) ) . '</p>';
+		echo '<p>' . wp_kses_post( sprintf( __( 'Key file, created automatically: %s', 'calmora-seo' ), '<a href="' . esc_url( $key_url ) . '"><code>' . esc_html( $key_url ) . '</code></a>' ) ) . '</p>';
 		if ( ! self::allowed() ) {
-			echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Nothing is sent from this site: search engines are discouraged in Settings → Reading, or this is a development copy.', 'featherweight-seo' ) . '</p></div>';
+			echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Nothing is sent from this site: search engines are discouraged in Settings → Reading, or this is a development copy.', 'calmora-seo' ) . '</p></div>';
 			return;
 		}
 		/* translators: %d: number of addresses. */
-		echo '<p>' . esc_html( sprintf( __( 'Waiting to be sent: %d.', 'featherweight-seo' ), $queue ) ) . ' <a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=fwseo_indexnow_all' ), 'fwseo_indexnow_all' ) ) . '">' . esc_html__( 'Send all published pages', 'featherweight-seo' ) . '</a></p>';
+		echo '<p>' . esc_html( sprintf( __( 'Waiting to be sent: %d.', 'calmora-seo' ), $queue ) ) . ' <a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=fwseo_indexnow_all' ), 'fwseo_indexnow_all' ) ) . '">' . esc_html__( 'Send all published pages', 'calmora-seo' ) . '</a></p>';
 		if ( ! $log ) {
 			return;
 		}
-		echo '<table class="widefat striped" style="max-width:900px"><thead><tr><th>' . esc_html__( 'Sent', 'featherweight-seo' ) . '</th><th>' . esc_html__( 'Pages', 'featherweight-seo' ) . '</th><th>' . esc_html__( 'First page', 'featherweight-seo' ) . '</th><th>' . esc_html__( 'Result', 'featherweight-seo' ) . '</th></tr></thead><tbody>';
+		echo '<table class="widefat striped" style="max-width:900px"><thead><tr><th>' . esc_html__( 'Sent', 'calmora-seo' ) . '</th><th>' . esc_html__( 'Pages', 'calmora-seo' ) . '</th><th>' . esc_html__( 'First page', 'calmora-seo' ) . '</th><th>' . esc_html__( 'Result', 'calmora-seo' ) . '</th></tr></thead><tbody>';
 		foreach ( $log as $row ) {
 			echo '<tr><td>' . esc_html( (string) wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $row['time'] ) ) . '</td><td>' . esc_html( (string) $row['count'] ) . '</td><td>' . esc_html( (string) $row['first'] ) . '</td><td>' . esc_html( self::status_label( (int) $row['status'] ) ) . '</td></tr>';
 		}
@@ -237,13 +237,13 @@ final class IndexNowModule implements Module {
 
 	private static function status_label( int $status ): string {
 		$text = match ( $status ) {
-			200     => __( 'accepted', 'featherweight-seo' ),
-			202     => __( 'accepted, the key is being checked', 'featherweight-seo' ),
-			0       => __( 'no answer', 'featherweight-seo' ),
-			403     => __( 'the key file could not be read', 'featherweight-seo' ),
-			422     => __( 'the addresses do not match this site', 'featherweight-seo' ),
-			429     => __( 'too many requests', 'featherweight-seo' ),
-			default => __( 'error', 'featherweight-seo' ),
+			200     => __( 'accepted', 'calmora-seo' ),
+			202     => __( 'accepted, the key is being checked', 'calmora-seo' ),
+			0       => __( 'no answer', 'calmora-seo' ),
+			403     => __( 'the key file could not be read', 'calmora-seo' ),
+			422     => __( 'the addresses do not match this site', 'calmora-seo' ),
+			429     => __( 'too many requests', 'calmora-seo' ),
+			default => __( 'error', 'calmora-seo' ),
 		};
 		return $status ? $text . ' (' . $status . ')' : $text;
 	}

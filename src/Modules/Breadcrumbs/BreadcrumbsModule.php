@@ -6,17 +6,17 @@
  * The trail is the one the schema module already prints as BreadcrumbList,
  * so what visitors see and what search engines read never differ.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Breadcrumbs;
+namespace Calmora\SEO\Modules\Breadcrumbs;
 
-use Featherweight\SEO\Modules\Module;
-use Featherweight\SEO\Modules\Schema\GraphBuilder;
-use Featherweight\SEO\Options;
-use Featherweight\SEO\Support\CurrentContext;
+use Calmora\SEO\Modules\Module;
+use Calmora\SEO\Modules\Schema\GraphBuilder;
+use Calmora\SEO\Options;
+use Calmora\SEO\Support\CurrentContext;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -37,7 +37,7 @@ final class BreadcrumbsModule implements Module {
 
 	public function register_block(): void {
 		wp_register_script( 'fwseo-breadcrumbs-editor', plugins_url( '/', FWSEO_FILE ) . 'assets/breadcrumbs-block.js', array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-i18n' ), FWSEO_VERSION, true );
-		wp_set_script_translations( 'fwseo-breadcrumbs-editor', 'featherweight-seo' );
+		wp_set_script_translations( 'fwseo-breadcrumbs-editor', 'calmora-seo' );
 		register_block_type( FWSEO_DIR . 'blocks/breadcrumbs', array( 'render_callback' => array( $this, 'render_block' ) ) );
 	}
 

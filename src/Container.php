@@ -5,12 +5,12 @@
  * Nothing is constructed until first requested, so services a request
  * never touches cost nothing.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO;
+namespace Calmora\SEO;
 
 defined( 'ABSPATH' ) || exit;
 

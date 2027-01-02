@@ -1,17 +1,17 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\Modules\Import\Sources\Aioseo;
-use Featherweight\SEO\Modules\Import\Sources\LocalData;
-use Featherweight\SEO\Modules\Import\Sources\RankMath;
-use Featherweight\SEO\Modules\Import\Sources\Seopress;
-use Featherweight\SEO\Modules\Import\Sources\Yoast;
-use Featherweight\SEO\Modules\Schema\LocalBusiness;
-use Featherweight\SEO\Modules\Sitemap\SitemapModule;
-use Featherweight\SEO\Plugin;
-use Featherweight\SEO\Rewrites;
+use Calmora\SEO\Modules\Import\Sources\Aioseo;
+use Calmora\SEO\Modules\Import\Sources\LocalData;
+use Calmora\SEO\Modules\Import\Sources\RankMath;
+use Calmora\SEO\Modules\Import\Sources\Seopress;
+use Calmora\SEO\Modules\Import\Sources\Yoast;
+use Calmora\SEO\Modules\Schema\LocalBusiness;
+use Calmora\SEO\Modules\Sitemap\SitemapModule;
+use Calmora\SEO\Plugin;
+use Calmora\SEO\Rewrites;
 
 test( 'Opening hours are written back as compact lines', function () {
 	$rows = array();
@@ -162,7 +162,7 @@ test( 'SEO plugins switching on or off are recognised', function () {
 	T::true( Rewrites::is_seo_plugin( 'wp-seopress-pro/seopress-pro.php' ) );
 	T::true( ! Rewrites::is_seo_plugin( 'akismet/akismet.php' ) );
 	T::true( ! Rewrites::is_seo_plugin( 'hello.php' ) );
-	T::eq( 'on|', Rewrites::seo_plugin_state( array( 'akismet/akismet.php', 'featherweight-seo/featherweight-seo.php' ) ) );
+	T::eq( 'on|', Rewrites::seo_plugin_state( array( 'akismet/akismet.php', 'calmora-seo/calmora-seo.php' ) ) );
 	T::eq( 'on|seo-by-rank-math,wordpress-seo', Rewrites::seo_plugin_state( array( 'wordpress-seo/wp-seo.php', 'akismet/akismet.php', 'seo-by-rank-math/rank-math.php' ) ), 'sorted' );
 } );
 

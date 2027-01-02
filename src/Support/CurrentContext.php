@@ -5,14 +5,14 @@
  * Modules are built on plugins_loaded, before the main query exists, so
  * they cannot receive a Context directly.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Support;
+namespace Calmora\SEO\Support;
 
-use Featherweight\SEO\Container;
+use Calmora\SEO\Container;
 
 defined( 'ABSPATH' ) || exit;
 

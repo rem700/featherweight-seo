@@ -2,12 +2,12 @@
 /**
  * Rebuilds rewrite rules when another SEO plugin is switched on or off.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO;
+namespace Calmora\SEO;
 
 defined( 'ABSPATH' ) || exit;
 

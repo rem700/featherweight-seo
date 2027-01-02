@@ -8,9 +8,9 @@
 	const { __, sprintf } = wp.i18n;
 	const KEY = '_fwseo';
 	const MARKS = {
-		good: [ '✓', '#007017', __( 'Good', 'featherweight-seo' ) ],
-		warn: [ '!', '#8a5a00', __( 'Could be better', 'featherweight-seo' ) ],
-		bad: [ '✕', '#b32d2e', __( 'Needs work', 'featherweight-seo' ) ],
+		good: [ '✓', '#007017', __( 'Good', 'calmora-seo' ) ],
+		warn: [ '!', '#8a5a00', __( 'Could be better', 'calmora-seo' ) ],
+		bad: [ '✕', '#b32d2e', __( 'Needs work', 'calmora-seo' ) ],
 	};
 
 	function Preview( { title, url, description } ) {
@@ -78,8 +78,8 @@
 			'div',
 			{ style: { display: 'grid', gap: '16px' } },
 			el( TextControl, {
-				label: __( 'Focus keyword', 'featherweight-seo' ),
-				help: __( 'The search phrase this page should be found for. Used only for the page analysis; separate additional keywords with commas.', 'featherweight-seo' ),
+				label: __( 'Focus keyword', 'calmora-seo' ),
+				help: __( 'The search phrase this page should be found for. Used only for the page analysis; separate additional keywords with commas.', 'calmora-seo' ),
 				value: fields.focus_keyword || '',
 				onChange: ( value ) => editPost( { meta: { [ KEY ]: { ...fields, focus_keyword: value } } } ),
 				__next40pxDefaultSize: true,
@@ -91,7 +91,7 @@
 					'div',
 					null,
 					/* translators: 1: passed checks, 2: all checks. */
-					el( 'strong', null, sprintf( __( 'Checks passed: %1$d of %2$d', 'featherweight-seo' ), result.summary.good, result.summary.total ) ),
+					el( 'strong', null, sprintf( __( 'Checks passed: %1$d of %2$d', 'calmora-seo' ), result.summary.good, result.summary.total ) ),
 					el( 'ul', null, result.checks.map( ( check ) => el( Check, { key: check.id, ...check } ) ) )
 				)
 		);

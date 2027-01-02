@@ -3,16 +3,16 @@
  * Import SEO data from Yoast SEO, Rank Math, All in One SEO and SEOPress.
  * Admin and WP-CLI only; nothing runs on the front end.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Import;
+namespace Calmora\SEO\Modules\Import;
 
-use Featherweight\SEO\Admin\ImportPage;
-use Featherweight\SEO\Modules\Import\Sources\Registry;
-use Featherweight\SEO\Modules\Module;
+use Calmora\SEO\Admin\ImportPage;
+use Calmora\SEO\Modules\Import\Sources\Registry;
+use Calmora\SEO\Modules\Module;
 
 defined( 'ABSPATH' ) || exit;
 

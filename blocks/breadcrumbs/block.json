@@ -7,7 +7,7 @@
 	"icon": "admin-links",
 	"description": "Links from the home page to the current page, matching the BreadcrumbList structured data.",
 	"keywords": [ "breadcrumbs", "navigation", "seo" ],
-	"textdomain": "featherweight-seo",
+	"textdomain": "calmora-seo",
 	"supports": {
 		"html": false,
 		"multiple": false,

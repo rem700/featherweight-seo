@@ -1,9 +1,9 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\Modules\LinkReport\Rules;
+use Calmora\SEO\Modules\LinkReport\Rules;
 
 test( 'Links are collected as absolute addresses', function () {
 	$html = '<a href="/a/?x=1&amp;y=2#top">1</a><a class="b" href=\'../c/\'>2</a><a href="//cdn.com/f">3</a><a href="#x">4</a><a href="mailto:a@b.c">5</a><a href="tel:1">6</a><a href="https://e.com/a/?x=1&y=2">dup</a><a href="d">7</a><!-- wp:navigation-link {"label":"M","url":"https:\/\/e.com\/menu\/"} /-->';

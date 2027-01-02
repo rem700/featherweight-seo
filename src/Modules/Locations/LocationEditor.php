@@ -2,14 +2,14 @@
 /**
  * Edit screen of a location. No JavaScript.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Locations;
+namespace Calmora\SEO\Modules\Locations;
 
-use Featherweight\SEO\Modules\Schema\LocalBusiness;
+use Calmora\SEO\Modules\Schema\LocalBusiness;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -30,11 +30,11 @@ final class LocationEditor {
 	}
 
 	public function add_box(): void {
-		add_meta_box( 'fwseo-location', __( 'Address and opening hours', 'featherweight-seo' ), array( $this, 'render' ), LocationStore::POST_TYPE, 'normal', 'high' );
+		add_meta_box( 'fwseo-location', __( 'Address and opening hours', 'calmora-seo' ), array( $this, 'render' ), LocationStore::POST_TYPE, 'normal', 'high' );
 	}
 
 	public function title_placeholder( string $text, WP_Post $post ): string {
-		return LocationStore::POST_TYPE === $post->post_type ? __( 'Name of the location, e.g. "Rose Studio – City Centre"', 'featherweight-seo' ) : $text;
+		return LocationStore::POST_TYPE === $post->post_type ? __( 'Name of the location, e.g. "Rose Studio – City Centre"', 'calmora-seo' ) : $text;
 	}
 
 	/**
@@ -44,8 +44,8 @@ final class LocationEditor {
 	public function columns( array $columns ): array {
 		unset( $columns['date'] );
 		return $columns + array(
-			'fwseo_address' => __( 'Address', 'featherweight-seo' ),
-			'fwseo_use'     => __( 'Shortcode', 'featherweight-seo' ),
+			'fwseo_address' => __( 'Address', 'calmora-seo' ),
+			'fwseo_use'     => __( 'Shortcode', 'calmora-seo' ),
 		);
 	}
 
@@ -60,19 +60,19 @@ final class LocationEditor {
 	public function render( WP_Post $post ): void {
 		$data   = $this->store->get( (int) $post->ID );
 		$fields = array(
-			'street'      => __( 'Street address', 'featherweight-seo' ),
-			'postal'      => __( 'Postal code', 'featherweight-seo' ),
-			'city'        => __( 'City', 'featherweight-seo' ),
-			'region'      => __( 'Region or state', 'featherweight-seo' ),
-			'country'     => __( 'Country code (e.g. UA, US, DE)', 'featherweight-seo' ),
-			'phone'       => __( 'Phone', 'featherweight-seo' ),
-			'email'       => __( 'Email', 'featherweight-seo' ),
-			'price_range' => __( 'Price range (e.g. $$)', 'featherweight-seo' ),
-			'lat'         => __( 'Latitude', 'featherweight-seo' ),
-			'lng'         => __( 'Longitude', 'featherweight-seo' ),
+			'street'      => __( 'Street address', 'calmora-seo' ),
+			'postal'      => __( 'Postal code', 'calmora-seo' ),
+			'city'        => __( 'City', 'calmora-seo' ),
+			'region'      => __( 'Region or state', 'calmora-seo' ),
+			'country'     => __( 'Country code (e.g. UA, US, DE)', 'calmora-seo' ),
+			'phone'       => __( 'Phone', 'calmora-seo' ),
+			'email'       => __( 'Email', 'calmora-seo' ),
+			'price_range' => __( 'Price range (e.g. $$)', 'calmora-seo' ),
+			'lat'         => __( 'Latitude', 'calmora-seo' ),
+			'lng'         => __( 'Longitude', 'calmora-seo' ),
 		);
 		wp_nonce_field( self::NONCE, self::NONCE );
-		echo '<table class="form-table" role="presentation"><tr><th scope="row"><label for="fwseo-location-subtype">' . esc_html__( 'Business type', 'featherweight-seo' ) . '</label></th><td><select id="fwseo-location-subtype" name="fwseo_location[subtype]">';
+		echo '<table class="form-table" role="presentation"><tr><th scope="row"><label for="fwseo-location-subtype">' . esc_html__( 'Business type', 'calmora-seo' ) . '</label></th><td><select id="fwseo-location-subtype" name="fwseo_location[subtype]">';
 		foreach ( LocalBusiness::SUBTYPES as $subtype ) {
 			echo '<option value="' . esc_attr( $subtype ) . '"' . selected( $data['subtype'], $subtype, false ) . '>' . esc_html( $subtype ) . '</option>';
 		}
@@ -81,22 +81,22 @@ final class LocationEditor {
 			$id = 'fwseo-location-' . $key;
 			echo '<tr><th scope="row"><label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label></th><td><input type="text" class="regular-text" id="' . esc_attr( $id ) . '" name="fwseo_location[' . esc_attr( $key ) . ']" value="' . esc_attr( $data[ $key ] ) . '" />';
 			if ( 'lng' === $key ) {
-				echo '<p class="description">' . esc_html__( 'Needed for the map. In Google Maps, right-click the place to copy both numbers.', 'featherweight-seo' ) . '</p>';
+				echo '<p class="description">' . esc_html__( 'Needed for the map. In Google Maps, right-click the place to copy both numbers.', 'calmora-seo' ) . '</p>';
 			}
 			echo '</td></tr>';
 		}
-		echo '<tr><th scope="row"><label for="fwseo-location-hours">' . esc_html__( 'Opening hours', 'featherweight-seo' ) . '</label></th><td><textarea class="large-text code" rows="4" id="fwseo-location-hours" name="fwseo_location[hours]" placeholder="Mo-Fr 09:00-18:00&#10;Sa 10:00-16:00">' . esc_textarea( $data['hours'] ) . '</textarea><p class="description">' . esc_html__( 'One rule per line: days (Mo Tu We Th Fr Sa Su, ranges like Mo-Fr or lists like Mo,We) and hours. Days not listed are treated as closed.', 'featherweight-seo' ) . '</p></td></tr>';
-		echo '<tr><th scope="row"><label for="fwseo-location-page">' . esc_html__( 'Page about this location', 'featherweight-seo' ) . '</label></th><td>';
+		echo '<tr><th scope="row"><label for="fwseo-location-hours">' . esc_html__( 'Opening hours', 'calmora-seo' ) . '</label></th><td><textarea class="large-text code" rows="4" id="fwseo-location-hours" name="fwseo_location[hours]" placeholder="Mo-Fr 09:00-18:00&#10;Sa 10:00-16:00">' . esc_textarea( $data['hours'] ) . '</textarea><p class="description">' . esc_html__( 'One rule per line: days (Mo Tu We Th Fr Sa Su, ranges like Mo-Fr or lists like Mo,We) and hours. Days not listed are treated as closed.', 'calmora-seo' ) . '</p></td></tr>';
+		echo '<tr><th scope="row"><label for="fwseo-location-page">' . esc_html__( 'Page about this location', 'calmora-seo' ) . '</label></th><td>';
 		wp_dropdown_pages(
 			array(
 				'id'                => 'fwseo-location-page',
 				'name'              => 'fwseo_location_page',
 				'selected'          => absint( $this->store->page_id( (int) $post->ID ) ),
-				'show_option_none'  => esc_html__( '— None —', 'featherweight-seo' ),
+				'show_option_none'  => esc_html__( '— None —', 'calmora-seo' ),
 				'option_none_value' => '0',
 			)
 		);
-		echo '<p class="description">' . esc_html__( 'That page gets the structured data of this location. A page that shows locations with the block or shortcode gets it too.', 'featherweight-seo' ) . '</p></td></tr></table>';
+		echo '<p class="description">' . esc_html__( 'That page gets the structured data of this location. A page that shows locations with the block or shortcode gets it too.', 'calmora-seo' ) . '</p></td></tr></table>';
 	}
 
 	public function save( int $post_id ): void {

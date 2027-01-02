@@ -2,12 +2,12 @@
 /**
  * A plugin we can import SEO data from.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Import\Sources;
+namespace Calmora\SEO\Modules\Import\Sources;
 
 defined( 'ABSPATH' ) || exit;
 

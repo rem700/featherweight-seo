@@ -2,14 +2,14 @@
 /**
  * Plugin bootstrap: builds the container and starts the enabled modules.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO;
+namespace Calmora\SEO;
 
-use Featherweight\SEO\Modules\Module;
+use Calmora\SEO\Modules\Module;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -64,7 +64,7 @@ final class Plugin {
 		}
 
 		/**
-		 * Fires after Featherweight SEO has loaded its enabled modules.
+		 * Fires after Calmora SEO has loaded its enabled modules.
 		 *
 		 * @param array<string,Module> $modules Active modules keyed by id.
 		 */

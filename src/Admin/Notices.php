@@ -2,14 +2,14 @@
 /**
  * Warns when another SEO plugin is active, since both would print the same tags.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Admin;
+namespace Calmora\SEO\Admin;
 
-use Featherweight\SEO\Options;
+use Calmora\SEO\Options;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -50,7 +50,7 @@ final class Notices {
 			$import = sprintf(
 				' <a href="%s">%s</a>',
 				esc_url( admin_url( 'tools.php?page=fwseo-import' ) ),
-				esc_html__( 'Import its data first, then deactivate it.', 'featherweight-seo' )
+				esc_html__( 'Import its data first, then deactivate it.', 'calmora-seo' )
 			);
 		}
 		printf(
@@ -58,7 +58,7 @@ final class Notices {
 			esc_html(
 				sprintf(
 					/* translators: %s: plugin names. */
-					__( 'Featherweight SEO is running alongside %s. Both print titles, meta tags and schema, so search engines may see duplicates. Keep only one SEO plugin active.', 'featherweight-seo' ),
+					__( 'Calmora SEO is running alongside %s. Both print titles, meta tags and schema, so search engines may see duplicates. Keep only one SEO plugin active.', 'calmora-seo' ),
 					implode( ', ', $found )
 				)
 			),

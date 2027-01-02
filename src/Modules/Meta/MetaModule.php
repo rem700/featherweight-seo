@@ -2,18 +2,18 @@
 /**
  * Titles, meta description, canonical, robots, Open Graph and Twitter cards.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Meta;
+namespace Calmora\SEO\Modules\Meta;
 
-use Featherweight\SEO\Modules\Module;
-use Featherweight\SEO\Options;
-use Featherweight\SEO\Support\Context;
-use Featherweight\SEO\Support\CurrentContext;
-use Featherweight\SEO\Support\PageType;
+use Calmora\SEO\Modules\Module;
+use Calmora\SEO\Options;
+use Calmora\SEO\Support\Context;
+use Calmora\SEO\Support\CurrentContext;
+use Calmora\SEO\Support\PageType;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -149,6 +149,6 @@ final class MetaModule implements Module {
 		if ( ! $lines ) {
 			return '';
 		}
-		return "<!-- Featherweight SEO -->\n" . implode( "\n", $lines ) . "\n<!-- /Featherweight SEO -->\n";
+		return "<!-- Calmora SEO -->\n" . implode( "\n", $lines ) . "\n<!-- /Calmora SEO -->\n";
 	}
 }

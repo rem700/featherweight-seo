@@ -1,10 +1,10 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\Modules\Images\AltText;
-use Featherweight\SEO\Modules\Images\ImageSitemap;
+use Calmora\SEO\Modules\Images\AltText;
+use Calmora\SEO\Modules\Images\ImageSitemap;
 
 test( 'Readable names from files, nothing from camera names', function () {
 	T::eq( 'red garden roses', AltText::readable( '/uploads/2026/red-garden_roses-1024x768.jpg' ) );

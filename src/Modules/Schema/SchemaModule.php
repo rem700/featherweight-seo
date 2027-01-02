@@ -2,19 +2,19 @@
 /**
  * Prints one JSON-LD graph per page in wp_head.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Schema;
+namespace Calmora\SEO\Modules\Schema;
 
-use Featherweight\SEO\Support\Text;
-use Featherweight\SEO\Modules\Module;
-use Featherweight\SEO\Options;
-use Featherweight\SEO\Support\Context;
-use Featherweight\SEO\Support\CurrentContext;
-use Featherweight\SEO\Support\PageType;
+use Calmora\SEO\Support\Text;
+use Calmora\SEO\Modules\Module;
+use Calmora\SEO\Options;
+use Calmora\SEO\Support\Context;
+use Calmora\SEO\Support\CurrentContext;
+use Calmora\SEO\Support\PageType;
 
 defined( 'ABSPATH' ) || exit;
 

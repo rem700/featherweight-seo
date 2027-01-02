@@ -4,14 +4,14 @@
  *
  * Works on plain values, no database access, so it is fast and unit-tested.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Analysis;
+namespace Calmora\SEO\Modules\Analysis;
 
-use Featherweight\SEO\Support\Text;
+use Calmora\SEO\Support\Text;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -48,11 +48,11 @@ final class Analyzer {
 					'keyword_extra_' . ( $i + 1 ),
 					$found ? self::GOOD : self::WARN,
 					/* translators: %s: keyword. */
-					sprintf( $found ? __( 'The text mentions the additional keyword "%s".', 'featherweight-seo' ) : __( 'The text does not mention the additional keyword "%s".', 'featherweight-seo' ), $extra )
+					sprintf( $found ? __( 'The text mentions the additional keyword "%s".', 'calmora-seo' ) : __( 'The text does not mention the additional keyword "%s".', 'calmora-seo' ), $extra )
 				);
 			}
 		} else {
-			$checks[] = self::row( 'keyword', self::WARN, __( 'Set a focus keyword to check how well the page covers it.', 'featherweight-seo' ) );
+			$checks[] = self::row( 'keyword', self::WARN, __( 'Set a focus keyword to check how well the page covers it.', 'calmora-seo' ) );
 		}
 
 		return array_merge(
@@ -83,44 +83,44 @@ final class Analyzer {
 	private static function keyword_checks( string $keyword, array $page, string $html, array $words ): array {
 		$checks   = array();
 		$in_title = Keyphrase::in_text( $keyword, $page['title'] );
-		$checks[] = self::row( 'keyword_title', $in_title ? self::GOOD : self::BAD, $in_title ? __( 'The focus keyword is in the SEO title.', 'featherweight-seo' ) : __( 'Add the focus keyword to the SEO title.', 'featherweight-seo' ) );
+		$checks[] = self::row( 'keyword_title', $in_title ? self::GOOD : self::BAD, $in_title ? __( 'The focus keyword is in the SEO title.', 'calmora-seo' ) : __( 'Add the focus keyword to the SEO title.', 'calmora-seo' ) );
 
 		$in_desc  = Keyphrase::in_text( $keyword, $page['description'] );
-		$checks[] = self::row( 'keyword_description', $in_desc ? self::GOOD : self::WARN, $in_desc ? __( 'The focus keyword is in the meta description.', 'featherweight-seo' ) : __( 'Add the focus keyword to the meta description.', 'featherweight-seo' ) );
+		$checks[] = self::row( 'keyword_description', $in_desc ? self::GOOD : self::WARN, $in_desc ? __( 'The focus keyword is in the meta description.', 'calmora-seo' ) : __( 'Add the focus keyword to the meta description.', 'calmora-seo' ) );
 
 		$in_slug = self::in_slug( $keyword, $page['slug'] );
 		if ( null !== $in_slug ) {
-			$checks[] = self::row( 'keyword_slug', $in_slug ? self::GOOD : self::WARN, $in_slug ? __( 'The focus keyword is in the page address.', 'featherweight-seo' ) : __( 'The focus keyword is not in the page address. Worth changing only for a page that is not published yet.', 'featherweight-seo' ) );
+			$checks[] = self::row( 'keyword_slug', $in_slug ? self::GOOD : self::WARN, $in_slug ? __( 'The focus keyword is in the page address.', 'calmora-seo' ) : __( 'The focus keyword is not in the page address. Worth changing only for a page that is not published yet.', 'calmora-seo' ) );
 		}
 
 		if ( ! $words ) {
 			return $checks;
 		}
 		$in_intro = Keyphrase::in_text( $keyword, implode( ' ', array_slice( $words, 0, 100 ) ) );
-		$checks[] = self::row( 'keyword_intro', $in_intro ? self::GOOD : self::WARN, $in_intro ? __( 'The focus keyword appears early in the text.', 'featherweight-seo' ) : __( 'Mention the focus keyword in the first 100 words.', 'featherweight-seo' ) );
+		$checks[] = self::row( 'keyword_intro', $in_intro ? self::GOOD : self::WARN, $in_intro ? __( 'The focus keyword appears early in the text.', 'calmora-seo' ) : __( 'Mention the focus keyword in the first 100 words.', 'calmora-seo' ) );
 
 		$subheadings = self::headings( $html, '2-6' );
 		if ( $subheadings ) {
 			$hit      = self::any_contains( $keyword, $subheadings );
-			$checks[] = self::row( 'keyword_heading', $hit ? self::GOOD : self::WARN, $hit ? __( 'A subheading contains the focus keyword.', 'featherweight-seo' ) : __( 'Use the focus keyword in at least one subheading.', 'featherweight-seo' ) );
+			$checks[] = self::row( 'keyword_heading', $hit ? self::GOOD : self::WARN, $hit ? __( 'A subheading contains the focus keyword.', 'calmora-seo' ) : __( 'Use the focus keyword in at least one subheading.', 'calmora-seo' ) );
 		}
 
 		$alts = array_filter( array_map( static fn( array $img ): string => $img['alt'], self::images( $html ) ), static fn( string $alt ): bool => '' !== $alt );
 		if ( $alts ) {
 			$hit      = self::any_contains( $keyword, $alts );
-			$checks[] = self::row( 'keyword_alt', $hit ? self::GOOD : self::WARN, $hit ? __( 'An image alt text contains the focus keyword.', 'featherweight-seo' ) : __( 'No image alt text contains the focus keyword. Add it where it describes the picture.', 'featherweight-seo' ) );
+			$checks[] = self::row( 'keyword_alt', $hit ? self::GOOD : self::WARN, $hit ? __( 'An image alt text contains the focus keyword.', 'calmora-seo' ) : __( 'No image alt text contains the focus keyword. Add it where it describes the picture.', 'calmora-seo' ) );
 		}
 
 		$count   = Keyphrase::count( $keyword, $words );
 		$density = 100 * $count * count( Keyphrase::words( $keyword ) ) / count( $words );
 		if ( 0 === $count ) {
-			$checks[] = self::row( 'keyword_density', self::BAD, __( 'The exact focus keyword does not appear in the text.', 'featherweight-seo' ) );
+			$checks[] = self::row( 'keyword_density', self::BAD, __( 'The exact focus keyword does not appear in the text.', 'calmora-seo' ) );
 		} elseif ( $density > self::DENSITY_MAX && $count > 3 ) {
 			/* translators: 1: number of times, 2: percentage. */
-			$checks[] = self::row( 'keyword_density', self::BAD, sprintf( __( 'The focus keyword appears %1$d times (%2$s%% of the text). That reads as keyword stuffing.', 'featherweight-seo' ), $count, number_format( $density, 1 ) ) );
+			$checks[] = self::row( 'keyword_density', self::BAD, sprintf( __( 'The focus keyword appears %1$d times (%2$s%% of the text). That reads as keyword stuffing.', 'calmora-seo' ), $count, number_format( $density, 1 ) ) );
 		} else {
 			/* translators: 1: number of times, 2: percentage. */
-			$checks[] = self::row( 'keyword_density', self::GOOD, sprintf( __( 'The focus keyword appears in the text: %1$d (%2$s%%).', 'featherweight-seo' ), $count, number_format( $density, 1 ) ) );
+			$checks[] = self::row( 'keyword_density', self::GOOD, sprintf( __( 'The focus keyword appears in the text: %1$d (%2$s%%).', 'calmora-seo' ), $count, number_format( $density, 1 ) ) );
 		}
 		return $checks;
 	}
@@ -132,30 +132,30 @@ final class Analyzer {
 		$checks = array();
 		$len    = mb_strlen( $title );
 		if ( 0 === $len ) {
-			$checks[] = self::row( 'title_length', self::BAD, __( 'The page has no title.', 'featherweight-seo' ) );
+			$checks[] = self::row( 'title_length', self::BAD, __( 'The page has no title.', 'calmora-seo' ) );
 		} elseif ( $len > self::TITLE_MAX ) {
 			/* translators: 1: length, 2: maximum. */
-			$checks[] = self::row( 'title_length', self::WARN, sprintf( __( 'The SEO title has %1$d characters and may be cut in search results. Aim for %2$d or fewer.', 'featherweight-seo' ), $len, self::TITLE_MAX ) );
+			$checks[] = self::row( 'title_length', self::WARN, sprintf( __( 'The SEO title has %1$d characters and may be cut in search results. Aim for %2$d or fewer.', 'calmora-seo' ), $len, self::TITLE_MAX ) );
 		} elseif ( $len < self::TITLE_MIN ) {
 			/* translators: %d: length. */
-			$checks[] = self::row( 'title_length', self::WARN, sprintf( __( 'The SEO title is short (%d characters). There is room to say more.', 'featherweight-seo' ), $len ) );
+			$checks[] = self::row( 'title_length', self::WARN, sprintf( __( 'The SEO title is short (%d characters). There is room to say more.', 'calmora-seo' ), $len ) );
 		} else {
 			/* translators: %d: length. */
-			$checks[] = self::row( 'title_length', self::GOOD, sprintf( __( 'The SEO title length is good (%d characters).', 'featherweight-seo' ), $len ) );
+			$checks[] = self::row( 'title_length', self::GOOD, sprintf( __( 'The SEO title length is good (%d characters).', 'calmora-seo' ), $len ) );
 		}
 
 		$len = mb_strlen( $description );
 		if ( 0 === $len ) {
-			$checks[] = self::row( 'description_length', self::BAD, __( 'The page has no meta description.', 'featherweight-seo' ) );
+			$checks[] = self::row( 'description_length', self::BAD, __( 'The page has no meta description.', 'calmora-seo' ) );
 		} elseif ( $len > self::DESCRIPTION_MAX ) {
 			/* translators: 1: length, 2: maximum. */
-			$checks[] = self::row( 'description_length', self::WARN, sprintf( __( 'The meta description has %1$d characters and may be cut. Aim for %2$d or fewer.', 'featherweight-seo' ), $len, self::DESCRIPTION_MAX ) );
+			$checks[] = self::row( 'description_length', self::WARN, sprintf( __( 'The meta description has %1$d characters and may be cut. Aim for %2$d or fewer.', 'calmora-seo' ), $len, self::DESCRIPTION_MAX ) );
 		} elseif ( $len < self::DESCRIPTION_MIN ) {
 			/* translators: %d: length. */
-			$checks[] = self::row( 'description_length', self::WARN, sprintf( __( 'The meta description is short (%d characters). There is room to say more.', 'featherweight-seo' ), $len ) );
+			$checks[] = self::row( 'description_length', self::WARN, sprintf( __( 'The meta description is short (%d characters). There is room to say more.', 'calmora-seo' ), $len ) );
 		} else {
 			/* translators: %d: length. */
-			$checks[] = self::row( 'description_length', self::GOOD, sprintf( __( 'The meta description length is good (%d characters).', 'featherweight-seo' ), $len ) );
+			$checks[] = self::row( 'description_length', self::GOOD, sprintf( __( 'The meta description length is good (%d characters).', 'calmora-seo' ), $len ) );
 		}
 		return $checks;
 	}
@@ -167,28 +167,28 @@ final class Analyzer {
 		$checks = array();
 		if ( $words >= self::WORDS_MIN ) {
 			/* translators: %d: number of words. */
-			$checks[] = self::row( 'text_length', self::GOOD, sprintf( __( 'The text has %d words.', 'featherweight-seo' ), $words ) );
+			$checks[] = self::row( 'text_length', self::GOOD, sprintf( __( 'The text has %d words.', 'calmora-seo' ), $words ) );
 		} else {
 			/* translators: 1: number of words, 2: recommended minimum. */
-			$checks[] = self::row( 'text_length', $words < self::WORDS_SHORT ? self::BAD : self::WARN, sprintf( __( 'The text has %1$d words. %2$d or more usually covers a topic better; short pages such as contacts are fine as they are.', 'featherweight-seo' ), $words, self::WORDS_MIN ) );
+			$checks[] = self::row( 'text_length', $words < self::WORDS_SHORT ? self::BAD : self::WARN, sprintf( __( 'The text has %1$d words. %2$d or more usually covers a topic better; short pages such as contacts are fine as they are.', 'calmora-seo' ), $words, self::WORDS_MIN ) );
 		}
 
 		if ( self::headings( $html, '1' ) ) {
-			$checks[] = self::row( 'h1', self::WARN, __( 'The text contains an H1 heading. Themes already print the page title as H1, so use H2 and lower inside the text.', 'featherweight-seo' ) );
+			$checks[] = self::row( 'h1', self::WARN, __( 'The text contains an H1 heading. Themes already print the page title as H1, so use H2 and lower inside the text.', 'calmora-seo' ) );
 		}
 
 		$longest = self::longest_section( $html );
 		if ( $longest > self::WORDS_MIN ) {
 			/* translators: %d: number of words. */
-			$checks[] = self::row( 'subheadings', self::WARN, sprintf( __( 'A part of %d words has no subheading. Split it up with H2 or H3 headings.', 'featherweight-seo' ), $longest ) );
+			$checks[] = self::row( 'subheadings', self::WARN, sprintf( __( 'A part of %d words has no subheading. Split it up with H2 or H3 headings.', 'calmora-seo' ), $longest ) );
 		} elseif ( $words >= self::WORDS_MIN ) {
-			$checks[] = self::row( 'subheadings', self::GOOD, __( 'Subheadings split the text well.', 'featherweight-seo' ) );
+			$checks[] = self::row( 'subheadings', self::GOOD, __( 'Subheadings split the text well.', 'calmora-seo' ) );
 		}
 
 		$jump = self::skipped_level( $html );
 		if ( '' !== $jump ) {
 			/* translators: %s: heading levels, e.g. "H2 → H4". */
-			$checks[] = self::row( 'heading_order', self::WARN, sprintf( __( 'Heading levels skip a step: %s.', 'featherweight-seo' ), $jump ) );
+			$checks[] = self::row( 'heading_order', self::WARN, sprintf( __( 'Heading levels skip a step: %s.', 'calmora-seo' ), $jump ) );
 		}
 		return $checks;
 	}
@@ -199,14 +199,14 @@ final class Analyzer {
 	private static function image_checks( string $html ): array {
 		$images = self::images( $html );
 		if ( ! $images ) {
-			return array( self::row( 'images', self::WARN, __( 'The text has no images.', 'featherweight-seo' ) ) );
+			return array( self::row( 'images', self::WARN, __( 'The text has no images.', 'calmora-seo' ) ) );
 		}
 		$missing = count( array_filter( $images, static fn( array $img ): bool => '' === $img['alt'] && ! $img['decorative'] ) );
 		if ( $missing ) {
 			/* translators: 1: images without alt, 2: all images. */
-			return array( self::row( 'image_alt', self::BAD, sprintf( __( 'Images without alt text: %1$d of %2$d.', 'featherweight-seo' ), $missing, count( $images ) ) ) );
+			return array( self::row( 'image_alt', self::BAD, sprintf( __( 'Images without alt text: %1$d of %2$d.', 'calmora-seo' ), $missing, count( $images ) ) ) );
 		}
-		return array( self::row( 'image_alt', self::GOOD, __( 'All images have alt text.', 'featherweight-seo' ) ) );
+		return array( self::row( 'image_alt', self::GOOD, __( 'All images have alt text.', 'calmora-seo' ) ) );
 	}
 
 	/**
@@ -231,9 +231,9 @@ final class Analyzer {
 		}
 		return array(
 			/* translators: %d: number of links. */
-			self::row( 'links_internal', $internal ? self::GOOD : self::WARN, $internal ? sprintf( __( 'Links to other pages of this site: %d.', 'featherweight-seo' ), $internal ) : __( 'The text does not link to other pages of this site.', 'featherweight-seo' ) ),
+			self::row( 'links_internal', $internal ? self::GOOD : self::WARN, $internal ? sprintf( __( 'Links to other pages of this site: %d.', 'calmora-seo' ), $internal ) : __( 'The text does not link to other pages of this site.', 'calmora-seo' ) ),
 			/* translators: %d: number of links. */
-			self::row( 'links_external', $external ? self::GOOD : self::WARN, $external ? sprintf( __( 'Links to other sites: %d.', 'featherweight-seo' ), $external ) : __( 'The text does not link to other sites. A link to a source helps readers check facts.', 'featherweight-seo' ) ),
+			self::row( 'links_external', $external ? self::GOOD : self::WARN, $external ? sprintf( __( 'Links to other sites: %d.', 'calmora-seo' ), $external ) : __( 'The text does not link to other sites. A link to a source helps readers check facts.', 'calmora-seo' ) ),
 		);
 	}
 

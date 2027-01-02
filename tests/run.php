@@ -2,7 +2,7 @@
 /**
  * Runs every tests/*Test.php file. Usage: php tests/run.php
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 require __DIR__ . '/bootstrap.php';

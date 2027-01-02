@@ -7,7 +7,7 @@
 	"icon": "location-alt",
 	"description": "Addresses, opening hours and a map of your business locations.",
 	"keywords": [ "map", "address", "contact", "opening hours" ],
-	"textdomain": "featherweight-seo",
+	"textdomain": "calmora-seo",
 	"attributes": {
 		"location": { "type": "integer", "default": 0 },
 		"map": { "type": "boolean", "default": true }

@@ -4,12 +4,12 @@
  * Pure functions, unit-tested. Unknown variables are dropped later by
  * Support\Template, so a converted template never prints raw placeholders.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Import;
+namespace Calmora\SEO\Modules\Import;
 
 defined( 'ABSPATH' ) || exit;
 

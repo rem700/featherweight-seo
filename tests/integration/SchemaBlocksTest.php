@@ -1,6 +1,6 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 test( 'Schema blocks join the page graph, also from synced patterns', function () {

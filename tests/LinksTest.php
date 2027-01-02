@@ -1,9 +1,9 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\Modules\Links\Keywords;
+use Calmora\SEO\Modules\Links\Keywords;
 
 test( 'Keyword tokens drop short words, stopwords and case', function () {
 	T::eq( array( 'garden', 'tomatoes', 'garden' ), Keywords::tokens( 'The Garden: with tomatoes, and a GARDEN' ) );

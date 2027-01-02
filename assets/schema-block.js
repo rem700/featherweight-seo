@@ -13,66 +13,66 @@
 	var FORMATS = [ 'core/bold', 'core/italic', 'core/link' ];
 
 	var types = {
-		FAQ: { title: __( 'FAQ', 'featherweight-seo' ), icon: 'editor-help', description: __( 'Questions that open to show the answer.', 'featherweight-seo' ) },
-		HowTo: { title: __( 'How-to', 'featherweight-seo' ), icon: 'editor-ol', description: __( 'Step-by-step instructions.', 'featherweight-seo' ) },
-		Event: { title: __( 'Event', 'featherweight-seo' ), icon: 'calendar-alt', description: __( 'Date, place and tickets of an event.', 'featherweight-seo' ) },
-		Person: { title: __( 'Person', 'featherweight-seo' ), icon: 'admin-users', description: __( 'A person with a photo, job title and profiles.', 'featherweight-seo' ) },
-		Organization: { title: __( 'Organization', 'featherweight-seo' ), icon: 'building', description: __( 'A company or group with contact details.', 'featherweight-seo' ) },
-		Article: { title: __( 'Article type', 'featherweight-seo' ), icon: 'media-document', description: __( 'Marks this page as an article, news or technical article. Shows nothing on the page.', 'featherweight-seo' ) }
+		FAQ: { title: __( 'FAQ', 'calmora-seo' ), icon: 'editor-help', description: __( 'Questions that open to show the answer.', 'calmora-seo' ) },
+		HowTo: { title: __( 'How-to', 'calmora-seo' ), icon: 'editor-ol', description: __( 'Step-by-step instructions.', 'calmora-seo' ) },
+		Event: { title: __( 'Event', 'calmora-seo' ), icon: 'calendar-alt', description: __( 'Date, place and tickets of an event.', 'calmora-seo' ) },
+		Person: { title: __( 'Person', 'calmora-seo' ), icon: 'admin-users', description: __( 'A person with a photo, job title and profiles.', 'calmora-seo' ) },
+		Organization: { title: __( 'Organization', 'calmora-seo' ), icon: 'building', description: __( 'A company or group with contact details.', 'calmora-seo' ) },
+		Article: { title: __( 'Article type', 'calmora-seo' ), icon: 'media-document', description: __( 'Marks this page as an article, news or technical article. Shows nothing on the page.', 'calmora-seo' ) }
 	};
 
 	// Field: [ key, label, input type, required ].
 	var forms = {
 		HowTo: [
-			[ 'name', __( 'What the instructions are for', 'featherweight-seo' ), 'text', true ],
-			[ 'description', __( 'Introduction', 'featherweight-seo' ), 'textarea' ],
-			[ 'minutes', __( 'Total time in minutes', 'featherweight-seo' ), 'number' ]
+			[ 'name', __( 'What the instructions are for', 'calmora-seo' ), 'text', true ],
+			[ 'description', __( 'Introduction', 'calmora-seo' ), 'textarea' ],
+			[ 'minutes', __( 'Total time in minutes', 'calmora-seo' ), 'number' ]
 		],
 		Event: [
-			[ 'name', __( 'Event name', 'featherweight-seo' ), 'text', true ],
-			[ 'startDate', __( 'Starts', 'featherweight-seo' ), 'datetime-local', true ],
-			[ 'endDate', __( 'Ends', 'featherweight-seo' ), 'datetime-local' ],
-			[ 'location', __( 'Venue name', 'featherweight-seo' ), 'text' ],
-			[ 'address', __( 'Venue address', 'featherweight-seo' ), 'text' ],
-			[ 'onlineUrl', __( 'Link to the online event', 'featherweight-seo' ), 'url' ],
-			[ 'description', __( 'Description', 'featherweight-seo' ), 'textarea' ],
-			[ 'image', __( 'Image', 'featherweight-seo' ), 'image' ],
-			[ 'organizer', __( 'Organizer', 'featherweight-seo' ), 'text' ],
-			[ 'price', __( 'Ticket price (0 if free)', 'featherweight-seo' ), 'text' ],
-			[ 'currency', __( 'Currency code (e.g. EUR)', 'featherweight-seo' ), 'text' ],
-			[ 'url', __( 'Link to tickets', 'featherweight-seo' ), 'url' ],
-			[ 'status', __( 'Status', 'featherweight-seo' ), 'select', false, [
-				{ value: 'EventScheduled', label: __( 'As planned', 'featherweight-seo' ) },
-				{ value: 'EventRescheduled', label: __( 'Moved to a new date', 'featherweight-seo' ) },
-				{ value: 'EventPostponed', label: __( 'Postponed', 'featherweight-seo' ) },
-				{ value: 'EventMovedOnline', label: __( 'Moved online', 'featherweight-seo' ) },
-				{ value: 'EventCancelled', label: __( 'Cancelled', 'featherweight-seo' ) }
+			[ 'name', __( 'Event name', 'calmora-seo' ), 'text', true ],
+			[ 'startDate', __( 'Starts', 'calmora-seo' ), 'datetime-local', true ],
+			[ 'endDate', __( 'Ends', 'calmora-seo' ), 'datetime-local' ],
+			[ 'location', __( 'Venue name', 'calmora-seo' ), 'text' ],
+			[ 'address', __( 'Venue address', 'calmora-seo' ), 'text' ],
+			[ 'onlineUrl', __( 'Link to the online event', 'calmora-seo' ), 'url' ],
+			[ 'description', __( 'Description', 'calmora-seo' ), 'textarea' ],
+			[ 'image', __( 'Image', 'calmora-seo' ), 'image' ],
+			[ 'organizer', __( 'Organizer', 'calmora-seo' ), 'text' ],
+			[ 'price', __( 'Ticket price (0 if free)', 'calmora-seo' ), 'text' ],
+			[ 'currency', __( 'Currency code (e.g. EUR)', 'calmora-seo' ), 'text' ],
+			[ 'url', __( 'Link to tickets', 'calmora-seo' ), 'url' ],
+			[ 'status', __( 'Status', 'calmora-seo' ), 'select', false, [
+				{ value: 'EventScheduled', label: __( 'As planned', 'calmora-seo' ) },
+				{ value: 'EventRescheduled', label: __( 'Moved to a new date', 'calmora-seo' ) },
+				{ value: 'EventPostponed', label: __( 'Postponed', 'calmora-seo' ) },
+				{ value: 'EventMovedOnline', label: __( 'Moved online', 'calmora-seo' ) },
+				{ value: 'EventCancelled', label: __( 'Cancelled', 'calmora-seo' ) }
 			] ]
 		],
 		Person: [
-			[ 'name', __( 'Name', 'featherweight-seo' ), 'text', true ],
-			[ 'jobTitle', __( 'Job title', 'featherweight-seo' ), 'text' ],
-			[ 'description', __( 'About', 'featherweight-seo' ), 'textarea' ],
-			[ 'image', __( 'Photo', 'featherweight-seo' ), 'image' ],
-			[ 'url', __( 'Website', 'featherweight-seo' ), 'url' ],
-			[ 'sameAs', __( 'Profiles on other sites, one link per line', 'featherweight-seo' ), 'textarea' ]
+			[ 'name', __( 'Name', 'calmora-seo' ), 'text', true ],
+			[ 'jobTitle', __( 'Job title', 'calmora-seo' ), 'text' ],
+			[ 'description', __( 'About', 'calmora-seo' ), 'textarea' ],
+			[ 'image', __( 'Photo', 'calmora-seo' ), 'image' ],
+			[ 'url', __( 'Website', 'calmora-seo' ), 'url' ],
+			[ 'sameAs', __( 'Profiles on other sites, one link per line', 'calmora-seo' ), 'textarea' ]
 		],
 		Organization: [
-			[ 'name', __( 'Name', 'featherweight-seo' ), 'text', true ],
-			[ 'description', __( 'About', 'featherweight-seo' ), 'textarea' ],
-			[ 'image', __( 'Logo', 'featherweight-seo' ), 'image' ],
-			[ 'address', __( 'Address', 'featherweight-seo' ), 'text' ],
-			[ 'phone', __( 'Phone', 'featherweight-seo' ), 'tel' ],
-			[ 'email', __( 'Email', 'featherweight-seo' ), 'email' ],
-			[ 'url', __( 'Website', 'featherweight-seo' ), 'url' ],
-			[ 'sameAs', __( 'Profiles on other sites, one link per line', 'featherweight-seo' ), 'textarea' ]
+			[ 'name', __( 'Name', 'calmora-seo' ), 'text', true ],
+			[ 'description', __( 'About', 'calmora-seo' ), 'textarea' ],
+			[ 'image', __( 'Logo', 'calmora-seo' ), 'image' ],
+			[ 'address', __( 'Address', 'calmora-seo' ), 'text' ],
+			[ 'phone', __( 'Phone', 'calmora-seo' ), 'tel' ],
+			[ 'email', __( 'Email', 'calmora-seo' ), 'email' ],
+			[ 'url', __( 'Website', 'calmora-seo' ), 'url' ],
+			[ 'sameAs', __( 'Profiles on other sites, one link per line', 'calmora-seo' ), 'textarea' ]
 		],
 		Article: [
-			[ 'articleType', __( 'Article type', 'featherweight-seo' ), 'select', false, [
-				{ value: 'Article', label: __( 'Article', 'featherweight-seo' ) },
-				{ value: 'BlogPosting', label: __( 'Blog post', 'featherweight-seo' ) },
-				{ value: 'NewsArticle', label: __( 'News article', 'featherweight-seo' ) },
-				{ value: 'TechArticle', label: __( 'Technical article', 'featherweight-seo' ) }
+			[ 'articleType', __( 'Article type', 'calmora-seo' ), 'select', false, [
+				{ value: 'Article', label: __( 'Article', 'calmora-seo' ) },
+				{ value: 'BlogPosting', label: __( 'Blog post', 'calmora-seo' ) },
+				{ value: 'NewsArticle', label: __( 'News article', 'calmora-seo' ) },
+				{ value: 'TechArticle', label: __( 'Technical article', 'calmora-seo' ) }
 			] ]
 		]
 	};
@@ -121,7 +121,7 @@
 						set( key, media.url );
 					},
 					render: function ( arg ) {
-						return el( c.Button, { variant: 'secondary', onClick: arg.open, style: { marginTop: '8px' } }, __( 'Choose from the Media Library', 'featherweight-seo' ) );
+						return el( c.Button, { variant: 'secondary', onClick: arg.open, style: { marginTop: '8px' } }, __( 'Choose from the Media Library', 'calmora-seo' ) );
 					}
 				} ) )
 			);
@@ -148,20 +148,20 @@
 		return el( 'div', { style: { display: 'grid', gap: '12px' } },
 			items.map( function ( item, i ) {
 				return el( 'div', { key: i, style: { borderLeft: '3px solid #c3c4c7', paddingLeft: '12px' } },
-					el( be.RichText, { tagName: 'div', style: { fontWeight: 600 }, value: item.title || '', allowedFormats: [], placeholder: isFaq ? __( 'Question', 'featherweight-seo' ) : __( 'Step name', 'featherweight-seo' ), onChange: function ( v ) {
+					el( be.RichText, { tagName: 'div', style: { fontWeight: 600 }, value: item.title || '', allowedFormats: [], placeholder: isFaq ? __( 'Question', 'calmora-seo' ) : __( 'Step name', 'calmora-seo' ), onChange: function ( v ) {
 						change( i, 'title', v );
 					} } ),
-					el( be.RichText, { tagName: 'div', value: item.text || '', allowedFormats: FORMATS, placeholder: isFaq ? __( 'Answer', 'featherweight-seo' ) : __( 'What to do in this step', 'featherweight-seo' ), onChange: function ( v ) {
+					el( be.RichText, { tagName: 'div', value: item.text || '', allowedFormats: FORMATS, placeholder: isFaq ? __( 'Answer', 'calmora-seo' ) : __( 'What to do in this step', 'calmora-seo' ), onChange: function ( v ) {
 						change( i, 'text', v );
 					} } ),
 					el( 'div', null,
-						el( c.Button, { icon: 'arrow-up-alt2', size: 'small', label: __( 'Move up', 'featherweight-seo' ), disabled: 0 === i, onClick: function () {
+						el( c.Button, { icon: 'arrow-up-alt2', size: 'small', label: __( 'Move up', 'calmora-seo' ), disabled: 0 === i, onClick: function () {
 							move( i, -1 );
 						} } ),
-						el( c.Button, { icon: 'arrow-down-alt2', size: 'small', label: __( 'Move down', 'featherweight-seo' ), disabled: i === items.length - 1, onClick: function () {
+						el( c.Button, { icon: 'arrow-down-alt2', size: 'small', label: __( 'Move down', 'calmora-seo' ), disabled: i === items.length - 1, onClick: function () {
 							move( i, 1 );
 						} } ),
-						el( c.Button, { icon: 'trash', size: 'small', label: __( 'Remove', 'featherweight-seo' ), onClick: function () {
+						el( c.Button, { icon: 'trash', size: 'small', label: __( 'Remove', 'calmora-seo' ), onClick: function () {
 							setItems( items.filter( function ( x, n ) {
 								return n !== i;
 							} ) );
@@ -171,7 +171,7 @@
 			} ),
 			el( 'div', null, el( c.Button, { variant: 'secondary', onClick: function () {
 				setItems( items.concat( [ { title: '', text: '' } ] ) );
-			} }, isFaq ? __( 'Add question', 'featherweight-seo' ) : __( 'Add step', 'featherweight-seo' ) ) )
+			} }, isFaq ? __( 'Add question', 'calmora-seo' ) : __( 'Add step', 'calmora-seo' ) ) )
 		);
 	}
 
@@ -200,7 +200,7 @@
 				props.setAttributes( { items: next } );
 			} ) : null,
 			'Event' === a.type && ! ( a.fields.name && a.fields.startDate && ( a.fields.location || a.fields.address || a.fields.onlineUrl ) ) ?
-				el( 'p', { style: { fontSize: '13px' } }, __( 'Structured data is added once the name, start date and a venue or online link are filled in.', 'featherweight-seo' ) ) : null
+				el( 'p', { style: { fontSize: '13px' } }, __( 'Structured data is added once the name, start date and a venue or online link are filled in.', 'calmora-seo' ) ) : null
 		);
 	}
 

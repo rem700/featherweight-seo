@@ -3,12 +3,12 @@
  * The site owner's own API access. Secrets are kept in one option that is not
  * autoloaded, or in wp-config.php constants, and are never printed again.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\SearchStats;
+namespace Calmora\SEO\Modules\SearchStats;
 
 defined( 'ABSPATH' ) || exit;
 

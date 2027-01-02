@@ -1,11 +1,11 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\Modules\Import\Runner;
-use Featherweight\SEO\Modules\Import\Sources\Registry;
-use Featherweight\SEO\PostMeta;
+use Calmora\SEO\Modules\Import\Runner;
+use Calmora\SEO\Modules\Import\Sources\Registry;
+use Calmora\SEO\PostMeta;
 
 test( 'Import from Yoast, SEOPress and AIOSEO with focus keywords', function () {
 	global $wpdb;

@@ -7,17 +7,17 @@
  * plugin is removed. The block attributes are read only when the page
  * contains the block.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\SchemaBlocks;
+namespace Calmora\SEO\Modules\SchemaBlocks;
 
-use Featherweight\SEO\Modules\Module;
-use Featherweight\SEO\Support\Context;
-use Featherweight\SEO\Support\PageType;
-use Featherweight\SEO\Support\Text;
+use Calmora\SEO\Modules\Module;
+use Calmora\SEO\Support\Context;
+use Calmora\SEO\Support\PageType;
+use Calmora\SEO\Support\Text;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -36,7 +36,7 @@ final class SchemaBlocksModule implements Module {
 
 	public function register_block(): void {
 		wp_register_script( 'fwseo-schema-editor', plugins_url( '/', FWSEO_FILE ) . 'assets/schema-block.js', array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-date', 'wp-i18n' ), FWSEO_VERSION, true );
-		wp_set_script_translations( 'fwseo-schema-editor', 'featherweight-seo' );
+		wp_set_script_translations( 'fwseo-schema-editor', 'calmora-seo' );
 		register_block_type( FWSEO_DIR . 'blocks/schema' );
 	}
 

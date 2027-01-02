@@ -3,12 +3,12 @@
  * Rule-based keyword extraction and scoring for link suggestions.
  * No AI, no external services; pure functions, unit-tested.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Links;
+namespace Calmora\SEO\Modules\Links;
 
 defined( 'ABSPATH' ) || exit;
 

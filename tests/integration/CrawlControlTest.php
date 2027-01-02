@@ -1,10 +1,10 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\Modules\ServerFiles\Files;
-use Featherweight\SEO\Options;
+use Calmora\SEO\Modules\ServerFiles\Files;
+use Calmora\SEO\Options;
 
 /** Change settings for one callback. */
 function fwseo_with_options( array $values, callable $fn ): void {

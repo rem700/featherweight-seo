@@ -1,12 +1,12 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\Modules\LinkReport\LinkReportPage;
-use Featherweight\SEO\Modules\LinkReport\LinkStore;
-use Featherweight\SEO\Modules\LinkReport\Scanner;
-use Featherweight\SEO\PostMeta;
+use Calmora\SEO\Modules\LinkReport\LinkReportPage;
+use Calmora\SEO\Modules\LinkReport\LinkStore;
+use Calmora\SEO\Modules\LinkReport\Scanner;
+use Calmora\SEO\PostMeta;
 
 test( 'Link report finds broken links and orphaned pages', function () {
 	$store   = fwseo_service( LinkStore::class );

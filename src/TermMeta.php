@@ -2,14 +2,14 @@
 /**
  * Per-term SEO fields for categories, tags and custom taxonomies.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO;
+namespace Calmora\SEO;
 
-use Featherweight\SEO\Support\IdList;
+use Calmora\SEO\Support\IdList;
 
 defined( 'ABSPATH' ) || exit;
 

@@ -5,12 +5,12 @@
  * Two small tables with a unique index on the path, so every lookup is
  * one indexed query.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Redirects;
+namespace Calmora\SEO\Modules\Redirects;
 
 defined( 'ABSPATH' ) || exit;
 

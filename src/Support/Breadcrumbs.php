@@ -2,12 +2,12 @@
 /**
  * Builds the breadcrumb trail from the home page to the current page.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Support;
+namespace Calmora\SEO\Support;
 
 use WP_Post;
 use WP_Term;
@@ -20,7 +20,7 @@ final class Breadcrumbs {
 	 * @return array<int,array{name:string,url:string}>
 	 */
 	public static function trail( Context $ctx ): array {
-		$home = self::crumb( __( 'Home', 'featherweight-seo' ), home_url( '/' ) );
+		$home = self::crumb( __( 'Home', 'calmora-seo' ), home_url( '/' ) );
 		return array_merge(
 			array( $home ),
 			match ( $ctx->type ) {

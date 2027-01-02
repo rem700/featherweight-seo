@@ -1,10 +1,10 @@
 <?php
 /**
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
-use Featherweight\SEO\Modules\Analysis\Analyzer;
-use Featherweight\SEO\Modules\Analysis\Keyphrase;
+use Calmora\SEO\Modules\Analysis\Analyzer;
+use Calmora\SEO\Modules\Analysis\Keyphrase;
 
 function fwseo_statuses( array $page ): array {
 	$checks = Analyzer::check(

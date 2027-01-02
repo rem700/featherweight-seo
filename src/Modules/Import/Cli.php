@@ -2,14 +2,14 @@
 /**
  * WP-CLI: wp fwseo import <source> [--dry-run] [--overwrite] [--only=<parts>] [--batch=<n>]
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Import;
+namespace Calmora\SEO\Modules\Import;
 
-use Featherweight\SEO\Modules\Import\Sources\Registry;
+use Calmora\SEO\Modules\Import\Sources\Registry;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -30,7 +30,7 @@ final class Cli {
 	 * : Report what would change without writing anything.
 	 *
 	 * [--overwrite]
-	 * : Replace values already set in Featherweight SEO.
+	 * : Replace values already set in Calmora SEO.
 	 *
 	 * [--only=<parts>]
 	 * : Comma-separated: posts, terms, redirects, settings. Default: all.

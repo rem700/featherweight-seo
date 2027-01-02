@@ -1,4 +1,4 @@
-=== Featherweight SEO ===
+=== Calmora SEO ===
 Contributors: dmitryzar
 Tags: seo, sitemap, schema, redirects, llms.txt
 Requires at least: 6.2
@@ -8,11 +8,11 @@ Stable tag: 0.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Lightweight, modular SEO: meta tags, sitemaps, Schema.org, redirects and llms.txt. No front-end JavaScript, no upsells, completely free.
+Light, modular SEO: meta tags, sitemaps, Schema.org, page analysis, redirects and llms.txt. No front-end JavaScript, no upsells, completely free.
 
 == Description ==
 
-Featherweight SEO covers the SEO basics most sites need and stays out of the way. It adds no JavaScript or CSS to the front end, runs no extra database queries on normal page views and has no Pro version, plans or ads in the dashboard.
+Calmora SEO covers the SEO basics most sites need and stays out of the way. It loads no JavaScript or CSS files on the front end, runs no extra database queries on ordinary page views and has no Pro version, plans or ads in the dashboard.
 
 Every module can be switched off on the settings screen. A disabled module loads no code at all.
 
@@ -44,7 +44,7 @@ Every module can be switched off on the settings screen. A disabled module loads
 
 = Privacy =
 
-By default Featherweight SEO does not connect to any external service and does not send data anywhere. The features listed under "External services" do so only after you turn them on. The 404 log stores the address that was not found, the referring page and a hit count. It does not store IP addresses or user agents. Entries older than 30 days are deleted automatically.
+By default Calmora SEO does not connect to any external service and does not send data anywhere. The features listed under "External services" do so only after you turn them on. The 404 log stores the address that was not found, the referring page and a hit count. It does not store IP addresses or user agents. Entries older than 30 days are deleted automatically.
 
 = For developers =
 
@@ -64,8 +64,8 @@ Filters and actions: `fwseo_container`, `fwseo_modules`, `fwseo_loaded`, `fwseo_
 
 == Installation ==
 
-1. In your dashboard go to **Plugins > Add New**, search for "Featherweight SEO", then install and activate it. You can also upload the plugin folder to `/wp-content/plugins/` and activate it on the **Plugins** screen.
-2. Go to **Settings > Featherweight SEO** to choose modules, title templates and your organization details.
+1. In your dashboard go to **Plugins > Add New**, search for "Calmora SEO", then install and activate it. You can also upload the plugin folder to `/wp-content/plugins/` and activate it on the **Plugins** screen.
+2. Go to **Settings > Calmora SEO** to choose modules, title templates and your organization details.
 3. If you used another SEO plugin, go to **Tools > Import SEO data**, run a dry run, then import. Deactivate the old plugin afterwards.
 
 == Frequently Asked Questions ==
@@ -76,7 +76,7 @@ No. Every feature is in this plugin and it is free. There are no plans, license 
 
 = Can I switch from Yoast SEO, Rank Math, All in One SEO or SEOPress? =
 
-Yes. Go to **Tools > Import SEO data**. A dry run shows what will be imported before anything changes. Existing Featherweight SEO values are kept unless you choose to overwrite them. The other plugin can stay active while you import.
+Yes. Go to **Tools > Import SEO data**. A dry run shows what will be imported before anything changes. Existing Calmora SEO values are kept unless you choose to overwrite them. The other plugin can stay active while you import.
 
 = Where is my sitemap? =
 
@@ -84,7 +84,7 @@ At `/wp-sitemap.xml`, the address WordPress itself uses. Old addresses such as `
 
 = Does it add anything to my front end? =
 
-Only the tags in `<head>`: title, meta tags, Open Graph tags and one JSON-LD script. No JavaScript files, stylesheets or fonts are added.
+The tags in `<head>` (title, meta tags, Open Graph tags and one JSON-LD script) and missing alt texts of images. Breadcrumbs, schema blocks and locations appear only where you place them; the map of a location comes from OpenStreetMap. No JavaScript files, stylesheets or fonts are added.
 
 = Does it use AI to write titles or descriptions? =
 
@@ -96,19 +96,27 @@ Yes, with Polylang and WPML. Settings such as title templates can be translated 
 
 = How do I remove all data? =
 
-Delete the plugin from the **Plugins** screen. Its settings, per-post and per-term fields, redirects and 404 log are removed. On multisite this is done for every site in the network.
+Delete the plugin from the **Plugins** screen. Its settings, per-post and per-term fields, redirects, 404 log, link report, locations and saved account keys are removed. Changes you made to `.htaccess` or a physical `robots.txt` stay, because these files belong to your server. On multisite this is done for every site in the network.
 
 == Screenshots ==
 
 1. Settings: choose modules and set title templates.
-2. The SEO panel in the post editor with title, description, robots and social fields.
+2. The SEO panel in the post editor with title, description and robots fields.
 3. Redirects and the 404 log.
 4. Import from another SEO plugin with a dry run report.
+5. Page analysis with a focus keyword and a search result preview.
+6. Search performance: clicks, impressions and position per page from Google and Bing.
 
 == Changelog ==
 
 = 0.1.0 =
-* First public release: meta tags, XML sitemaps, Schema.org, redirects with a 404 log, llms.txt and AI crawler rules, import from Yoast SEO, Rank Math, All in One SEO and SEOPress, Polylang and WPML support, internal link suggestions.
+* First public release.
+* Meta tags, XML and image sitemaps, Schema.org, redirects with a 404 log, llms.txt and AI crawler rules.
+* Page analysis with a focus keyword and internal link suggestions in the editor.
+* Blocks and shortcodes for breadcrumbs and business locations, and a block for FAQ, how-to, event, person and organization markup.
+* robots.txt and .htaccess editor, noindex rules for whole sections, missing image alt texts.
+* Optional: IndexNow, a report of broken links and orphaned pages, search performance from Google Search Console and Bing Webmaster Tools.
+* Import from Yoast SEO, Rank Math, All in One SEO and SEOPress. Polylang and WPML support.
 
 == Upgrade Notice ==
 

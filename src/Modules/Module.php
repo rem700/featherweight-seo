@@ -2,12 +2,12 @@
 /**
  * Contract for a feature module.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules;
+namespace Calmora\SEO\Modules;
 
 defined( 'ABSPATH' ) || exit;
 

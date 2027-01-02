@@ -2,14 +2,14 @@
 /**
  * Base for plugins that keep per-post data in postmeta.
  *
- * @package Featherweight\SEO
+ * @package Calmora\SEO
  */
 
 declare(strict_types=1);
 
-namespace Featherweight\SEO\Modules\Import\Sources;
+namespace Calmora\SEO\Modules\Import\Sources;
 
-use Featherweight\SEO\Modules\Import\Variables;
+use Calmora\SEO\Modules\Import\Variables;
 
 defined( 'ABSPATH' ) || exit;
 
