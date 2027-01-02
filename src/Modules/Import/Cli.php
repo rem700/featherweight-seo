@@ -1,6 +1,6 @@
 <?php
 /**
- * WP-CLI: wp fwseo import <source> [--dry-run] [--overwrite] [--only=<parts>] [--batch=<n>]
+ * WP-CLI: wp fwseo import [<source>] [--dry-run] [--switch] [--overwrite] [--only=<parts>] [--batch=<n>]
  *
  * @package Calmora\SEO
  */
@@ -23,11 +23,14 @@ final class Cli {
 	 *
 	 * ## OPTIONS
 	 *
-	 * <source>
-	 * : yoast, rankmath, aioseo or seopress.
+	 * [<source>]
+	 * : yoast, rankmath, aioseo, seopress, tsf or slimseo. Default: the active SEO plugin, or the only one with data.
 	 *
 	 * [--dry-run]
 	 * : Report what would change without writing anything.
+	 *
+	 * [--switch]
+	 * : Deactivate the other plugin after the import.
 	 *
 	 * [--overwrite]
 	 * : Replace values already set in Calmora SEO.
@@ -43,7 +46,7 @@ final class Cli {
 	 */
 	public function import( array $args, array $assoc ): void {
 		$sources = $this->sources->all();
-		$id      = (string) ( $args[0] ?? '' );
+		$id      = (string) ( $args[0] ?? $this->guess() );
 		if ( ! isset( $sources[ $id ] ) ) {
 			\WP_CLI::error( 'Unknown source. Use one of: ' . implode( ', ', array_keys( $sources ) ) );
 		}
@@ -62,6 +65,24 @@ final class Cli {
 		foreach ( Report::lines( $report, $dry ) as $line ) {
 			\WP_CLI::log( $line );
 		}
+		foreach ( Report::warnings( $report ) as $line ) {
+			\WP_CLI::warning( $line );
+		}
+		if ( ! $dry && isset( $assoc['switch'] ) ) {
+			if ( OldPlugin::deactivate( $sources[ $id ] ) ) {
+				\WP_CLI::log( $sources[ $id ]->label() . ' deactivated.' );
+			} else {
+				\WP_CLI::warning( $sources[ $id ]->label() . ' was not deactivated: it is not active on this site, or it is active for the whole network.' );
+			}
+		}
 		\WP_CLI::success( $dry ? 'Dry run finished, nothing was written.' : 'Import finished.' );
+	}
+
+	private function guess(): string {
+		$found = $this->sources->detected();
+		if ( 1 === count( $found ) || ( $found && OldPlugin::active_files( reset( $found ) ) ) ) {
+			return reset( $found )->id();
+		}
+		return '';
 	}
 }

@@ -23,7 +23,7 @@ Every module can be switched off on the settings screen. A disabled module loads
 * **Schema.org**: one connected JSON-LD graph with WebSite, Organization, LocalBusiness or Person, WebPage, BlogPosting and BreadcrumbList.
 * **Redirects**: 301, 302, 307 and 410 rules, a 404 log that keeps 30 days, and an automatic 301 when you change a post's address. Rules are checked only when a page is not found, so normal pages are not slowed down.
 * **AI visibility**: an `/llms.txt` file that lists your key content, and per-crawler blocking of AI bots in robots.txt. The plugin does not generate any content.
-* **Import**: move titles, descriptions, canonical URLs, robots settings, social fields, focus keywords, noindex rules, redirects and organization settings from Yoast SEO, Rank Math, All in One SEO and SEOPress. Run a dry run first to see a report. Large sites can import with WP-CLI: `wp fwseo import <source> --dry-run`.
+* **Import**: move from Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework or Slim SEO with one button. It copies titles, descriptions, title templates, canonical URLs, robots settings, social fields, focus keywords, noindex rules, redirects, organization settings, social profiles and verification codes, then deactivates the other plugin. Its data stays in the database. A preview shows what would change. Large sites can use WP-CLI: `wp fwseo import --switch`.
 * **Multilingual**: works with Polylang and WPML. Cleans up hreflang links, adds `og:locale:alternate` and makes the settings translatable.
 * **Page analysis**: a live checklist in the editor for the focus keyword, headings, text length, image alt texts and links, with a search result preview. It is rule-based and tolerates word endings, so it works for inflected languages too.
 * **Breadcrumbs**: a block, a shortcode and a template function that show the same trail as the BreadcrumbList structured data. No stylesheet or script is added.
@@ -66,7 +66,7 @@ Filters and actions: `fwseo_container`, `fwseo_modules`, `fwseo_loaded`, `fwseo_
 
 1. In your dashboard go to **Plugins > Add New**, search for "Calmora SEO", then install and activate it. You can also upload the plugin folder to `/wp-content/plugins/` and activate it on the **Plugins** screen.
 2. Go to **Settings > Calmora SEO** to choose modules, title templates and your organization details.
-3. If you used another SEO plugin, go to **Tools > Import SEO data**, run a dry run, then import. Deactivate the old plugin afterwards.
+3. If you used another SEO plugin, click **Move from … to Calmora SEO** in the notice (or open **Tools > Import SEO data**) and then **Import and deactivate**.
 
 == Frequently Asked Questions ==
 
@@ -76,7 +76,7 @@ No. Every feature is in this plugin and it is free. There are no plans, license 
 
 = Can I switch from Yoast SEO, Rank Math, All in One SEO or SEOPress? =
 
-Yes. Go to **Tools > Import SEO data**. A dry run shows what will be imported before anything changes. Existing Calmora SEO values are kept unless you choose to overwrite them. The other plugin can stay active while you import.
+Yes. Keep the other plugin active, go to **Tools > Import SEO data** and click **Import and deactivate**. A preview shows what will be imported before anything changes. Existing Calmora SEO values are kept unless you choose to overwrite them. The other plugin's data is not deleted, so you can switch back.
 
 = Where is my sitemap? =
 
@@ -103,7 +103,7 @@ Delete the plugin from the **Plugins** screen. Its settings, per-post and per-te
 1. Settings: choose modules and set title templates.
 2. The SEO panel in the post editor with title, description and robots fields.
 3. Redirects and the 404 log.
-4. Import from another SEO plugin with a dry run report.
+4. Import from another SEO plugin.
 5. Page analysis with a focus keyword and a search result preview.
 6. Search performance: clicks, impressions and position per page from Google and Bing.
 
@@ -116,7 +116,7 @@ Delete the plugin from the **Plugins** screen. Its settings, per-post and per-te
 * Blocks and shortcodes for breadcrumbs and business locations, and a block for FAQ, how-to, event, person and organization markup.
 * robots.txt and .htaccess editor, noindex rules for whole sections, missing image alt texts.
 * Optional: IndexNow, a report of broken links and orphaned pages, search performance from Google Search Console and Bing Webmaster Tools.
-* Import from Yoast SEO, Rank Math, All in One SEO and SEOPress. Polylang and WPML support.
+* Import from Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework and Slim SEO. Polylang and WPML support.
 
 == Upgrade Notice ==
 

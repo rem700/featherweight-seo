@@ -25,6 +25,12 @@ final class Importer {
 
 	public const FIELDS = array( 'title', 'description', 'canonical', 'noindex', 'nofollow', 'og_title', 'og_description', 'og_image', 'focus_keyword' );
 
+	/** Redirects named one by one in the report. */
+	private const NOTES = 20;
+
+	/** Redirects checked for an existing page at the same address; each check is a query. */
+	private const LIVE_CHECKS = 300;
+
 	public function __construct(
 		private readonly Source $source,
 		private readonly bool $dry_run,
@@ -151,6 +157,11 @@ final class Importer {
 			++$report['redirects_found'];
 			$source = Path::normalize( $r['source'], $home );
 			$code   = Path::valid_code( $r['code'] );
+			if ( $r['regex'] ) {
+				self::note( $report, 'redirects_manual', $r['source'] );
+			} elseif ( $report['redirects_found'] <= self::LIVE_CHECKS && '/' !== $source && url_to_postid( home_url( $source ) ) ) {
+				self::note( $report, 'redirects_live', $r['source'] ); // Ours run only where no page exists.
+			}
 			if ( $r['regex'] || '/' === $source || ( 410 !== $code && '' === $r['target'] ) || ( ! $this->overwrite && $this->redirect_exists( $source ) ) ) {
 				++$report['redirects_skipped'];
 				continue;
@@ -159,6 +170,15 @@ final class Importer {
 			if ( ! $this->dry_run ) {
 				$this->redirects->save( $source, 410 === $code ? '' : $r['target'], $code );
 			}
+		}
+	}
+
+	/**
+	 * @param array<string,mixed> $report
+	 */
+	private static function note( array &$report, string $key, string $text ): void {
+		if ( count( $report[ $key ] ) < self::NOTES ) {
+			$report[ $key ][] = $text;
 		}
 	}
 
@@ -176,7 +196,10 @@ final class Importer {
 		$current  = $this->options->all();
 		$defaults = Options::defaults();
 		$update   = array();
-		foreach ( $this->source->settings() as $key => $value ) {
+		$incoming = $this->source->settings();
+
+		$report['settings_manual'] = array_values( (array) ( $incoming['unsupported'] ?? array() ) );
+		foreach ( $incoming as $key => $value ) {
 			if ( ! array_key_exists( $key, $current ) || $current[ $key ] === $value ) {
 				continue;
 			}

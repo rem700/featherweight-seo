@@ -23,6 +23,10 @@ final class RankMath extends MetaSource {
 		return 'Rank Math';
 	}
 
+	public function folders(): array {
+		return array( 'seo-by-rank-math', 'seo-by-rank-math-pro' );
+	}
+
 	protected function keys(): array {
 		return array(
 			'title'          => 'rank_math_title',
@@ -116,6 +120,26 @@ final class RankMath extends MetaSource {
 			$values['description_home'] = Variables::convert( (string) $titles['homepage_description'], 'rankmath' );
 		}
 		$values += self::noindex( $titles );
+		$values += self::templates( $titles );
+		$general = (array) get_option( 'rank-math-options-general', array() );
+		$values += SiteLinks::verification(
+			array(
+				'google'    => $general['google_verify'] ?? '',
+				'bing'      => $general['bing_verify'] ?? '',
+				'pinterest' => $general['pinterest_verify'] ?? '',
+				'yandex'    => $general['yandex_verify'] ?? '',
+				'baidu'     => $general['baidu_verify'] ?? '',
+				'norton'    => $general['norton_verify'] ?? '',
+				'custom'    => $general['custom_webmaster_tags'] ?? '',
+			)
+		);
+		$values += SiteLinks::profiles(
+			array(
+				'facebook' => $titles['social_url_facebook'] ?? '',
+				'twitter'  => $titles['twitter_author_names'] ?? '',
+				'other'    => $titles['social_additional_profiles'] ?? '',
+			)
+		);
 		$values += self::local( $titles );
 		return self::knowledge(
 			(string) ( $titles['knowledgegraph_type'] ?? '' ),
@@ -123,6 +147,42 @@ final class RankMath extends MetaSource {
 			(string) ( $titles['knowledgegraph_logo'] ?? '' ),
 			$values
 		);
+	}
+
+	/**
+	 * @param array<string,mixed> $titles The rank-math-options-titles option.
+	 * @return array<string,mixed>
+	 */
+	public static function templates( array $titles ): array {
+		$singular     = array();
+		$archives     = array(
+			'author' => $titles['author_archive_title'] ?? '',
+			'date'   => $titles['date_archive_title'] ?? '',
+		);
+		$descriptions = array(
+			'author' => $titles['author_archive_description'] ?? '',
+			'date'   => $titles['date_archive_description'] ?? '',
+		);
+		foreach ( $titles as $key => $value ) {
+			if ( ! preg_match( '/^(pt|tax)_(.+?)(_archive)?_(title|description)$/', (string) $key, $m ) ) {
+				continue;
+			}
+			$name = '' !== $m[3] ? 'archive:' . $m[2] : $m[2];
+			if ( 'description' === $m[4] ) {
+				$descriptions[ $name ] = $value;
+			} elseif ( 'pt' === $m[1] && '' === $m[3] ) {
+				$singular[ $name ] = $value;
+			} else {
+				$archives[ $name ] = $value;
+			}
+		}
+		$general = array(
+			'home'   => $titles['homepage_title'] ?? '',
+			'search' => $titles['search_title'] ?? '',
+			'404'    => $titles['404_title'] ?? '',
+		);
+		return Templates::separator( $titles['title_separator'] ?? '' )
+			+ Templates::build( 'rankmath', Templates::static_front( $general, $singular['page'] ?? '' ), $singular, $archives, $descriptions );
 	}
 
 	/**

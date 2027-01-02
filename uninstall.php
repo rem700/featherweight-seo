@@ -14,7 +14,7 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 function fwseo_uninstall_site(): void {
 	global $wpdb;
 
-	foreach ( array( 'fwseo_settings', 'fwseo_noindex_ids', 'fwseo_noindex_terms', 'fwseo_redirects_db', 'fwseo_flush_rewrites', 'fwseo_robots_txt', 'fwseo_htaccess_backup', 'fwseo_links_db', 'fwseo_links_state', 'fwseo_indexnow_key', 'fwseo_indexnow_queue', 'fwseo_indexnow_log', 'fwseo_search_accounts', 'fwseo_search_report' ) as $option ) {
+	foreach ( array( 'fwseo_settings', 'fwseo_noindex_ids', 'fwseo_noindex_terms', 'fwseo_redirects_db', 'fwseo_flush_rewrites', 'fwseo_import_offer', 'fwseo_import_done', 'fwseo_robots_txt', 'fwseo_htaccess_backup', 'fwseo_links_db', 'fwseo_links_state', 'fwseo_indexnow_key', 'fwseo_indexnow_queue', 'fwseo_indexnow_log', 'fwseo_search_accounts', 'fwseo_search_report' ) as $option ) {
 		delete_option( $option );
 	}
 	foreach ( $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'fwseo_location'" ) as $location ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The post type is not registered here.

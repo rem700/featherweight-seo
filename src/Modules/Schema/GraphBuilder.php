@@ -44,6 +44,9 @@ final class GraphBuilder {
 					'url'   => (string) $knowledge['logo'],
 				);
 			}
+			if ( ! empty( $knowledge['same'] ) ) {
+				$node['sameAs'] = array_values( (array) $knowledge['same'] );
+			}
 			if ( 'LocalBusiness' === ( $knowledge['type'] ?? '' ) ) {
 				$node = LocalBusiness::apply( $node, isset( $d['local'] ) && is_array( $d['local'] ) ? $d['local'] : array() );
 			}

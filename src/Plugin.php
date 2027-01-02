@@ -110,6 +110,11 @@ final class Plugin {
 		add_option( Options::OPTION, Options::defaults(), '', true );
 		$this->container()->get( Modules\Redirects\Store::class )->maybe_install();
 		$this->container()->get( Rewrites::class )->refresh();
+
+		$found = $this->container()->get( Modules\Import\Sources\Registry::class )->detected();
+		if ( $found && ! get_option( Modules\Import\Runner::DONE_OPTION ) ) {
+			update_option( Modules\Import\Runner::OFFER_OPTION, reset( $found )->label(), true );
+		}
 	}
 
 	public function deactivate(): void {

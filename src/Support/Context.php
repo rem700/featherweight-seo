@@ -78,11 +78,11 @@ final class Context {
 			'tagline'      => Text::plain( (string) get_bloginfo( 'description', 'display' ) ),
 			'sep'          => (string) $this->options->get( 'separator', '–' ),
 			'title'        => $this->object_title(),
-			'excerpt'      => $this->post ? $this->post_excerpt( $this->post ) : '',
+			'excerpt'      => $this->object_excerpt(),
 			'searchphrase' => is_search() ? Text::plain( (string) get_search_query( false ) ) : '',
 			/* translators: %d: page number. */
 			'page'         => $this->paged > 1 ? sprintf( __( 'Page %d', 'calmora-seo' ), $this->paged ) : '',
-		);
+		) + PostVars::today() + $this->post_vars();
 
 		/**
 		 * Filters the variables available to title and description templates.
@@ -92,6 +92,41 @@ final class Context {
 		 */
 		$this->vars = (array) apply_filters( 'fwseo_template_vars', $this->vars, $this );
 		return $this->vars;
+	}
+
+	/**
+	 * Variables of the post, or the closest match on archives.
+	 *
+	 * @return array<string,string>
+	 */
+	private function post_vars(): array {
+		if ( $this->post ) {
+			return PostVars::of( $this->post );
+		}
+		return array(
+			'author'           => PageType::Author === $this->type ? $this->object_title() : '',
+			'published'        => PageType::Date === $this->type ? $this->object_title() : '',
+			'primary_category' => $this->term ? $this->object_title() : '',
+		);
+	}
+
+	private function object_excerpt(): string {
+		if ( $this->post ) {
+			return $this->post_excerpt( $this->post );
+		}
+		return $this->term ? Template::excerpt( Text::plain( (string) term_description( $this->term->term_id ) ) ) : '';
+	}
+
+	/** The template set for this post type, taxonomy or archive, or '' when it follows the general one. */
+	private function type_template( string $option ): string {
+		$name = match ( $this->type ) {
+			PageType::Singular, PageType::Term => $this->object_name(),
+			PageType::PostTypeArchive => 'archive:' . $this->object_name(),
+			PageType::Author => 'author',
+			PageType::Date => 'date',
+			default => '',
+		};
+		return (string) ( ( (array) $this->options->get( $option, array() ) )[ $name ] ?? '' );
 	}
 
 	public function site_name(): string {
@@ -106,6 +141,13 @@ final class Context {
 				$vars   = $this->vars();
 				if ( '' !== $custom ) {
 					return Template::render( $custom, $vars );
+				}
+				$own = $this->type_template( 'title_types' );
+				if ( '' !== $own ) {
+					$title = Template::render( $own, $vars );
+					if ( '' !== $title ) {
+						return $title;
+					}
 				}
 				$tpl = match ( $this->type ) {
 					PageType::Home, PageType::FrontPage => $this->options->get( 'title_home' ),
@@ -127,6 +169,11 @@ final class Context {
 				if ( '' !== $custom ) {
 					return Template::render( $custom, $this->vars() );
 				}
+				$own = $this->type_template( 'description_types' );
+				$own = '' !== $own ? Template::render( $own, $this->vars() ) : '';
+				if ( '' !== $own ) {
+					return $own;
+				}
 				switch ( $this->type ) {
 					case PageType::Home:
 					case PageType::FrontPage:
@@ -145,7 +192,7 @@ final class Context {
 					case PageType::PostsPage:
 						return $this->post ? $this->post_excerpt( $this->post ) : '';
 					case PageType::Term:
-						return $this->term ? Template::excerpt( Text::plain( (string) term_description( $this->term->term_id ) ) ) : '';
+						return $this->object_excerpt();
 					case PageType::Author:
 						return Template::excerpt( Text::plain( (string) get_the_author_meta( 'description', (int) get_query_var( 'author' ) ) ) );
 					case PageType::PostTypeArchive:

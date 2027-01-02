@@ -7,6 +7,12 @@
 			<key name="title_search" />
 			<key name="title_404" />
 			<key name="description_home" />
+			<key name="title_types">
+				<key name="*" />
+			</key>
+			<key name="description_types">
+				<key name="*" />
+			</key>
 			<key name="knowledge_name" />
 			<key name="og_default_image" />
 			<key name="llms_intro" />

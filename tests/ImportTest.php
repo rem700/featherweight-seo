@@ -8,7 +8,7 @@ use Calmora\SEO\Modules\Import\Variables;
 
 test( 'Variables from other plugins become ours', function () {
 	T::eq( '%title% %sep% %sitename%', Variables::convert( '%%title%% %%sep%% %%sitename%%', 'yoast' ) );
-	T::eq( '%title% %tagline%', Variables::convert( '%%title%% %%primary_category%% %%sitedesc%%', 'yoast' ), 'unknown dropped' );
+	T::eq( '%title% %tagline%', Variables::convert( '%%title%% %%focuskw%% %%sitedesc%%', 'yoast' ), 'unknown dropped' );
 	T::eq( '%title% | %sitename%', Variables::convert( '%title% | %sitename%', 'rankmath' ) );
 	T::eq( '%searchphrase%', Variables::convert( '%search_query%', 'rankmath' ) );
 	T::eq( '%title% %sep% %sitename%', Variables::convert( '#post_title #separator_sa #site_title', 'aioseo' ) );

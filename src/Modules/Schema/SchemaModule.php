@@ -65,6 +65,7 @@ final class SchemaModule implements Module {
 				'type' => (string) $this->options->get( 'knowledge_type', 'Organization' ),
 				'name' => '' !== $name ? $name : $ctx->site_name(),
 				'logo' => (string) $this->options->get( 'knowledge_logo', '' ),
+				'same' => (array) $this->options->get( 'same_as', array() ),
 			),
 			'page'             => array(
 				'url'         => $ctx->url(),
