@@ -205,7 +205,6 @@ final class SitemapModule implements Module {
 	 * @return string[]
 	 */
 	private function excluded(): array {
-		$list = $this->options->get( 'sitemap_exclude', array() );
-		return is_array( $list ) ? array_map( 'strval', $list ) : array();
+		return array_map( 'strval', array_merge( (array) $this->options->get( 'sitemap_exclude', array() ), (array) $this->options->get( 'noindex_types', array() ) ) );
 	}
 }

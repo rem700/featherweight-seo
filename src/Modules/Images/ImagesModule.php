@@ -140,7 +140,7 @@ final class ImagesModule implements Module {
 	}
 
 	private function build( int $page ): string {
-		$types = array_values( array_diff( get_post_types( array( 'public' => true ) ), array( 'attachment' ), (array) $this->options->get( 'sitemap_exclude', array() ) ) );
+		$types = array_values( array_diff( get_post_types( array( 'public' => true ) ), array( 'attachment' ), (array) $this->options->get( 'sitemap_exclude', array() ), (array) $this->options->get( 'noindex_types', array() ) ) );
 		if ( ! $types ) {
 			return '';
 		}

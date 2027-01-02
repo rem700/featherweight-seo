@@ -42,6 +42,7 @@ Modules added from outside through `fwseo_modules` can register a service on `fw
 | `breadcrumbs` | Breadcrumbs block `fwseo/breadcrumbs`, `[fwseo_breadcrumbs]` shortcode and `fwseo_breadcrumbs()` template function; same trail as the BreadcrumbList schema |
 | `schema_blocks` | Block `fwseo/schema` with variations for FAQ, how-to, event, person, organization and article type. Visible content is saved as HTML in the post; the nodes join the page graph of the `schema` module |
 | `images` | Missing `alt` (and optionally `title`) filled at render time from the Media Library alt, a readable title or file name, or the post title; decorative images are skipped. Image sitemap at `/image-sitemap.xml` |
+| `files` | Tools → robots.txt and .htaccess. The virtual robots.txt (or the physical file, if there is one) and `.htaccess`; the site is requested before and after an `.htaccess` change and the old file is restored if it stops working |
 | `links` | Internal link suggestions in the post editor (rule-based, editor only) |
 
 Settings: **Settings → Featherweight SEO**. Per-post fields: the **SEO** panel in the editor sidebar (a box below the editor in the classic editor). Category, tag and custom taxonomy fields: the **SEO** section on the term edit screen.
